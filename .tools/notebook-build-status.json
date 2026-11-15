@@ -10,21 +10,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T15:01:17Z",
+              "generated_at": "2026-11-09T15:01:16.262052Z",
               "image_tag": "careamics_care_2d_zerocostdl4mic-b1.0.0-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:10:06Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T13:54:34Z",
+              "generated_at": "2026-11-09T13:54:33.066828Z",
               "image_tag": "careamics_care_2d_zerocostdl4mic-b1.0.0-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:10:06Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-09T15:24:12Z",
+              "generated_at": "2026-11-09T15:24:11.070782Z",
               "image_tag": "careamics_care_2d_zerocostdl4mic-b1.0.0-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:10:06Z",
               "smoke_status": "success"
@@ -32,6 +32,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "careamics_care_2d_zerocostdl4mic-b1.0.0-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:08:23.075479Z",
           "last_attempted_at": "2026-11-10T12:10:06Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -48,21 +49,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-10T08:33:18Z",
+              "generated_at": "2026-11-10T08:33:16.847461Z",
               "image_tag": "careamics_care_3d_zerocostdl4mic-b1.0.0-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:39:35Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T19:43:40Z",
+              "generated_at": "2026-11-09T19:43:39.167493Z",
               "image_tag": "careamics_care_3d_zerocostdl4mic-b1.0.0-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:39:35Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-10T08:53:37Z",
+              "generated_at": "2026-11-10T08:53:36.241463Z",
               "image_tag": "careamics_care_3d_zerocostdl4mic-b1.0.0-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:39:35Z",
               "smoke_status": "success"
@@ -70,6 +71,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "careamics_care_3d_zerocostdl4mic-b1.0.0-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:37:48.234193Z",
           "last_attempted_at": "2026-11-10T12:39:35Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -86,21 +88,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-10T01:18:25Z",
+              "generated_at": "2026-11-10T01:18:23.758483Z",
               "image_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:31:48Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T18:11:43Z",
+              "generated_at": "2026-11-09T18:11:42.759729Z",
               "image_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:31:48Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-10T01:44:51Z",
+              "generated_at": "2026-11-10T01:44:50.203098Z",
               "image_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:31:48Z",
               "smoke_status": "success"
@@ -108,6 +110,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:30:07.091496Z",
           "last_attempted_at": "2026-11-10T12:31:48Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -124,21 +127,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-10T11:25:43Z",
+              "generated_at": "2026-11-10T11:25:41.867901Z",
               "image_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:44:05Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T20:13:44Z",
+              "generated_at": "2026-11-09T20:13:43.172068Z",
               "image_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:44:05Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-10T11:57:08Z",
+              "generated_at": "2026-11-10T11:57:07.131259Z",
               "image_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:44:05Z",
               "smoke_status": "success"
@@ -146,6 +149,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:42:18.303556Z",
           "last_attempted_at": "2026-11-10T12:44:05Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -162,21 +166,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-10T00:23:39Z",
+              "generated_at": "2026-11-10T00:23:38.509886Z",
               "image_tag": "careamics_noise2void_3d_zerocostdl4mic-b1.0.0-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:30:40Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T18:01:34Z",
+              "generated_at": "2026-11-09T18:01:33.771509Z",
               "image_tag": "careamics_noise2void_3d_zerocostdl4mic-b1.0.0-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:30:40Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-10T00:45:40Z",
+              "generated_at": "2026-11-10T00:45:39.248242Z",
               "image_tag": "careamics_noise2void_3d_zerocostdl4mic-b1.0.0-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:30:40Z",
               "smoke_status": "success"
@@ -184,6 +188,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "careamics_noise2void_3d_zerocostdl4mic-b1.0.0-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:29:00.819842Z",
           "last_attempted_at": "2026-11-10T12:30:40Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -200,21 +205,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T23:48:58Z",
+              "generated_at": "2026-11-09T23:48:56.687542Z",
               "image_tag": "load_bioimageio_pytorch-b1.6.0-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:29:35Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T17:51:28Z",
+              "generated_at": "2026-11-09T17:51:26.944269Z",
               "image_tag": "load_bioimageio_pytorch-b1.6.0-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:29:35Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-10T00:02:48Z",
+              "generated_at": "2026-11-10T00:02:46.888634Z",
               "image_tag": "load_bioimageio_pytorch-b1.6.0-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:29:35Z",
               "smoke_status": "success"
@@ -222,6 +227,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "load_bioimageio_pytorch-b1.6.0-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:27:54.797405Z",
           "last_attempted_at": "2026-11-10T12:29:35Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -238,21 +244,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T14:17:53Z",
+              "generated_at": "2026-11-09T14:17:52.53793Z",
               "image_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:08:40Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T13:46:20Z",
+              "generated_at": "2026-11-09T13:46:18.799236Z",
               "image_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:08:40Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-09T14:34:56Z",
+              "generated_at": "2026-11-09T14:34:54.832613Z",
               "image_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:08:40Z",
               "smoke_status": "success"
@@ -260,6 +266,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:06:56.237936Z",
           "last_attempted_at": "2026-11-10T12:08:40Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -276,7 +283,7 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T23:19:40Z",
+              "generated_at": "2026-11-09T23:19:39.03466Z",
               "image_tag": "frunet_tem_exosomes_sev-e1.0.0-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:28:24Z",
               "smoke_status": "success"
@@ -289,7 +296,7 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-09T23:33:08Z",
+              "generated_at": "2026-11-09T23:33:07.209393Z",
               "image_tag": "frunet_tem_exosomes_sev-e1.0.0-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:28:24Z",
               "smoke_status": "success"
@@ -297,6 +304,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "frunet_tem_exosomes_sev-e1.0.0-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:26:46.643777Z",
           "last_attempted_at": "2026-11-10T12:28:24Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -342,21 +350,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-10T14:58:48Z",
+              "generated_at": "2026-11-10T14:58:47.12965Z",
               "image_tag": "sisr_metrics_calculation-e0.0.2-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T16:57:04Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-10T14:37:46Z",
+              "generated_at": "2026-11-10T14:37:45.658582Z",
               "image_tag": "sisr_metrics_calculation-e0.0.2-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T16:57:04Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-10T15:14:49Z",
+              "generated_at": "2026-11-10T15:14:48.288961Z",
               "image_tag": "sisr_metrics_calculation-e0.0.2-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T16:57:04Z",
               "smoke_status": "success"
@@ -364,6 +372,7 @@
           },
           "commit_sha": "c1a8808d967848b905b6a56827c8f053c75f731d",
           "docker_tag": "sisr_metrics_calculation-e0.0.2-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T16:55:14.487676Z",
           "last_attempted_at": "2026-11-10T16:57:04Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42832055205"
@@ -374,27 +383,27 @@
       "category": "ZeroCostDL4Mic_notebooks",
       "latest_recorded_tag": "3d_rcan_zerocostdl4mic-z1.14.2-d2.3.0",
       "name": "RCAN (3D) - ZeroCostDL4Mic",
-      "notebook_version": "1.14.1",
+      "notebook_version": "1.14.2",
       "releases": {
         "3d_rcan_zerocostdl4mic-z1.14.2-d2.3.0": {
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T21:09:00Z",
+              "generated_at": "2026-11-09T21:08:59.573741Z",
               "image_tag": "3d_rcan_zerocostdl4mic-z1.14.2-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:22:48Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T16:59:53Z",
+              "generated_at": "2026-11-09T16:59:52.348213Z",
               "image_tag": "3d_rcan_zerocostdl4mic-z1.14.2-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:22:48Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-09T21:23:11Z",
+              "generated_at": "2026-11-09T21:23:10.25691Z",
               "image_tag": "3d_rcan_zerocostdl4mic-z1.14.2-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:22:48Z",
               "smoke_status": "success"
@@ -402,6 +411,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "3d_rcan_zerocostdl4mic-z1.14.2-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:21:10.469022Z",
           "last_attempted_at": "2026-11-10T12:22:48Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -418,21 +428,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T12:21:49Z",
+              "generated_at": "2026-11-09T12:21:47.708979Z",
               "image_tag": "care_2d_zerocostdl4mic-z1.15.3-d2.3.0-amd64",
               "last_attempted_at": "2026-11-09T12:42:13Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T12:22:57Z",
+              "generated_at": "2026-11-09T12:22:56.268187Z",
               "image_tag": "care_2d_zerocostdl4mic-z1.15.3-d2.3.0-arm64",
               "last_attempted_at": "2026-11-09T12:42:13Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-09T12:35:16Z",
+              "generated_at": "2026-11-09T12:35:15.271975Z",
               "image_tag": "care_2d_zerocostdl4mic-z1.15.3-d2.3.0-gpu",
               "last_attempted_at": "2026-11-09T12:42:13Z",
               "smoke_status": "success"
@@ -440,6 +450,7 @@
           },
           "commit_sha": "90150dc4cb199325cdfa3c77612ae0120f284028",
           "docker_tag": "care_2d_zerocostdl4mic-z1.15.3-d2.3.0",
+          "dockerhub_last_updated": "2026-11-09T12:40:31.694869Z",
           "last_attempted_at": "2026-11-09T12:42:13Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42615047217"
@@ -456,7 +467,7 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-12T13:57:13Z",
+              "generated_at": "2026-11-12T13:57:12.281438Z",
               "image_tag": "care_3d_zerocostdl4mic-z1.15.3-d2.3.0-amd64",
               "last_attempted_at": "2026-11-12T14:09:43Z",
               "smoke_status": "success"
@@ -469,7 +480,7 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-12T14:04:31Z",
+              "generated_at": "2026-11-12T14:04:30.294661Z",
               "image_tag": "care_3d_zerocostdl4mic-z1.15.3-d2.3.0-gpu",
               "last_attempted_at": "2026-11-12T14:09:43Z",
               "smoke_status": "success"
@@ -477,6 +488,7 @@
           },
           "commit_sha": "6eeaf229f3cce6701b65c415982409fe9f5d1e38",
           "docker_tag": "care_3d_zerocostdl4mic-z1.15.3-d2.3.0",
+          "dockerhub_last_updated": "2026-11-12T14:07:51.638069Z",
           "last_attempted_at": "2026-11-12T14:09:43Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/43231036100"
@@ -493,21 +505,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-10T02:21:04Z",
+              "generated_at": "2026-11-10T02:21:02.934963Z",
               "image_tag": "cellpose_2d_zerocostdl4mic-z1.16.3-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:32:56Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T18:43:57Z",
+              "generated_at": "2026-11-09T18:43:55.860453Z",
               "image_tag": "cellpose_2d_zerocostdl4mic-z1.16.3-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:32:56Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-10T03:14:44Z",
+              "generated_at": "2026-11-10T03:14:43.048222Z",
               "image_tag": "cellpose_2d_zerocostdl4mic-z1.16.3-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:32:56Z",
               "smoke_status": "success"
@@ -515,6 +527,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "cellpose_2d_zerocostdl4mic-z1.16.3-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:31:14.942376Z",
           "last_attempted_at": "2026-11-10T12:32:56Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -531,21 +544,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T19:18:15Z",
+              "generated_at": "2026-11-09T19:18:14.431482Z",
               "image_tag": "cyclegan_zerocostdl4mic-z1.13.5-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:18:29Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T15:46:18Z",
+              "generated_at": "2026-11-09T15:46:17.718982Z",
               "image_tag": "cyclegan_zerocostdl4mic-z1.13.5-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:18:29Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-09T19:35:27Z",
+              "generated_at": "2026-11-09T19:35:26.45836Z",
               "image_tag": "cyclegan_zerocostdl4mic-z1.13.5-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:18:29Z",
               "smoke_status": "success"
@@ -553,6 +566,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "cyclegan_zerocostdl4mic-z1.13.5-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:16:46.891581Z",
           "last_attempted_at": "2026-11-10T12:18:29Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -569,21 +583,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T22:58:11Z",
+              "generated_at": "2026-11-09T22:58:09.804815Z",
               "image_tag": "dfcan_zerocostdl4mic-z1.14.1-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:27:14Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T17:43:36Z",
+              "generated_at": "2026-11-09T17:43:34.867187Z",
               "image_tag": "dfcan_zerocostdl4mic-z1.14.1-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:27:14Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-09T23:08:36Z",
+              "generated_at": "2026-11-09T23:08:35.502783Z",
               "image_tag": "dfcan_zerocostdl4mic-z1.14.1-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:27:14Z",
               "smoke_status": "success"
@@ -591,6 +605,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "dfcan_zerocostdl4mic-z1.14.1-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:25:34.363919Z",
           "last_attempted_at": "2026-11-10T12:27:14Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -607,21 +622,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T21:58:44Z",
+              "generated_at": "2026-11-09T21:58:43.024143Z",
               "image_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:25:05Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T17:17:57Z",
+              "generated_at": "2026-11-09T17:17:56.557555Z",
               "image_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:25:05Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-09T22:13:22Z",
+              "generated_at": "2026-11-09T22:13:21.58954Z",
               "image_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:25:05Z",
               "smoke_status": "success"
@@ -629,6 +644,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:23:23.494793Z",
           "last_attempted_at": "2026-11-10T12:25:05Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -645,21 +661,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T22:29:47Z",
+              "generated_at": "2026-11-09T22:29:46.204615Z",
               "image_tag": "deconoising_2d_zerocostdl4mic-z1.14.1-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:26:12Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T17:32:30Z",
+              "generated_at": "2026-11-09T17:32:29.752997Z",
               "image_tag": "deconoising_2d_zerocostdl4mic-z1.14.1-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:26:12Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-09T22:47:13Z",
+              "generated_at": "2026-11-09T22:47:12.355891Z",
               "image_tag": "deconoising_2d_zerocostdl4mic-z1.14.1-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:26:12Z",
               "smoke_status": "success"
@@ -667,6 +683,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "deconoising_2d_zerocostdl4mic-z1.14.1-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:24:29.780766Z",
           "last_attempted_at": "2026-11-10T12:26:12Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -683,21 +700,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T18:45:48Z",
+              "generated_at": "2026-11-09T18:45:46.705548Z",
               "image_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:17:18Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T15:35:47Z",
+              "generated_at": "2026-11-09T15:35:46.108402Z",
               "image_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:17:18Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-09T18:59:09Z",
+              "generated_at": "2026-11-09T18:59:08.250989Z",
               "image_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:17:18Z",
               "smoke_status": "success"
@@ -705,6 +722,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:15:37.415107Z",
           "last_attempted_at": "2026-11-10T12:17:18Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -721,21 +739,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T13:51:42Z",
+              "generated_at": "2026-11-09T13:51:41.390879Z",
               "image_tag": "denoiseg_zerocostdl4mic-z1.14.1-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:07:24Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T13:38:21Z",
+              "generated_at": "2026-11-09T13:38:20.65705Z",
               "image_tag": "denoiseg_zerocostdl4mic-z1.14.1-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:07:24Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-09T14:07:53Z",
+              "generated_at": "2026-11-09T14:07:51.821131Z",
               "image_tag": "denoiseg_zerocostdl4mic-z1.14.1-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:07:24Z",
               "smoke_status": "success"
@@ -743,6 +761,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "denoiseg_zerocostdl4mic-z1.14.1-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:05:39.759382Z",
           "last_attempted_at": "2026-11-10T12:07:24Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -753,27 +772,27 @@
       "category": "ZeroCostDL4Mic_notebooks",
       "latest_recorded_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.0",
       "name": "Detectron2 - ZeroCostDL4Mic",
-      "notebook_version": "1.15.1",
+      "notebook_version": "1.15.2",
       "releases": {
         "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.0": {
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T17:29:24Z",
+              "generated_at": "2026-11-09T17:29:22.972667Z",
               "image_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:14:57Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T14:37:33Z",
+              "generated_at": "2026-11-09T14:37:32.769953Z",
               "image_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:14:57Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-09T17:47:48Z",
+              "generated_at": "2026-11-09T17:47:47.406099Z",
               "image_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:14:57Z",
               "smoke_status": "success"
@@ -781,6 +800,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:13:13.882003Z",
           "last_attempted_at": "2026-11-10T12:14:57Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -797,21 +817,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-10T10:27:00Z",
+              "generated_at": "2026-11-10T10:26:58.748985Z",
               "image_tag": "diffusion_model_smlm_zerocostdl4mic-z1.12-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:42:48Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T20:05:36Z",
+              "generated_at": "2026-11-09T20:05:34.848788Z",
               "image_tag": "diffusion_model_smlm_zerocostdl4mic-z1.12-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:42:48Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-10T10:52:47Z",
+              "generated_at": "2026-11-10T10:52:46.406642Z",
               "image_tag": "diffusion_model_smlm_zerocostdl4mic-z1.12-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:42:48Z",
               "smoke_status": "success"
@@ -819,6 +839,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "diffusion_model_smlm_zerocostdl4mic-z1.12-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:41:08.148455Z",
           "last_attempted_at": "2026-11-10T12:42:48Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -829,27 +850,27 @@
       "category": "ZeroCostDL4Mic_notebooks",
       "latest_recorded_tag": "embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.0",
       "name": "EmbedSeg (2D) - ZeroCostDL4Mic",
-      "notebook_version": "1.15.0",
+      "notebook_version": "1.15.1",
       "releases": {
         "embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.0": {
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-10T07:12:20Z",
+              "generated_at": "2026-11-10T07:12:19.460949Z",
               "image_tag": "embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:37:20Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T19:26:23Z",
+              "generated_at": "2026-11-09T19:26:22.332577Z",
               "image_tag": "embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:37:20Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-10T07:28:43Z",
+              "generated_at": "2026-11-10T07:28:42.006645Z",
               "image_tag": "embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:37:20Z",
               "smoke_status": "success"
@@ -857,6 +878,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:35:34.762252Z",
           "last_attempted_at": "2026-11-10T12:37:20Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -873,21 +895,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-10T03:42:08Z",
+              "generated_at": "2026-11-10T03:42:07.390975Z",
               "image_tag": "maskrcnn_zerocostdl4mic-z1.14.2-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:34:03Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T18:57:27Z",
+              "generated_at": "2026-11-09T18:57:26.156695Z",
               "image_tag": "maskrcnn_zerocostdl4mic-z1.14.2-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:34:03Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-10T03:58:55Z",
+              "generated_at": "2026-11-10T03:58:53.924856Z",
               "image_tag": "maskrcnn_zerocostdl4mic-z1.14.2-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:34:03Z",
               "smoke_status": "success"
@@ -895,6 +917,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "maskrcnn_zerocostdl4mic-z1.14.2-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:32:24.334654Z",
           "last_attempted_at": "2026-11-10T12:34:03Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -911,21 +934,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-12T09:54:52Z",
+              "generated_at": "2026-11-12T09:54:51.544028Z",
               "image_tag": "noise2void_2d_zerocostdl4mic-z1.16.2-d2.3.0-amd64",
               "last_attempted_at": "2026-11-12T10:09:40Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-12T09:57:10Z",
+              "generated_at": "2026-11-12T09:57:09.170317Z",
               "image_tag": "noise2void_2d_zerocostdl4mic-z1.16.2-d2.3.0-arm64",
               "last_attempted_at": "2026-11-12T10:09:40Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-12T10:04:17Z",
+              "generated_at": "2026-11-12T10:04:16.565615Z",
               "image_tag": "noise2void_2d_zerocostdl4mic-z1.16.2-d2.3.0-gpu",
               "last_attempted_at": "2026-11-12T10:09:40Z",
               "smoke_status": "success"
@@ -933,6 +956,7 @@
           },
           "commit_sha": "47c5da94d57bedbd0e32b74de24f3d636ad2c579",
           "docker_tag": "noise2void_2d_zerocostdl4mic-z1.16.2-d2.3.0",
+          "dockerhub_last_updated": "2026-11-12T10:07:54.266184Z",
           "last_attempted_at": "2026-11-12T10:09:40Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/43032874429"
@@ -949,21 +973,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T20:16:55Z",
+              "generated_at": "2026-11-09T20:16:53.867603Z",
               "image_tag": "noise2void_3d_zerocostdl4mic-z1.16.2-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:20:40Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T16:40:15Z",
+              "generated_at": "2026-11-09T16:40:14.710541Z",
               "image_tag": "noise2void_3d_zerocostdl4mic-z1.16.2-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:20:40Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-09T20:28:59Z",
+              "generated_at": "2026-11-09T20:28:57.957757Z",
               "image_tag": "noise2void_3d_zerocostdl4mic-z1.16.2-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:20:40Z",
               "smoke_status": "success"
@@ -971,6 +995,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "noise2void_3d_zerocostdl4mic-z1.16.2-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:18:58.586129Z",
           "last_attempted_at": "2026-11-10T12:20:40Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -987,21 +1012,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T19:52:36Z",
+              "generated_at": "2026-11-09T19:52:35.598852Z",
               "image_tag": "retinanet_zerocostdl4mic-z1.14.1-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:19:40Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T16:25:33Z",
+              "generated_at": "2026-11-09T16:25:31.974217Z",
               "image_tag": "retinanet_zerocostdl4mic-z1.14.1-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:19:40Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-09T20:07:11Z",
+              "generated_at": "2026-11-09T20:07:10.561062Z",
               "image_tag": "retinanet_zerocostdl4mic-z1.14.1-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:19:40Z",
               "smoke_status": "success"
@@ -1009,6 +1034,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "retinanet_zerocostdl4mic-z1.14.1-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:17:53.813589Z",
           "last_attempted_at": "2026-11-10T12:19:40Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -1019,7 +1045,7 @@
       "category": "ZeroCostDL4Mic_notebooks",
       "latest_recorded_tag": "splinedist_2d_zerocostdl4mic-z1.14.2-d2.3.0",
       "name": "SplineDist (2D) - ZeroCostDL4Mic",
-      "notebook_version": "1.14.1",
+      "notebook_version": "1.14.2",
       "releases": {
         "splinedist_2d_zerocostdl4mic-z1.14.1-d2.3.0": {
           "architectures": {
@@ -1054,21 +1080,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-10T14:25:46Z",
+              "generated_at": "2026-11-10T14:25:45.164481Z",
               "image_tag": "splinedist_2d_zerocostdl4mic-z1.14.2-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T16:55:35Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-10T14:25:30Z",
+              "generated_at": "2026-11-10T14:25:29.374535Z",
               "image_tag": "splinedist_2d_zerocostdl4mic-z1.14.2-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T16:55:35Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-10T14:42:58Z",
+              "generated_at": "2026-11-10T14:42:56.669374Z",
               "image_tag": "splinedist_2d_zerocostdl4mic-z1.14.2-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T16:55:35Z",
               "smoke_status": "success"
@@ -1076,6 +1102,7 @@
           },
           "commit_sha": "c1a8808d967848b905b6a56827c8f053c75f731d",
           "docker_tag": "splinedist_2d_zerocostdl4mic-z1.14.2-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T16:53:44.958954Z",
           "last_attempted_at": "2026-11-10T16:55:35Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42832055205"
@@ -1122,21 +1149,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-12T12:34:13Z",
+              "generated_at": "2026-11-12T12:34:12.493524Z",
               "image_tag": "stardist_2d_zerocostdl4mic-z1.20.8-d2.3.0-amd64",
               "last_attempted_at": "2026-11-12T12:46:39Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-12T12:31:57Z",
+              "generated_at": "2026-11-12T12:31:56.163313Z",
               "image_tag": "stardist_2d_zerocostdl4mic-z1.20.8-d2.3.0-arm64",
               "last_attempted_at": "2026-11-12T12:46:39Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-12T12:42:20Z",
+              "generated_at": "2026-11-12T12:42:19.795259Z",
               "image_tag": "stardist_2d_zerocostdl4mic-z1.20.8-d2.3.0-gpu",
               "last_attempted_at": "2026-11-12T12:46:39Z",
               "smoke_status": "success"
@@ -1144,6 +1171,7 @@
           },
           "commit_sha": "9f0d22befa47bef21a4ee322e23612de7427b6ae",
           "docker_tag": "stardist_2d_zerocostdl4mic-z1.20.8-d2.3.0",
+          "dockerhub_last_updated": "2026-11-12T12:44:59.423342Z",
           "last_attempted_at": "2026-11-12T12:46:39Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/43217930539"
@@ -1189,21 +1217,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-10T15:39:19Z",
+              "generated_at": "2026-11-11T09:39:23.923601Z",
               "image_tag": "stardist_3d_zerocostdl4mic-z1.15.5-d2.3.0-amd64",
               "last_attempted_at": "2026-11-11T17:02:27Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-10T17:01:09Z",
+              "generated_at": "2026-11-11T09:37:26.737778Z",
               "image_tag": "stardist_3d_zerocostdl4mic-z1.15.5-d2.3.0-arm64",
               "last_attempted_at": "2026-11-11T17:02:27Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-10T15:51:57Z",
+              "generated_at": "2026-11-11T09:46:44.34183Z",
               "image_tag": "stardist_3d_zerocostdl4mic-z1.15.5-d2.3.0-gpu",
               "last_attempted_at": "2026-11-11T17:02:27Z",
               "smoke_status": "success"
@@ -1211,8 +1239,9 @@
           },
           "commit_sha": "c1a8808d967848b905b6a56827c8f053c75f731d",
           "docker_tag": "stardist_3d_zerocostdl4mic-z1.15.5-d2.3.0",
+          "dockerhub_last_updated": "2026-11-11T09:49:56.564889Z",
           "last_attempted_at": "2026-11-11T17:02:27Z",
-          "manifest_status": "cancelled",
+          "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42832055205"
         }
       }
@@ -1221,27 +1250,27 @@
       "category": "ZeroCostDL4Mic_notebooks",
       "latest_recorded_tag": "u-net_2d_zerocostdl4mic-z2.2.2-d2.3.0",
       "name": "U-Net (2D) - ZeroCostDL4Mic",
-      "notebook_version": "2.2.1",
+      "notebook_version": "2.2.2",
       "releases": {
         "u-net_2d_zerocostdl4mic-z2.2.2-d2.3.0": {
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T16:27:38Z",
+              "generated_at": "2026-11-09T16:27:36.907489Z",
               "image_tag": "u-net_2d_zerocostdl4mic-z2.2.2-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:12:30Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T14:09:33Z",
+              "generated_at": "2026-11-09T14:09:32.73869Z",
               "image_tag": "u-net_2d_zerocostdl4mic-z2.2.2-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:12:30Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-09T16:38:45Z",
+              "generated_at": "2026-11-09T16:38:44.192995Z",
               "image_tag": "u-net_2d_zerocostdl4mic-z2.2.2-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:12:30Z",
               "smoke_status": "success"
@@ -1249,6 +1278,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "u-net_2d_zerocostdl4mic-z2.2.2-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:10:48.000615Z",
           "last_attempted_at": "2026-11-10T12:12:30Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -1265,21 +1295,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-10T07:38:43Z",
+              "generated_at": "2026-11-10T07:38:42.545299Z",
               "image_tag": "u-net_2d_multilabel_zerocostdl4mic-z2.2.0-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:38:27Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T19:34:47Z",
+              "generated_at": "2026-11-09T19:34:46.352119Z",
               "image_tag": "u-net_2d_multilabel_zerocostdl4mic-z2.2.0-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:38:27Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-10T07:53:00Z",
+              "generated_at": "2026-11-10T07:52:59.164316Z",
               "image_tag": "u-net_2d_multilabel_zerocostdl4mic-z2.2.0-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:38:27Z",
               "smoke_status": "success"
@@ -1287,6 +1317,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "u-net_2d_multilabel_zerocostdl4mic-z2.2.0-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:36:42.396212Z",
           "last_attempted_at": "2026-11-10T12:38:27Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -1303,21 +1334,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T20:41:46Z",
+              "generated_at": "2026-11-09T20:41:44.923748Z",
               "image_tag": "u-net_3d_zerocostdl4mic-z3.1.2-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:21:44Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T16:49:08Z",
+              "generated_at": "2026-11-09T16:49:07.74855Z",
               "image_tag": "u-net_3d_zerocostdl4mic-z3.1.2-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:21:44Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-09T20:54:41Z",
+              "generated_at": "2026-11-09T20:54:40.434007Z",
               "image_tag": "u-net_3d_zerocostdl4mic-z3.1.2-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:21:44Z",
               "smoke_status": "success"
@@ -1325,6 +1356,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "u-net_3d_zerocostdl4mic-z3.1.2-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:20:02.283793Z",
           "last_attempted_at": "2026-11-10T12:21:44Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -1341,21 +1373,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-10T04:14:11Z",
+              "generated_at": "2026-11-10T04:14:10.390312Z",
               "image_tag": "wgan_zerocostdl4mic-z1.15.1-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:35:09Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T19:07:15Z",
+              "generated_at": "2026-11-09T19:07:14.563087Z",
               "image_tag": "wgan_zerocostdl4mic-z1.15.1-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:35:09Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-10T04:42:47Z",
+              "generated_at": "2026-11-10T04:42:46.390423Z",
               "image_tag": "wgan_zerocostdl4mic-z1.15.1-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:35:09Z",
               "smoke_status": "success"
@@ -1363,6 +1395,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "wgan_zerocostdl4mic-z1.15.1-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:33:30.751183Z",
           "last_attempted_at": "2026-11-10T12:35:09Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -1379,7 +1412,7 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-12T11:24:43Z",
+              "generated_at": "2026-11-12T11:24:41.925944Z",
               "image_tag": "yolov2_zerocostdl4mic-z1.13-d2.3.0-amd64",
               "last_attempted_at": "2026-11-12T11:37:56Z",
               "smoke_status": "success"
@@ -1392,7 +1425,7 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-12T11:33:42Z",
+              "generated_at": "2026-11-12T11:33:41.76211Z",
               "image_tag": "yolov2_zerocostdl4mic-z1.13-d2.3.0-gpu",
               "last_attempted_at": "2026-11-12T11:37:56Z",
               "smoke_status": "success"
@@ -1400,6 +1433,7 @@
           },
           "commit_sha": "f5fd343a18940b8c5817ed2891a737c070108da3",
           "docker_tag": "yolov2_zerocostdl4mic-z1.13-d2.3.0",
+          "dockerhub_last_updated": "2026-11-12T11:36:13.451223Z",
           "last_attempted_at": "2026-11-12T11:37:56Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/43020362083"
@@ -1410,7 +1444,7 @@
       "category": "ZeroCostDL4Mic_notebooks",
       "latest_recorded_tag": "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.0",
       "name": "Label-free Prediction - fnet - (2D) ZeroCostDL4Mic",
-      "notebook_version": "1.14.1",
+      "notebook_version": "1.14.3",
       "releases": {
         "fnet_2d_zerocostdl4mic-z1.14.2-d2.3.0": {
           "architectures": {
@@ -1445,21 +1479,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-11T08:42:48Z",
+              "generated_at": "2026-11-11T08:42:46.945168Z",
               "image_tag": "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.0-amd64",
               "last_attempted_at": "2026-11-11T09:02:32Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-11T08:59:31Z",
+              "generated_at": "2026-11-11T08:59:30.221925Z",
               "image_tag": "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.0-arm64",
               "last_attempted_at": "2026-11-11T09:02:32Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-11T08:50:01Z",
+              "generated_at": "2026-11-11T08:50:00.311934Z",
               "image_tag": "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.0-gpu",
               "last_attempted_at": "2026-11-11T09:02:32Z",
               "smoke_status": "success"
@@ -1467,6 +1501,7 @@
           },
           "commit_sha": "713075a5c3e5258441ffdf30d7067a3900c4e48b",
           "docker_tag": "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.0",
+          "dockerhub_last_updated": "2026-11-11T09:00:44.907713Z",
           "last_attempted_at": "2026-11-11T09:02:32Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42988273839"
@@ -1477,13 +1512,13 @@
       "category": "ZeroCostDL4Mic_notebooks",
       "latest_recorded_tag": "fnet_3d_zerocostdl4mic-z1.13.2-d2.3.0",
       "name": "Label-free Prediction - fnet - (3D) ZeroCostDL4Mic",
-      "notebook_version": "1.13.1",
+      "notebook_version": "1.13.2",
       "releases": {
         "fnet_3d_zerocostdl4mic-z1.13.2-d2.3.0": {
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T21:34:24Z",
+              "generated_at": "2026-11-09T21:34:23.53719Z",
               "image_tag": "fnet_3d_zerocostdl4mic-z1.13.2-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:24:06Z",
               "smoke_status": "success"
@@ -1496,7 +1531,7 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-09T21:45:12Z",
+              "generated_at": "2026-11-09T21:45:11.586076Z",
               "image_tag": "fnet_3d_zerocostdl4mic-z1.13.2-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:24:06Z",
               "smoke_status": "success"
@@ -1504,6 +1539,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "fnet_3d_zerocostdl4mic-z1.13.2-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:22:18.110162Z",
           "last_attempted_at": "2026-11-10T12:24:06Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -1520,21 +1556,21 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-11-10T09:42:45Z",
+              "generated_at": "2026-11-10T09:42:44.423644Z",
               "image_tag": "pix2pix_zerocostdl4mic-z1.17.7-d2.3.0-amd64",
               "last_attempted_at": "2026-11-10T12:41:37Z",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-11-09T19:55:59Z",
+              "generated_at": "2026-11-09T19:55:57.972035Z",
               "image_tag": "pix2pix_zerocostdl4mic-z1.17.7-d2.3.0-arm64",
               "last_attempted_at": "2026-11-10T12:41:37Z",
               "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-11-10T10:00:34Z",
+              "generated_at": "2026-11-10T10:00:33.29579Z",
               "image_tag": "pix2pix_zerocostdl4mic-z1.17.7-d2.3.0-gpu",
               "last_attempted_at": "2026-11-10T12:41:37Z",
               "smoke_status": "success"
@@ -1542,6 +1578,7 @@
           },
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "pix2pix_zerocostdl4mic-z1.17.7-d2.3.0",
+          "dockerhub_last_updated": "2026-11-10T12:39:57.281245Z",
           "last_attempted_at": "2026-11-10T12:41:37Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
