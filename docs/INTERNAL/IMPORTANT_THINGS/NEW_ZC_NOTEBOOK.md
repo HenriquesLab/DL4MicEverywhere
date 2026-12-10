@@ -30,7 +30,7 @@ There are a few steps to follow when adding a new ZeroCostDL4Mic notebook. The s
 
    Edit `requirements.txt`, not `requirements.lock.txt`, when dependency requirements change.
 
-4. **Do not create or reference a lock URL.** DL4MicEverywhere automatically generates the sibling `requirements.lock.txt`, containing exact transitive versions and package hashes. CI stores the generated lock in the repository.
+4. **Do not create or reference a lock URL.** DL4MicEverywhere automatically generates the sibling `requirements.lock.txt` (amd64) and `requirements.arm64.lock.txt` (arm64), containing exact transitive versions and package hashes. CI stores the generated locks in the repository. If the lock workflow reports that the requirements cannot be resolved for linux/arm64 (for example TensorFlow older than 2.10), add `architectures: amd64` to `configuration.yaml`.
 
 5. **Update the name parser** in `.tools/python_tools/dict_parser.py` if the new notebook naming requires a new mapping.
 

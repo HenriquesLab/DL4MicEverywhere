@@ -34,6 +34,9 @@ jobs:
       dockerfile_gpu: ${{ steps.select_dockerfiles.outputs.dockerfile_gpu }}
       release_exists: ${{ steps.tag_guard.outputs.release_exists }}
       gpu_exists: ${{ steps.tag_guard.outputs.gpu_exists }}
+      arm64_supported: ${{ steps.locks.outputs.arm64_supported }}
+      amd64_lock_sha256: ${{ steps.locks.outputs.amd64_lock_sha256 }}
+      arm64_lock_sha256: ${{ steps.locks.outputs.arm64_lock_sha256 }}
     steps:
       - name: Clone DL4MicEverywhere repository
         uses: actions/checkout@v4
@@ -105,6 +108,17 @@ jobs:
             --with-gpu \
             --github-output "$GITHUB_OUTPUT" \
             --tag '${{ steps.docker_tag.outputs.result }}'
+      - name: Check committed dependency locks
+        # Every lock this release uses must already be committed and current:
+        # one per architecture listed in the configuration (default amd64 and
+        # arm64) plus the converter lock. Nothing is resolved here.
+        id: locks
+        shell: bash
+        run: |
+          python3 .tools/python_tools/requirements_lock.py check-release \
+            --config '${{ inputs.config_file }}' \
+            --repo-root . \
+            --github-output "$GITHUB_OUTPUT"
       - name: Get notebook_name
         id: notebook_name
         run: |
@@ -184,12 +198,15 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Ensure deterministic dependency locks
+      - name: Use committed dependency locks
         id: dependency_lock
         shell: bash
         run: |
-          python3 .tools/python_tools/requirements_lock.py ensure --config '${{ inputs.config_file }}' --repo-root .
-          python3 .tools/python_tools/requirements_lock.py ensure \
+          # Release builds never resolve dependencies: they use the locks
+          # committed by the 'Update deterministic dependency locks' workflow
+          # and fail clearly when one is missing or stale.
+          python3 .tools/python_tools/requirements_lock.py check --config '${{ inputs.config_file }}' --platform amd64 --repo-root .
+          python3 .tools/python_tools/requirements_lock.py check \
             --source docker/converter-requirements.txt \
             --python-version 3.9 \
             --lock docker/converter-requirements.lock.txt \
@@ -239,6 +256,8 @@ jobs:
             PATH_TO_NOTEBOOK=${{ needs.get_arguments.outputs.notebook_url }}
             PATH_TO_REQUIREMENTS=${{ needs.get_arguments.outputs.requirements_url }}
             PATH_TO_REQUIREMENTS_LOCK=${{ steps.dependency_lock.outputs.path }}
+            REQUIREMENTS_LOCK_SHA256=${{ needs.get_arguments.outputs.amd64_lock_sha256 }}
+            DL4ME_SOURCE_REVISION=${{ github.sha }}
             NOTEBOOK_NAME=${{ needs.get_arguments.outputs.notebook_name }}
             SECTIONS_TO_REMOVE=${{ needs.get_arguments.outputs.sections_to_remove }}
 
@@ -327,12 +346,15 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Ensure deterministic dependency locks
+      - name: Use committed dependency locks
         id: dependency_lock
         shell: bash
         run: |
-          python3 .tools/python_tools/requirements_lock.py ensure --config '${{ inputs.config_file }}' --repo-root .
-          python3 .tools/python_tools/requirements_lock.py ensure \
+          # Release builds never resolve dependencies: they use the locks
+          # committed by the 'Update deterministic dependency locks' workflow
+          # and fail clearly when one is missing or stale.
+          python3 .tools/python_tools/requirements_lock.py check --config '${{ inputs.config_file }}' --platform amd64 --repo-root .
+          python3 .tools/python_tools/requirements_lock.py check \
             --source docker/converter-requirements.txt \
             --python-version 3.9 \
             --lock docker/converter-requirements.lock.txt \
@@ -382,6 +404,8 @@ jobs:
             PATH_TO_NOTEBOOK=${{ needs.get_arguments.outputs.notebook_url }}
             PATH_TO_REQUIREMENTS=${{ needs.get_arguments.outputs.requirements_url }}
             PATH_TO_REQUIREMENTS_LOCK=${{ steps.dependency_lock.outputs.path }}
+            REQUIREMENTS_LOCK_SHA256=${{ needs.get_arguments.outputs.amd64_lock_sha256 }}
+            DL4ME_SOURCE_REVISION=${{ github.sha }}
             NOTEBOOK_NAME=${{ needs.get_arguments.outputs.notebook_name }}
             SECTIONS_TO_REMOVE=${{ needs.get_arguments.outputs.sections_to_remove }}
 
@@ -449,8 +473,9 @@ jobs:
     name: Build Docker image on ARM64
     runs-on: [self-hosted, macOS, ARM64]
     needs: get_arguments
-    # Skipped when the final tag for this target is already published.
-    if: ${{ needs.get_arguments.outputs.release_exists != 'true' }}
+    # Skipped when the final tag for this target is already published, and
+    # for configurations whose `architectures` key leaves out arm64.
+    if: ${{ needs.get_arguments.outputs.release_exists != 'true' && needs.get_arguments.outputs.arm64_supported == 'true' }}
     # One build of a given notebook and target at a time, so two runs never
     # overwrite each other's candidate while it is being tested.
     concurrency:
@@ -472,16 +497,15 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Ensure deterministic dependency locks
+      - name: Use committed dependency locks
         id: dependency_lock
         shell: bash
         run: |
-          # ARM64 needs its own lock: some packages pull different dependencies
-          # on aarch64 (TensorFlow adds tensorflow-cpu-aws, PyTorch drops the
-          # x86-only nvidia-* wheels). Notebooks with no ARM build stop here
-          # with a clear message and are published for AMD64 only.
-          python3 .tools/python_tools/requirements_lock.py ensure --config '${{ inputs.config_file }}' --platform arm64 --repo-root .
-          python3 .tools/python_tools/requirements_lock.py ensure \
+          # Release builds never resolve dependencies: they use the locks
+          # committed by the 'Update deterministic dependency locks' workflow
+          # and fail clearly when one is missing or stale.
+          python3 .tools/python_tools/requirements_lock.py check --config '${{ inputs.config_file }}' --platform arm64 --repo-root .
+          python3 .tools/python_tools/requirements_lock.py check \
             --source docker/converter-requirements.txt \
             --python-version 3.9 \
             --lock docker/converter-requirements.lock.txt \
@@ -531,6 +555,8 @@ jobs:
             PATH_TO_NOTEBOOK=${{ needs.get_arguments.outputs.notebook_url }}
             PATH_TO_REQUIREMENTS=${{ needs.get_arguments.outputs.requirements_url }}
             PATH_TO_REQUIREMENTS_LOCK=${{ steps.dependency_lock.outputs.path }}
+            REQUIREMENTS_LOCK_SHA256=${{ needs.get_arguments.outputs.arm64_lock_sha256 }}
+            DL4ME_SOURCE_REVISION=${{ github.sha }}
             NOTEBOOK_NAME=${{ needs.get_arguments.outputs.notebook_name }}
             SECTIONS_TO_REMOVE=${{ needs.get_arguments.outputs.sections_to_remove }}
 
@@ -748,3 +774,6 @@ jobs:
       release_manifest: ${{ needs.publish_release.result }}
       release_scope: ${{ needs.publish_release.outputs.scope }}
       gpu_manifest: ${{ needs.publish_gpu.result }}
+      arm64_supported: ${{ needs.get_arguments.outputs.arm64_supported }}
+      amd64_lock_sha256: ${{ needs.get_arguments.outputs.amd64_lock_sha256 }}
+      arm64_lock_sha256: ${{ needs.get_arguments.outputs.arm64_lock_sha256 }}

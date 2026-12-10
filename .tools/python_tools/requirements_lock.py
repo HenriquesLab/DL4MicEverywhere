@@ -1,11 +1,18 @@
 #!/usr/bin/env python3
 """Generate and validate deterministic DL4MicEverywhere requirements locks.
 
-Normal image builds consume ``requirements.lock.txt`` only.  The human-facing
-requirements input is the sibling ``requirements.txt`` for bundled notebook
-configurations. ``requirements_url`` remains the immutable provenance/source URL
-in configuration.yaml. Custom configurations without a sibling input may still
-resolve their declared URL. A lock is generated only when it is missing or stale.
+Image builds consume one committed lock per architecture:
+``requirements.lock.txt`` (linux/amd64) and ``requirements.arm64.lock.txt``
+(linux/arm64). The human-facing requirements input is the sibling
+``requirements.txt`` for bundled notebook configurations. ``requirements_url``
+remains the immutable provenance/source URL in configuration.yaml. Custom
+configurations without a sibling input may still resolve their declared URL.
+
+A configuration lists the architectures it is built for with the optional
+``architectures`` key under ``config.dl4miceverywhere`` (default: amd64, arm64).
+Release builds only *check* locks (``check-release``); locks are resolved only by
+an explicit lock-update operation (``ensure``/``ensure-all``/``generate``), which
+writes a lock only when it is missing or stale unless forced.
 """
 
 from __future__ import annotations
@@ -38,6 +45,22 @@ PLATFORM_TARGETS = {
     "arm64": "aarch64-unknown-linux-gnu",
 }
 DEFAULT_PLATFORM = "amd64"
+ARCHITECTURES_KEY = "architectures"
+
+# The notebook converter runs only in the image's build stage. Its lock is
+# shared by both architectures: it is resolved for linux/amd64 but carries the
+# hashes of every published wheel, and it must stay free of environment markers
+# (a test checks this) so the same pins apply on linux/arm64.
+CONVERTER_SOURCE = "docker/converter-requirements.txt"
+CONVERTER_LOCK = "docker/converter-requirements.lock.txt"
+CONVERTER_PYTHON = "3.9"
+
+# Exit status for a configuration that is not built for the requested platform.
+UNSUPPORTED_PLATFORM_STATUS = 2
+
+
+class UnsupportedPlatformError(ValueError):
+    """The configuration does not list the requested architecture."""
 
 # uv reads "3.7" as 3.7.0, which excludes packages requiring e.g. ">=3.7.1"
 # (pandas 1.2.x). End-of-life versions never change again, so resolve for the
@@ -112,6 +135,30 @@ def deterministic_cutoff(
     if is_url(source) or not (repo_root / ".git").exists() or shutil.which("git") is None:
         return utc_cutoff_for_today()
 
+    # A shallow clone (CI checkouts use depth 1 by default) reports the oldest
+    # commit it has, i.e. the build commit, as the last change of every file.
+    # That is not the input's history, so it is no stable horizon.
+    shallow = subprocess.run(
+        git_repo_command(repo_root, "rev-parse", "--is-shallow-repository"),
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+    if shallow.returncode == 0 and shallow.stdout.strip() == "true":
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            raise RuntimeError(
+                "Refusing to resolve a dependency lock in a shallow Git clone: its commit "
+                "dates are not the inputs' history. Check out with 'fetch-depth: 0' or "
+                "pass --cutoff explicitly."
+            )
+        print(
+            "Note: this is a shallow Git clone, so the lock uses today's date as its "
+            "package-index cutoff.",
+            file=sys.stderr,
+        )
+        return utc_cutoff_for_today()
+
     source_path = resolve_local_source(source, repo_root, config_dir)
     candidates = [source_path]
     if profile_file is not None:
@@ -180,6 +227,36 @@ def parse_config_value(config_path: Path, key: str) -> str:
                     value = value[1:-1]
                 return value
     raise ValueError(f"Missing {key!r} under config.dl4miceverywhere in {config_path}")
+
+
+def config_platforms(config_path: Path) -> list[str]:
+    """Architectures a configuration is built for, in PLATFORM_TARGETS order.
+
+    The optional scalar ``architectures`` key under config.dl4miceverywhere
+    lists them separated by commas or spaces (for example ``amd64``). Without
+    the key a configuration is built for every architecture.
+    """
+    try:
+        raw = parse_config_value(config_path, ARCHITECTURES_KEY)
+    except ValueError:
+        return list(PLATFORM_TARGETS)
+    values = [v.lower() for v in re.split(r"[\s,]+", raw.strip("[] ")) if v]
+    unknown = sorted(set(values) - set(PLATFORM_TARGETS))
+    if unknown or not values:
+        raise ValueError(
+            f"Invalid {ARCHITECTURES_KEY!r} in {config_path}: {raw!r} "
+            f"(allowed: {', '.join(PLATFORM_TARGETS)})"
+        )
+    return [p for p in PLATFORM_TARGETS if p in values]
+
+
+def require_platform(config_path: Path, platform: str) -> None:
+    supported = config_platforms(config_path)
+    if platform not in supported:
+        raise UnsupportedPlatformError(
+            f"{config_path.parent.name} is not built for linux/{platform} "
+            f"({ARCHITECTURES_KEY}: {', '.join(supported)})"
+        )
 
 
 def find_repo_root(start: Path) -> Path:
@@ -550,6 +627,10 @@ def ensure_one(args: argparse.Namespace, force: bool = False) -> int:
     source = args.source or cfg_source
     python_version = args.python_version or cfg_python
     platform = getattr(args, "platform", None) or DEFAULT_PLATFORM
+    # The architectures key describes the configuration's own requirements; a
+    # --source override (custom requirements) is not restricted by it.
+    if config_path and not args.source:
+        require_platform(config_path, platform)
     if not source or not python_version:
         raise ValueError("source and python version are required (directly or via --config)")
 
@@ -586,12 +667,23 @@ def ensure_one(args: argparse.Namespace, force: bool = False) -> int:
 
 def all_configs(args: argparse.Namespace, check_only: bool) -> int:
     repo_root = Path(args.repo_root or ".").resolve()
+    platform = getattr(args, "platform", DEFAULT_PLATFORM)
     failures = 0
     for config in iter_configs(repo_root):
+        try:
+            supported = config_platforms(config)
+        except ValueError as exc:
+            failures += 1
+            print(f"{config}: {exc}", file=sys.stderr)
+            continue
+        if platform not in supported:
+            print(f"Skipping {config.parent.name}: not built for linux/{platform} "
+                  f"({ARCHITECTURES_KEY}: {', '.join(supported)})")
+            continue
         ns = argparse.Namespace(
             config=str(config), repo_root=str(repo_root), source=None, python_version=None,
             lock=None, profile="auto", cutoff=args.cutoff, quiet=True, check_only=check_only,
-            platform=getattr(args, "platform", DEFAULT_PLATFORM),
+            platform=platform,
         )
         try:
             rc = ensure_one(ns, force=getattr(args, "force", False))
@@ -600,6 +692,68 @@ def all_configs(args: argparse.Namespace, check_only: bool) -> int:
             print(f"{config}: {exc}", file=sys.stderr)
         failures += int(rc != 0)
     return 1 if failures else 0
+
+
+def report_error(message: str) -> None:
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        print(f"::error title=Dependency lock::{message}", file=sys.stderr)
+    else:
+        print(f"Dependency lock error: {message}", file=sys.stderr)
+
+
+def check_release(args: argparse.Namespace) -> int:
+    """Validate the committed locks a release build of one configuration uses.
+
+    Nothing is resolved: a missing or stale lock fails with a message that names
+    the lock-update workflow, the only place where locks are created.
+    """
+    config_path = Path(args.config).resolve()
+    repo_root = Path(args.repo_root).resolve() if args.repo_root else find_repo_root(config_path.parent)
+    source, python_version = config_args(config_path)
+    supported = config_platforms(config_path)
+
+    outputs: dict[str, str] = {}
+    problems = 0
+    for platform in PLATFORM_TARGETS:
+        outputs[f"{platform}_supported"] = "true" if platform in supported else "false"
+        outputs[f"{platform}_lock_sha256"] = ""
+        if platform not in supported:
+            print(f"linux/{platform}: not built ({ARCHITECTURES_KEY}: {', '.join(supported)})")
+            continue
+        lock_path = default_lock_path(config_path, platform)
+        valid, reason = validate_lock(lock_path, source, repo_root, config_path.parent,
+                                      python_version, "auto", platform)
+        try:
+            rel = lock_path.relative_to(repo_root).as_posix()
+        except ValueError:
+            rel = str(lock_path)
+        if not valid:
+            problems += 1
+            state = "missing" if not lock_path.is_file() else f"stale ({reason})"
+            report_error(
+                f"{rel} is {state}. Release builds use committed locks only; they are created "
+                "by the 'Update deterministic dependency locks' workflow."
+            )
+            continue
+        outputs[f"{platform}_lock_sha256"] = sha256_bytes(lock_path.read_bytes())
+        print(f"linux/{platform}: {rel} is up to date")
+
+    converter_lock = repo_root / CONVERTER_LOCK
+    valid, reason = validate_lock(converter_lock, str(repo_root / CONVERTER_SOURCE), repo_root,
+                                  None, CONVERTER_PYTHON, "none")
+    if not valid:
+        problems += 1
+        state = "missing" if not converter_lock.is_file() else f"stale ({reason})"
+        report_error(
+            f"{CONVERTER_LOCK} is {state}. It is created by the "
+            "'Update deterministic dependency locks' workflow."
+        )
+
+    if args.github_output:
+        with open(args.github_output, "a", encoding="utf-8") as handle:
+            for key, value in outputs.items():
+                handle.write(f"{key}={value}\n")
+    return 1 if problems else 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -627,6 +781,15 @@ def build_parser() -> argparse.ArgumentParser:
     generate = add_one("generate", "Force regeneration of one lock")
     generate.set_defaults(check_only=False, force=True)
 
+    platforms = sub.add_parser("platforms", help="Print the architectures a configuration is built for")
+    platforms.add_argument("--config", required=True)
+
+    release = sub.add_parser("check-release",
+                             help="Validate every committed lock a release build of one configuration uses")
+    release.add_argument("--config", required=True)
+    release.add_argument("--repo-root", help="repository root (normally auto-detected)")
+    release.add_argument("--github-output", help="append <arch>_supported= and <arch>_lock_sha256= lines here")
+
     for name, text in (("ensure-all", "Ensure every bundled notebook lock"),
                        ("check-all", "Validate every bundled notebook lock")):
         p = sub.add_parser(name, help=text)
@@ -641,13 +804,21 @@ def main() -> int:
     parser = build_parser()
     args = parser.parse_args()
     try:
+        if args.command == "platforms":
+            print("\n".join(config_platforms(Path(args.config))))
+            return 0
+        if args.command == "check-release":
+            return check_release(args)
         if args.command == "ensure-all":
             return all_configs(args, check_only=False)
         if args.command == "check-all":
             return all_configs(args, check_only=True)
         return ensure_one(args, force=getattr(args, "force", False))
+    except UnsupportedPlatformError as exc:
+        report_error(str(exc))
+        return UNSUPPORTED_PLATFORM_STATUS
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
-        print(f"Dependency lock error: {exc}", file=sys.stderr)
+        report_error(str(exc))
         return 1
 
 
