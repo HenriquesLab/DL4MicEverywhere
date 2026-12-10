@@ -46,7 +46,11 @@ The automated smoke test verifies:
     `from stardist.models import Config2D, StarDist2D` and `import tensorflow`), each one separately so all
     failures are reported. Imports inside a `try:` block only warn. A module that is not in the image only warns
     when the notebook still has its own install or download commands (`!pip install`, `!git clone`, `!wget`),
-    which are expected to provide it at run time; this is not verified. Any other failure fails the check.
+    which are expected to provide it at run time; this is not verified. Any other failure fails the check;
+  - an import that crashes the Python interpreter itself (a segmentation fault in a broken library, or an
+    "illegal instruction" when a framework needs CPU features the computer lacks) also fails the check. The
+    report then names the statement that was running and the kind of crash, and shows the Python stack of the
+    crash (printed by Python's `faulthandler`).
 
 The import check runs for every image, including GPU images on runners without a GPU, because importing does not
 need one. The GPU-image smoke test does **not** claim that CUDA, TensorFlow or PyTorch GPU execution worked,

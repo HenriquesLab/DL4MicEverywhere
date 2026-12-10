@@ -12,6 +12,9 @@ Covers:
   its failures are NOT VALIDATED (diagnose) or fatal (strict), and frameworks
   that import still reach the GPU device/execution checks;
 * the GPU snippets: an installed framework that fails to import is an error;
+* an import that crashes the interpreter (segmentation fault, illegal
+  instruction) still fails with the Python stack of the crash (faulthandler)
+  and the statement that caused it;
 * validate_image.sh: import failures follow the PR #67 launch rules.
 """
 
@@ -47,6 +50,8 @@ HOST_HAS_FRAMEWORK = {name: importlib.util.find_spec(name) is not None for name 
 
 BROKEN_TF = "raise ImportError('libtensorflow_framework.so.2: undefined symbol: dl4me_fake_symbol')\n"
 LOADER_ERROR_TORCH = "raise OSError('libcudart.so.12: cannot open shared object file: No such file or directory')\n"
+# A real segmentation fault in native code, as a broken framework library causes.
+CRASHING_TF = "import ctypes\nctypes.string_at(0)\n"
 
 
 def notebook(*cells):
@@ -176,6 +181,19 @@ class ImageImportCheckTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertTrue(report["errors"])
 
+    @unittest.skipUnless(ON_LINUX, "faulthandler's signal dump is tested with Linux signals")
+    def test_interpreter_crash_still_shows_the_python_stack_and_the_statement(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "notebook.ipynb"
+            path.write_text(json.dumps(notebook("import json\n")), encoding="utf-8")
+            result, report = run_code(CHECKER.read_text(encoding="utf-8"), [str(path)],
+                                      {"tensorflow": CRASHING_TF})
+        self.assertIsNone(report)                       # the interpreter died
+        self.assertEqual(result.returncode, -11)        # killed by SIGSEGV (139 in Docker)
+        self.assertIn("Fatal Python error: Segmentation fault", result.stderr)
+        self.assertRegex(result.stderr, r'File ".*tensorflow[/\\]__init__\.py", line 2')
+        self.assertIn("DL4ME_CHECKING: import tensorflow", result.stderr)
+
     def test_checker_parses_on_legacy_python(self):
         # Images go back to Python 3.5/3.6.
         ast.parse(CHECKER.read_text(encoding="utf-8"), feature_version=(3, 5))
@@ -247,6 +265,17 @@ class GpuSnippetTests(unittest.TestCase):
                 self.assertIn("installed but could not be imported", result.stdout)
                 self.assertIn("Traceback (most recent call last)", result.stdout)
 
+    @unittest.skipUnless(ON_LINUX, "faulthandler's signal dump is tested with Linux signals")
+    def test_crashing_framework_import_shows_the_python_stack(self):
+        for variable, module in (("tensorflow_code", "tensorflow"), ("pytorch_code", "torch")):
+            with self.subTest(module=module):
+                result, _ = run_code(gpu_snippet(variable), packages={module: CRASHING_TF})
+                self.assertEqual(result.returncode, -11)
+                self.assertIn("Fatal Python error: Segmentation fault", result.stderr)
+                self.assertIn(module, result.stderr)
+        result, _ = run_code(images.GPU_CODE, packages={"tensorflow": CRASHING_TF})
+        self.assertIn("Fatal Python error: Segmentation fault", result.stderr)
+
     def test_local_tool_gpu_check_no_longer_skips_broken_frameworks(self):
         result, _ = run_code(images.GPU_CODE, packages={"tensorflow": BROKEN_TF, "torch": LOADER_ERROR_TORCH})
         self.assertEqual(result.returncode, 1)
@@ -262,6 +291,20 @@ FAKE_DOCKER = """\
 echo "$*" >> "$FAKE_LOG"
 case "$*" in
     *DL4ME_IMPORT_REPORT*)
+        if [ -n "${FAKE_IMPORT_CRASH:-}" ]; then
+            # The interpreter dies while importing $FAKE_CRASH_ON: no report,
+            # only the announcements and faulthandler's dump on stderr.
+            echo "Deep-learning frameworks (import on CPU):"
+            echo "DL4ME_CHECKING: import json" >&2
+            echo "DL4ME_CHECKING: ${FAKE_CRASH_ON:-import tensorflow}" >&2
+            echo "Fatal Python error: Segmentation fault" >&2
+            echo "" >&2
+            echo "Current thread 0x00007f00 (most recent call first):" >&2
+            echo '  File "/usr/local/lib/python3.11/site-packages/tensorflow/innermost_frame.py", line 7 in load' >&2
+            i=0
+            while [ "$i" -lt 100 ]; do echo '  File "<frozen importlib._bootstrap>", line 241 in _call' >&2; i=$((i + 1)); done
+            exit "$FAKE_IMPORT_CRASH"
+        fi
         echo "Deep-learning frameworks (import on CPU):"
         if [ "${FAKE_IMPORT_STATUS:-0}" -ne 0 ]; then
             echo "  [FAIL] TensorFlow is installed but cannot be imported: ImportError: undefined symbol"
@@ -371,6 +414,26 @@ class PostBuildImportCheckTests(unittest.TestCase):
         self.assertEqual(result.returncode, 3, result.stdout)
         self.assertNotIn('find_spec("tensorflow")', self.docker.calls())
         self.assertIn("TensorFlow GPU check not run", result.stdout)
+
+    def test_interpreter_crash_is_explained_with_its_stack_and_statement(self):
+        result = self.run_check(gpu=1, FAKE_IMPORT_CRASH=139)
+        self.assertEqual(result.returncode, 3, result.stdout)
+        self.assertIn("[FAIL] The Python interpreter crashed: segmentation fault", result.stdout)
+        self.assertIn("It crashed while running: import tensorflow", result.stdout)
+        self.assertIn("Fatal Python error: Segmentation fault", result.stdout)
+        # A long dump keeps its start, where the innermost frame is.
+        self.assertIn("tensorflow/innermost_frame.py", result.stdout)
+        self.assertNotIn("DL4ME_CHECKING", result.stdout)
+        self.assertEqual(self.reasons, "framework or notebook import check failed")
+        # The framework that crashed is not imported again for the GPU checks.
+        self.assertNotIn('find_spec("tensorflow")', self.docker.calls())
+        self.assertIn("TensorFlow GPU check not run", result.stdout)
+
+    def test_illegal_instruction_is_named(self):
+        result = self.run_check(strict=1, FAKE_IMPORT_CRASH=132, FAKE_CRASH_ON="from stardist.models import StarDist2D")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("illegal instruction", result.stdout)
+        self.assertIn("It crashed while running: from stardist.models import StarDist2D", result.stdout)
 
     def test_gpu_import_failure_is_an_error_not_a_skip(self):
         result = self.run_check(gpu=1, FAKE_TF_GPU=13)

@@ -43,6 +43,11 @@ GPU_CODE = r'''
 import json
 import sys
 import traceback
+try:
+    import faulthandler  # a crashed interpreter still prints its Python stack
+    faulthandler.enable(file=sys.stderr, all_threads=True)
+except Exception:
+    pass
 result = {"frameworks": {}, "notes": []}
 
 def note(framework, status, detail):

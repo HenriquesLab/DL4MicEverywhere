@@ -219,6 +219,19 @@ run_container_check \
     "Jupyter could not be started inside the Docker image." \
     jupyter --version || exit 1
 
+# Describes an exit status of 128 + N (a process killed by signal N).
+describe_signal_exit() {
+    local signal_number=$(( $1 - 128 ))
+    case "$signal_number" in
+        4) echo "illegal instruction (signal 4; for example a framework built for CPU features, such as AVX, that this computer lacks)" ;;
+        6) echo "aborted (signal 6; a native library stopped the process)" ;;
+        7) echo "bus error (signal 7)" ;;
+        9) echo "killed (signal 9; often the system ran out of memory)" ;;
+        11) echo "segmentation fault (signal 11; usually a broken or incompatible native library)" ;;
+        *) echo "killed by signal $signal_number (exit status $1)" ;;
+    esac
+}
+
 # Framework and notebook imports, on CPU, for every image (including GPU images
 # tested on runners without a GPU). stdout carries the report; stderr (framework
 # log noise, or the message of a crashed interpreter) is shown only on failure.
@@ -227,16 +240,40 @@ import_stderr_file=$(mktemp 2>/dev/null || echo "/tmp/dl4me_import_check_$$.err"
 import_output=$(docker run --rm -e TF_CPP_MIN_LOG_LEVEL=2 "$docker_tag" \
     python -c "$import_check_code" 2>"$import_stderr_file")
 import_status=$?
-import_stderr=$(tail -n 40 "$import_stderr_file" 2>/dev/null)
+# The checker names each import on stderr before running it, so a crash of the
+# interpreter itself can be traced to the statement that caused it.
+import_crashed_on=$(sed -n 's/^DL4ME_CHECKING: *//p' "$import_stderr_file" 2>/dev/null | tail -n 1)
+import_stderr=$(grep -v '^DL4ME_CHECKING:' "$import_stderr_file" 2>/dev/null)
+if printf '%s\n' "$import_stderr" | grep -q '^Fatal Python error'; then
+    # faulthandler prints the innermost frame first: keep the start of its dump.
+    import_stderr=$(printf '%s\n' "$import_stderr" | sed -n '/^Fatal Python error/,$p' | head -n 60)
+else
+    import_stderr=$(printf '%s\n' "$import_stderr" | tail -n 60)
+fi
 rm -f "$import_stderr_file"
 framework_states=$(printf '%s\n' "$import_output" | sed -n 's/^DL4ME_FRAMEWORKS: *//p' | tail -n 1)
 # Machine-readable lines are for callers that parse the report, not for people.
 printf '%s\n' "$import_output" \
     | sed -e '/^DL4ME_FRAMEWORKS:/d' -e '/^DL4ME_IMPORT_REPORT:/d' -e 's/DL4ME_IMPORT_REPORT:.*$//' \
     | sed 's/^/  /'
+if [ "$import_status" -ge 128 ]; then
+    # 128 + N: the Python interpreter was killed by signal N, so no Python
+    # exception (and no report) could be produced.
+    echo "  [FAIL] The Python interpreter crashed: $(describe_signal_exit "$import_status")."
+    if [ -n "$import_crashed_on" ]; then
+        echo "         It crashed while running: $import_crashed_on"
+    fi
+    echo "         The Python stack of the crash (faulthandler) is in the error output below."
+    # No report was printed: a framework whose own import crashed counts as
+    # failed, so the GPU stage does not run it again.
+    case "$import_crashed_on" in
+        "import tensorflow") framework_states="tensorflow=failed" ;;
+        "import torch") framework_states="torch=failed" ;;
+    esac
+fi
 if [ "$import_status" -ne 0 ]; then
     if [ -n "$import_stderr" ]; then
-        echo "  Error output (last lines):"
+        echo "  Error output:"
         printf '%s\n' "$import_stderr" | sed 's/^/         /'
     fi
     if [ "$strict_deps" -eq 1 ]; then
@@ -285,6 +322,14 @@ if [ "$gpu_flag" -eq 1 ]; then
     tensorflow_code=$(cat <<'PY'
 import sys
 import traceback
+
+try:
+    # If the import kills the interpreter (segmentation fault, illegal
+    # instruction), still print the Python stack of the crash.
+    import faulthandler
+    faulthandler.enable(file=sys.stderr, all_threads=True)
+except Exception:
+    pass
 
 try:
     import importlib.util
@@ -446,6 +491,14 @@ $library_report"
     pytorch_code=$(cat <<'PY'
 import sys
 import traceback
+
+try:
+    # If the import kills the interpreter (segmentation fault, illegal
+    # instruction), still print the Python stack of the crash.
+    import faulthandler
+    faulthandler.enable(file=sys.stderr, all_threads=True)
+except Exception:
+    pass
 
 try:
     import importlib.util

@@ -23,6 +23,13 @@
 # Output: readable [OK]/[SKIP]/[WARN]/[FAIL] lines, a "DL4ME_FRAMEWORKS:" line
 # (name=ok|absent|failed) and a "DL4ME_IMPORT_REPORT:" JSON line.
 # Exit status: 0 = no errors (warnings allowed), 1 = at least one error.
+#
+# An import can also kill the interpreter itself (a segmentation fault in a
+# broken library, "Illegal instruction" for a framework built for CPU features
+# the computer lacks). No Python exception is raised then, so faulthandler
+# prints the Python stack of the crash to stderr, and every import is announced
+# on stderr first ("DL4ME_CHECKING: ...") so the caller can name the statement
+# that crashed. The exit status is then 128 + the signal number.
 
 import ast
 import glob
@@ -34,6 +41,12 @@ import sys
 import traceback
 
 try:
+    import faulthandler
+    faulthandler.enable(file=sys.stderr, all_threads=True)
+except Exception:  # pragma: no cover - Python >= 3.3 always has it
+    pass
+
+try:
     import importlib.util as importlib_util
 except ImportError:  # pragma: no cover - every supported image has it
     importlib_util = None
@@ -42,6 +55,7 @@ os.environ.setdefault("MPLBACKEND", "Agg")
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 
 MARKER = "DL4ME_IMPORT_REPORT:"
+CHECKING_MARKER = "DL4ME_CHECKING:"
 FRAMEWORKS = (("tensorflow", "TensorFlow"), ("torch", "PyTorch"))
 FRAMEWORK_MODULES = set(module for module, _ in FRAMEWORKS)
 TIME_LIMIT_SECONDS = 1200
@@ -55,6 +69,12 @@ line_re = re.compile(r"^\s*((?:import|from)\s+[A-Za-z_][\w.]*.*)$")
 def say(text=""):
     sys.stdout.write(text + "\n")
     sys.stdout.flush()
+
+
+def announce(statement):
+    """Names the import about to run on stderr, in case it crashes the interpreter."""
+    sys.stderr.write("%s %s\n" % (CHECKING_MARKER, statement))
+    sys.stderr.flush()
 
 
 def indented(text, prefix="         "):
@@ -152,6 +172,7 @@ def check_frameworks(required):
                 entry["detail"] = "%s is not installed and the notebook does not import it." % label
                 say("  [SKIP] " + entry["detail"])
             continue
+        announce("import " + module)
         try:
             imported = __import__(module)
         except BaseException as exc:
@@ -178,6 +199,7 @@ def check_statements(statements, install_commands):
         seen.add(statement)
         entry = {"statement": statement, "optional": optional, "runtime": False,
                  "ok": True, "error": "", "traceback": "", "classification": "ok"}
+        announce(statement)
         try:
             exec(statement, {})
         except BaseException as exc:
