@@ -334,12 +334,14 @@ def sync_dockerhub(args: argparse.Namespace) -> None:
         release["docker_tag"] = tag
         if final_data is not None:
             release["manifest_status"] = "success"
-        if arch_data["gpu"] is not None:
-            # <tag>-gpu is only created from a validated digest.
-            release["gpu_manifest_status"] = "success"
             final_updated = dockerhub_timestamp(final_data)
             if final_updated:
                 release["dockerhub_last_updated"] = final_updated
+        if arch_data["gpu"] is not None:
+            # <tag>-gpu is only created from a validated digest. The status record
+            # also serves as the list of published tags: dockerhub_tag_guard.py
+            # refuses to publish a recorded tag again after it was deleted.
+            release["gpu_manifest_status"] = "success"
 
         architectures = release.setdefault("architectures", {})
         for arch, tag_data in arch_data.items():
