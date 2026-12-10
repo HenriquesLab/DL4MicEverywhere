@@ -294,7 +294,10 @@ def is_url(value: str) -> bool:
 def resolve_local_source(source: str, repo_root: Path, config_dir: Path | None) -> Path:
     p = Path(source).expanduser()
     if p.is_absolute():
-        return p
+        # Resolve symlinks like the relative case below, so canonical_source()
+        # still finds the file under the resolved repo root (on macOS the temp
+        # folder /var is a symlink to /private/var).
+        return p.resolve()
     candidates = []
     if config_dir is not None:
         candidates.append(config_dir / p)
