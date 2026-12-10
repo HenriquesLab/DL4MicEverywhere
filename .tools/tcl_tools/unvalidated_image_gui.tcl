@@ -1,17 +1,22 @@
 
 #! /usr/local/bin/wish
 
-# Asked only for an explicitly selected older version whose package dependency
-# check (pip check) failed. Prints 1 when the user chooses to launch it anyway
+# Asked only for an explicitly selected older version that did not pass
+# validation (pip check and/or framework or notebook imports; the reasons are
+# the second argument). Prints 1 when the user chooses to launch it anyway
 # as NOT VALIDATED, and 0 otherwise (Cancel is the default, also on close).
 
 # Opens the dialog in front of the terminal window (see window_utils.tcl).
 source [file join [file dirname [file normalize [info script]]] window_utils.tcl]
 
 set docker_tag [lindex $argv 0]
+set reasons [lindex $argv 1]
+if {$reasons eq ""} {
+    set reasons "validation checks failed"
+}
 
 set width 720
-set height 230
+set height 250
 set width_offset [expr {([winfo vrootwidth .] - $width) / 2}]
 set height_offset [expr {([winfo vrootheight .] - $height) / 2}]
 
@@ -31,10 +36,10 @@ pack .fr -fill both -expand 1
 grid columnconfigure .fr 0 -weight 1
 
 label .fr.title -font {TkDefaultFont 10 bold} \
-    -text "This older image failed its package dependency check (pip check)."
+    -text "This older image did not pass validation."
 grid .fr.title -row 0 -column 0 -sticky w
 
-label .fr.tag -text "Image: $docker_tag" -anchor w -wraplength 680 -justify left
+label .fr.tag -text "Image: $docker_tag\nProblem: $reasons" -anchor w -wraplength 680 -justify left
 grid .fr.tag -row 1 -column 0 -sticky ew -pady {10 0}
 
 label .fr.question \

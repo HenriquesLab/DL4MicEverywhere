@@ -35,11 +35,24 @@ The automated smoke test verifies:
 
 - Python starts;
 - `python -m pip check` reports a consistent Python environment;
-- Jupyter starts.
+- Jupyter starts;
+- the deep-learning frameworks and the notebook's imports work, on CPU
+  (`.tools/python_tools/image_import_check.py`, run inside the image):
+  - TensorFlow and PyTorch are imported when they are installed. Whether a framework is installed is decided
+    separately from importing it, so an `ImportError` or a library loading error raised *inside* an installed
+    framework fails the check with its traceback; it is never reported as "not installed". A framework that is
+    not installed is skipped, unless the notebook imports it, which fails the check;
+  - every import statement of the notebook in the image runs (for StarDist, for example,
+    `from stardist.models import Config2D, StarDist2D` and `import tensorflow`), each one separately so all
+    failures are reported. Imports inside a `try:` block only warn. A module that is not in the image only warns
+    when the notebook still has its own install or download commands (`!pip install`, `!git clone`, `!wget`),
+    which are expected to provide it at run time; this is not verified. Any other failure fails the check.
 
-The GPU-image smoke test currently checks the GPU image as a normal container. It does **not** claim that CUDA,
-TensorFlow or PyTorch GPU execution worked because the image-building runner is not guaranteed to expose an NVIDIA
-GPU to Docker. Full scientific notebook execution is also outside the scope of this report.
+The import check runs for every image, including GPU images on runners without a GPU, because importing does not
+need one. The GPU-image smoke test does **not** claim that CUDA, TensorFlow or PyTorch GPU execution worked,
+because the image-building runner is not guaranteed to expose an NVIDIA GPU to Docker. GPU device discovery and
+execution are checked when a user launches with GPU enabled, and only for frameworks whose import worked. Full
+scientific notebook execution is also outside the scope of this report.
 
 ## Smoke tests gate publication
 

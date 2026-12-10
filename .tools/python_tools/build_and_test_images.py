@@ -32,92 +32,10 @@ lock_util = importlib.util.module_from_spec(spec)
 assert spec.loader is not None
 spec.loader.exec_module(lock_util)
 
-# This code runs inside the image, including legacy Python 3.5/3.6.
-IMPORT_CODE = r'''
-import ast
-import json
-import os
-import re
-import sys
-os.environ.setdefault("MPLBACKEND", "Agg")
-marker = "DL4ME_IMPORT_REPORT:"
-install_re = re.compile(r"(?:pip3?|conda|mamba)\s+install|git\s+clone|setup\.py\s+(?:install|develop)|\b(?:wget|curl)\s", re.I)
-install_commands = []
-imports = []
-notebook = json.load(open(sys.argv[1], encoding="utf-8"))
+# Framework and notebook import check, shared with post_build_test.sh. It runs
+# inside the image (legacy Python 3.5/3.6 included); see image_import_check.py.
+IMPORT_CODE = Path(__file__).with_name("image_import_check.py").read_text(encoding="utf-8")
 
-def collect(nodes, optional=False):
-    for node in nodes:
-        if isinstance(node, ast.Import):
-            for alias in node.names:
-                imports.append(("import " + alias.name, optional))
-            continue
-        if isinstance(node, ast.ImportFrom):
-            if node.level == 0 and node.module:
-                imports.append(("from %s import %s" % (node.module, ", ".join(a.name for a in node.names)), optional))
-            continue
-        if node.__class__.__name__ in ("Try", "TryExcept", "TryFinally", "TryStar"):
-            collect(getattr(node, "body", []), True)
-            for handler in getattr(node, "handlers", []):
-                collect(handler.body, True)
-            collect(getattr(node, "orelse", []), optional)
-            collect(getattr(node, "finalbody", []), optional)
-            continue
-        for field in ("body", "orelse", "finalbody"):
-            collect(getattr(node, field, []) or [], optional)
-
-line_re = re.compile(r"^\s*((?:import|from)\s+[A-Za-z_][\w.]*.*)$")
-for cell in notebook.get("cells", []):
-    if cell.get("cell_type") != "code":
-        continue
-    src = cell.get("source", "")
-    if isinstance(src, list):
-        src = "".join(src)
-    lines = []
-    for line in src.splitlines():
-        if line.lstrip().startswith(("!", "%")):
-            if install_re.search(line) and "uninstall" not in line:
-                install_commands.append(line.strip())
-        else:
-            lines.append(line)
-    code = "\n".join(lines)
-    try:
-        collect(ast.parse(code).body)
-    except SyntaxError:
-        for line in code.splitlines():
-            match = line_re.match(line)
-            if match:
-                imports.append((match.group(1).split("#")[0].strip(), False))
-
-results = []
-seen = set()
-for statement, optional in imports:
-    if statement in seen:
-        continue
-    seen.add(statement)
-    entry = {"statement": statement, "optional": optional, "runtime": False,
-             "ok": True, "error": "", "classification": "ok"}
-    try:
-        exec(statement, {})
-    except BaseException as exc:
-        entry["ok"] = False
-        entry["error"] = "%s: %s" % (exc.__class__.__name__, exc)
-        module = statement.split()[1].split(".")[0]
-        missing = (getattr(exc, "name", None) or "").split(".")[0]
-        # Runtime hypothesis is *unverified*. Do not claim the commands install it.
-        runtime_candidate = (bool(install_commands) and not optional and
-                             isinstance(exc, ImportError) and module == missing and
-                             module != "google")
-        entry["runtime"] = runtime_candidate
-        entry["classification"] = ("optional" if optional else
-                                   "runtime_candidate_unverified" if runtime_candidate else
-                                   "required_missing_or_broken")
-    results.append(entry)
-print("\n" + marker + json.dumps({"imports": results, "install_commands": install_commands}))
-sys.stdout.flush()
-if any(not x["ok"] and not x["optional"] and not x["runtime"] for x in results):
-    sys.exit(1)
-'''
 
 # Actual GPU execution rather than mere device enumeration. Python 3.5-compatible.
 # Uses explicit placement to prevent TensorFlow silently falling back to CPU.
@@ -130,13 +48,24 @@ result = {"frameworks": {}, "notes": []}
 def note(framework, status, detail):
     result["frameworks"][framework] = {"status": status, "detail": detail}
 
-try:
-    import tensorflow as tf
-except ImportError:
+def installed(module):
+    # Decided without importing: an ImportError raised inside an installed
+    # framework is a failure, never "not installed".
+    try:
+        import importlib.util
+        return importlib.util.find_spec(module) is not None
+    except Exception:
+        return True
+
+if not installed("tensorflow"):
     note("tensorflow", "SKIP", "Not installed")
-except BaseException as exc:
-    note("tensorflow", "FAIL", "Import error: %s: %s" % (type(exc).__name__, exc))
 else:
+  try:
+    import tensorflow as tf
+  except BaseException as exc:
+    note("tensorflow", "FAIL", "Import error: %s: %s" % (type(exc).__name__, exc))
+    traceback.print_exc()
+  else:
     version = getattr(tf, "__version__", "unknown")
     try:
         if version.split(".")[0] == "1":
@@ -165,13 +94,15 @@ else:
         note("tensorflow", "FAIL", "GPU execution failed; version=%s; %s: %s" % (version, type(exc).__name__, exc))
         traceback.print_exc()
 
-try:
-    import torch
-except ImportError:
+if not installed("torch"):
     note("pytorch", "SKIP", "Not installed")
-except BaseException as exc:
-    note("pytorch", "FAIL", "Import error: %s: %s" % (type(exc).__name__, exc))
 else:
+  try:
+    import torch
+  except BaseException as exc:
+    note("pytorch", "FAIL", "Import error: %s: %s" % (type(exc).__name__, exc))
+    traceback.print_exc()
+  else:
     try:
         if not torch.cuda.is_available():
             raise RuntimeError("torch.cuda.is_available() is False")
