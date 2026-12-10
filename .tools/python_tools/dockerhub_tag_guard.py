@@ -7,9 +7,15 @@ starts. If the exact final tag already has a manifest, the workflow stops and
 asks the contributor to update the version/tag instead of overwriting the
 existing release.
 
-The intentionally mutable ``*-latest`` aliases and architecture-specific
-intermediate tags are not checked here; the guard protects the final versioned
-release tag supplied by configuration.yaml.
+The intentionally mutable ``*-latest`` aliases and the ``*-candidate`` tags
+that builds push before their smoke tests are not checked here; the guard
+protects the final versioned release tag supplied by configuration.yaml.
+
+With ``--with-gpu`` the release tag and its ``-gpu`` tag are checked separately,
+because CI promotes them separately (each only after its own smoke test passed).
+The guard then fails only when both already exist; otherwise it reports which
+targets still need to be built (``release_exists`` / ``gpu_exists``, also
+written to ``--github-output``). Existing tags are never rebuilt or changed.
 """
 
 from __future__ import annotations
@@ -149,12 +155,30 @@ def build_parser() -> argparse.ArgumentParser:
         description="Refuse to build if an exact DL4MicEverywhere Docker Hub tag already exists."
     )
     parser.add_argument("--tag", required=True, help="Exact final Docker tag to protect")
+    parser.add_argument(
+        "--with-gpu",
+        action="store_true",
+        help="Also check <tag>-gpu and fail only when both tags already exist",
+    )
+    parser.add_argument(
+        "--github-output",
+        default="",
+        help="File to append release_exists=/gpu_exists= lines to (GitHub Actions step outputs)",
+    )
     parser.add_argument("--namespace", default=DEFAULT_NAMESPACE)
     parser.add_argument("--repository", default=DEFAULT_REPOSITORY)
     parser.add_argument("--auth-url", default=DEFAULT_AUTH_URL, help=argparse.SUPPRESS)
     parser.add_argument("--registry", default=DEFAULT_REGISTRY, help=argparse.SUPPRESS)
     parser.add_argument("--timeout", type=float, default=20.0, help=argparse.SUPPRESS)
     return parser
+
+
+def write_outputs(path: str, values: dict[str, bool]) -> None:
+    if not path:
+        return
+    with open(path, "a", encoding="utf-8") as handle:
+        for key, value in values.items():
+            handle.write(f"{key}={'true' if value else 'false'}\n")
 
 
 def main(argv: Optional[list[str]] = None) -> int:
@@ -165,27 +189,37 @@ def main(argv: Optional[list[str]] = None) -> int:
         return 2
 
     image = f"{args.namespace}/{args.repository}:{tag}"
-    try:
-        exists = tag_exists(
-            args.namespace,
-            args.repository,
-            tag,
-            auth_url=args.auth_url,
-            registry=args.registry,
-            timeout=args.timeout,
-        )
-    except DockerHubCheckError as exc:
-        message = (
-            f"Could not verify whether {image} is already published. {exc}. "
-            "The build is stopped to avoid accidentally overwriting an existing release tag."
-        )
-        github_error(message)
-        print(f"ERROR: {message}", file=sys.stderr)
-        return 2
+    checked = [tag] + ([f"{tag}-gpu"] if args.with_gpu else [])
+    exists: dict[str, bool] = {}
+    for name in checked:
+        try:
+            exists[name] = tag_exists(
+                args.namespace,
+                args.repository,
+                name,
+                auth_url=args.auth_url,
+                registry=args.registry,
+                timeout=args.timeout,
+            )
+        except DockerHubCheckError as exc:
+            message = (
+                f"Could not verify whether {args.namespace}/{args.repository}:{name} is already "
+                f"published. {exc}. The build is stopped to avoid accidentally overwriting an "
+                "existing release tag."
+            )
+            github_error(message)
+            print(f"ERROR: {message}", file=sys.stderr)
+            return 2
 
-    if exists:
+    release_exists = exists[tag]
+    gpu_exists = exists.get(f"{tag}-gpu", False)
+    if args.with_gpu:
+        write_outputs(args.github_output, {"release_exists": release_exists, "gpu_exists": gpu_exists})
+
+    if all(exists.values()):
+        published = " and ".join(f"{args.namespace}/{args.repository}:{name}" for name in checked)
         message = (
-            f"Docker image tag {image} already exists on Docker Hub. "
+            f"Docker image tag {published} already exists on Docker Hub. "
             "Published version tags are treated as immutable, so DL4MicEverywhere will not rebuild "
             "or overwrite this tag. Update the notebook/DL4MicEverywhere version so "
             "configuration.yaml generates a new docker_hub_image tag, then run the workflow again."
@@ -194,7 +228,11 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"ERROR: {message}", file=sys.stderr)
         return 1
 
-    print(f"Docker Hub tag is available: {image}")
+    for name in checked:
+        state = "already published, it will not be rebuilt" if exists[name] else "available"
+        print(f"Docker Hub tag {args.namespace}/{args.repository}:{name}: {state}")
+    if not any(exists.values()):
+        print(f"Docker Hub tag is available: {image}")
     return 0
 
 

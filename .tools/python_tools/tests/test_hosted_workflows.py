@@ -62,17 +62,16 @@ class HostedWorkflowTests(unittest.TestCase):
         for name in ("gh_hosted_build_docker_images_aux.yml", "gh_hosted_build_docker_images_new_config.yml"):
             text = (WORKFLOWS / name).read_text(encoding="utf-8")
             with self.subTest(workflow=name):
-                self.assertEqual(text.count("Free disk space on the GitHub-hosted runner"), 2)
+                # One per image job: CPU (AMD64), GPU and ARM64 are built separately.
+                self.assertEqual(text.count("Free disk space on the GitHub-hosted runner"), 3)
                 self.assertIn("runs-on: ubuntu-24.04-arm", text)
-                self.assertLess(text.index("Free disk space before the GPU image"),
-                                text.index("Build and push GPU image"))
 
 
 class UpdatedNotebookWorkflowTests(unittest.TestCase):
     def test_arm64_job_uses_the_arm64_lock(self):
         # Same fix as build_docker_images_aux.yml: ARM64 images need their own lock.
         text = (WORKFLOWS / "build_docker_images_new_config.yml").read_text(encoding="utf-8")
-        arm64 = text[text.index("\n  build_arm64:\n"):text.index("\n  build_only_arm64:\n")]
+        arm64 = text[text.index("\n  build_arm64:\n"):text.index("\n  publish_release:\n")]
         self.assertIn("--platform arm64", arm64)
         self.assertIn("/requirements.arm64.lock.txt", arm64)
 

@@ -7,10 +7,17 @@
 # TensorFlow/PyTorch are optional: if a framework is not installed it is
 # reported as [SKIP], not as a failure.
 #
-# strict_deps=1 (default) makes `pip check` failures fatal. Images built in this
-# run use it. Pulled or reused images were already validated when they were
-# published; older ones may report harmless inconsistencies from system Python
-# packages, so for them (strict_deps=0) `pip check` only warns.
+# strict_deps=1 (default) stops at the first failed check, including `pip check`.
+# strict_deps=0 is the "diagnose" mode: a failed `pip check` does not stop the
+# script, so the remaining checks still run and the log shows every problem.
+# The image is still NOT validated: the script ends with "NOT VALIDATED" and
+# exit status 3. It never prints "Post-build checks: OK" unless every check
+# passed. Callers decide what to do with status 3 (CI fails the candidate; the
+# launcher blocks current images and offers an explicit opt-in only for older
+# versions, see validate_image.sh).
+#
+# Exit status: 0 = every check passed, 3 = only the package dependency check
+# failed (diagnose mode), 1 = any other failure.
 #
 # GPU failures name the layer that failed:
 #   1. Docker -> GPU passthrough (host driver, NVIDIA Container Toolkit, Docker Desktop)
@@ -167,6 +174,8 @@ if ! [[ "$strict_deps" =~ ^[01]$ ]]; then
     exit 1
 fi
 
+dependency_check_failed=0
+
 echo "Post-build checks:"
 
 run_container_check \
@@ -184,8 +193,9 @@ else
     if [ $? -eq 0 ]; then
         echo "  [OK] Python packages are consistent."
     else
-        echo "  [WARN] The published image reports package dependency inconsistencies."
-        echo "         The image is used exactly as it was published, so DL4MicEverywhere continues."
+        dependency_check_failed=1
+        echo "  [FAIL] Python reported missing or incompatible package dependencies."
+        echo "         The image is NOT validated. The remaining checks still run for diagnostics."
         printf '%s\n' "$pip_check_output" | sed 's/^/         /'
     fi
 fi
@@ -418,6 +428,11 @@ PY
 fi
 
 echo ""
+if [ "$dependency_check_failed" -eq 1 ]; then
+    echo "Post-build checks: NOT VALIDATED (package dependency check failed)"
+    echo ""
+    exit 3
+fi
 echo "Post-build checks: OK"
 echo ""
 

@@ -1085,15 +1085,22 @@ fi
 
 echo "Docker image is ready."
 
-# Execute the post building tests against the image that will be launched.
-# Dependency consistency (`pip check`) is enforced only for images built in this
-# run; published images are used exactly as they were released.
-if [ "$flag_build" -eq 2 ]; then
-    strict_dependency_check=1
-else
-    strict_dependency_check=0
-fi
-/bin/bash "$BASEDIR/.tools/bash_tools/post_build_test.sh" "$docker_tag" "$flag_gpu" "$strict_dependency_check" || exit "$DL4ME_STATUS_POST_BUILD_FAILED"
+# Validate the image that will be launched, whether it was built, downloaded or
+# reused. A failed check blocks the launch. Only an explicitly selected older
+# version may be launched after a failed package dependency check, and only if
+# the user explicitly chooses so; the session is then recorded as NOT VALIDATED.
+source "$BASEDIR/.tools/bash_tools/validate_image.sh"
+dl4me_validate_image "$docker_tag" "$flag_gpu" "$flag_build" "$flag_version_selected" "$flag_gui"
+validation_result=$?
+case "$validation_result" in
+    0) ;;
+    "$DL4ME_STATUS_USER_CANCELLED")
+        controlled_exit "$DL4ME_STATUS_USER_CANCELLED"
+        ;;
+    *)
+        exit "$DL4ME_STATUS_POST_BUILD_FAILED"
+        ;;
+esac
 
 sleep 3
 
@@ -1193,6 +1200,7 @@ if [ "$DOCKER_OUT" -eq 0 ]; then
 
     # Read the variables from the yaml file
     echo -e "Used docker tag has been:\n\t$docker_tag" >> "$result_path/docker_info.txt"
+    echo -e "Image validation:\n\t$DL4ME_VALIDATION_STATUS" >> "$result_path/docker_info.txt"
 
     load_yaml_args_from_file "$BASEDIR/construct.yaml" "contruct_info_" || exit "$DL4ME_STATUS_INPUT_INVALID"
     echo -e "Used DL4MicEverywhere version has been:\n\t$contruct_info_version" >> "$result_path/docker_info.txt"

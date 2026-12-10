@@ -57,6 +57,19 @@ on:
         required: false
         type: string
         default: not_run
+      # Promotion of validated digests (publish_release / publish_gpu jobs).
+      release_manifest:
+        required: false
+        type: string
+        default: not_run
+      release_scope:
+        required: false
+        type: string
+        default: ''
+      gpu_manifest:
+        required: false
+        type: string
+        default: not_run
 
 permissions:
   contents: write
@@ -117,6 +130,9 @@ jobs:
             --multi-manifest '${{ inputs.multi_manifest }}' \
             --amd64-manifest '${{ inputs.amd64_manifest }}' \
             --arm64-manifest '${{ inputs.arm64_manifest }}' \
+            --release-manifest '${{ inputs.release_manifest }}' \
+            --release-scope '${{ inputs.release_scope }}' \
+            --gpu-manifest '${{ inputs.gpu_manifest }}' \
             --attempted-at "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" \
             --run-url '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}' \
             --commit-sha '${{ github.sha }}'

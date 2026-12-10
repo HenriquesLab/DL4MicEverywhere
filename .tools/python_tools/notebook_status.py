@@ -35,6 +35,8 @@ SCHEMA_VERSION = 1
 DEFAULT_STATUS_PATH = Path(".tools/notebook-build-status.json")
 DEFAULT_REPORT_PATH = Path(".tools/test-notebooks.md")
 VALID_STATUSES = {"success", "failure", "cancelled", "skipped", "not_run", "unknown"}
+# publish_release reports which validated architectures went into <tag>.
+RELEASE_SCOPES = {"multi": ["amd64", "arm64"], "amd64": ["amd64"], "arm64": ["arm64"]}
 
 
 def utc_now() -> str:
@@ -117,6 +119,17 @@ def architecture_record(
     return record
 
 
+NOT_ATTEMPTED = {"skipped", "not_run"}
+
+
+def keep_previous_success(previous: Optional[str], new: str) -> str:
+    """A target skipped in this run (its tag was already published) keeps its earlier success."""
+    new = normalize_status(new)
+    if new in NOT_ATTEMPTED and normalize_status(previous) == "success":
+        return "success"
+    return new
+
+
 def compute_manifest_status(statuses: Iterable[str]) -> str:
     normalized = [normalize_status(value) for value in statuses]
     if "success" in normalized:
@@ -164,33 +177,38 @@ def record_release(args: argparse.Namespace) -> None:
         }
     )
 
+    # Builds push only candidate tags (<tag>-<arch>-candidate). The user-facing
+    # tags (<tag>, <tag>-latest and <tag>-gpu) are created from the tested
+    # digests by the publish jobs, and only after the smoke test passed.
     architectures = release.setdefault("architectures", {})
-    architectures["amd64"] = architecture_record(
-        architectures.get("amd64", {}),
-        args.amd64_build,
-        args.amd64_smoke,
-        args.amd64_generated_at,
-        attempted_at,
-        f"{tag}-amd64",
-    )
-    architectures["gpu"] = architecture_record(
-        architectures.get("gpu", {}),
-        args.gpu_build,
-        args.gpu_smoke,
-        args.gpu_generated_at,
-        attempted_at,
-        f"{tag}-gpu",
-    )
-    architectures["arm64"] = architecture_record(
-        architectures.get("arm64", {}),
-        args.arm64_build,
-        args.arm64_smoke,
-        args.arm64_generated_at,
-        attempted_at,
-        f"{tag}-arm64",
-    )
-    release["manifest_status"] = compute_manifest_status(
-        [args.multi_manifest, args.amd64_manifest, args.arm64_manifest]
+    for arch, build, smoke, generated_at in (
+        ("amd64", args.amd64_build, args.amd64_smoke, args.amd64_generated_at),
+        ("gpu", args.gpu_build, args.gpu_smoke, args.gpu_generated_at),
+        ("arm64", args.arm64_build, args.arm64_smoke, args.arm64_generated_at),
+    ):
+        previous = architectures.get(arch) or {}
+        if (
+            normalize_status(build) in NOT_ATTEMPTED
+            and normalize_status(previous.get("build_status")) == "success"
+        ):
+            # Not rebuilt in this run because its final tag was already published.
+            continue
+        architectures[arch] = architecture_record(
+            previous, build, smoke, generated_at, attempted_at, f"{tag}-{arch}-candidate"
+        )
+
+    if normalize_status(getattr(args, "release_manifest", "")) != "not_run":
+        manifest_status = normalize_status(args.release_manifest)
+    else:
+        manifest_status = compute_manifest_status(
+            [args.multi_manifest, args.amd64_manifest, args.arm64_manifest]
+        )
+    release["manifest_status"] = keep_previous_success(release.get("manifest_status"), manifest_status)
+    scope = (getattr(args, "release_scope", "") or "").strip().lower()
+    if manifest_status == "success" and scope in RELEASE_SCOPES:
+        release["published_architectures"] = RELEASE_SCOPES[scope]
+    release["gpu_manifest_status"] = keep_previous_success(
+        release.get("gpu_manifest_status"), getattr(args, "gpu_manifest", "")
     )
 
     save_status(status_path, data)
@@ -254,6 +272,9 @@ def sync_dockerhub(args: argparse.Namespace) -> None:
             continue
 
         final_data = fetch_dockerhub_tag(args.namespace, args.repository, tag, access_token)
+        # Candidate tags (<tag>-<arch>-candidate) are never read: a candidate is not
+        # a published image. <tag>-amd64 / <tag>-arm64 exist only for releases
+        # published before candidates were introduced.
         arch_data = {
             "amd64": fetch_dockerhub_tag(args.namespace, args.repository, f"{tag}-amd64", access_token),
             "gpu": fetch_dockerhub_tag(args.namespace, args.repository, f"{tag}-gpu", access_token),
@@ -275,6 +296,9 @@ def sync_dockerhub(args: argparse.Namespace) -> None:
         release["docker_tag"] = tag
         if final_data is not None:
             release["manifest_status"] = "success"
+        if arch_data["gpu"] is not None:
+            # <tag>-gpu is only created from a validated digest.
+            release["gpu_manifest_status"] = "success"
             final_updated = dockerhub_timestamp(final_data)
             if final_updated:
                 release["dockerhub_last_updated"] = final_updated
@@ -365,10 +389,10 @@ def smoke_cell(record: Optional[Dict[str, Any]]) -> str:
     return f"{status_icon(status)} {labels.get(status, status)}"
 
 
-def manifest_cell(release: Optional[Dict[str, Any]]) -> str:
+def manifest_cell(release: Optional[Dict[str, Any]], key: str = "manifest_status") -> str:
     if not release:
         return "⬜ Not recorded"
-    status = normalize_status(release.get("manifest_status"))
+    status = normalize_status(release.get(key))
     labels = {
         "success": "Published",
         "failure": "Failed",
@@ -425,6 +449,7 @@ def render_report(args: argparse.Namespace) -> None:
                 build_cell(architectures.get("arm64")),
                 smoke_cell(architectures.get("arm64")),
                 manifest_cell(release),
+                manifest_cell(release, "gpu_manifest_status"),
                 latest_generated(release),
             ]
         )
@@ -439,6 +464,7 @@ def render_report(args: argparse.Namespace) -> None:
         "ARM64 build",
         "ARM64 smoke",
         "Final tag",
+        "GPU tag",
         "Latest generated",
     ]
 
@@ -449,9 +475,11 @@ def render_report(args: argparse.Namespace) -> None:
         "This report is maintained automatically by the Docker-image publishing workflows.",
         "The timestamp is recorded when an architecture-specific image is successfully built and pushed.",
         "",
-        "**Build** means Docker successfully produced and pushed that image. **Smoke** means the generated",
-        "container subsequently passed the lightweight DL4MicEverywhere checks (`python --version`,",
-        "`pip check`, and `jupyter --version`). The GPU-image smoke test checks the GPU image as a container",
+        "**Build** means Docker successfully produced that image and pushed it as a candidate. **Smoke** means",
+        "the candidate subsequently passed the lightweight DL4MicEverywhere checks (`python --version`,",
+        "`pip check`, and `jupyter --version`). **Final tag** and **GPU tag** are published only from",
+        "candidates whose smoke test passed: a failed candidate is never promoted to `<tag>`, `<tag>-latest`",
+        "or `<tag>-gpu`. The GPU-image smoke test checks the GPU image as a container",
         "but does **not** claim that CUDA/TensorFlow/PyTorch GPU execution was validated unless a dedicated",
         "GPU runner is added in the future. These checks do not execute the complete scientific notebook.",
         "",
@@ -493,6 +521,12 @@ def parse_args() -> argparse.Namespace:
     record.add_argument("--multi-manifest", default="not_run")
     record.add_argument("--amd64-manifest", default="not_run")
     record.add_argument("--arm64-manifest", default="not_run")
+    record.add_argument("--release-manifest", default="not_run",
+                        help="Result of the publish_release job (promotion of validated digests)")
+    record.add_argument("--release-scope", default="",
+                        help="Architectures promoted to the release tag: multi, amd64 or arm64")
+    record.add_argument("--gpu-manifest", default="not_run",
+                        help="Result of the publish_gpu job (promotion of the validated GPU digest)")
     record.add_argument("--attempted-at", default="")
     record.add_argument("--run-url", default="")
     record.add_argument("--commit-sha", default="")

@@ -99,7 +99,7 @@ class DialogInFrontTests(unittest.TestCase):
     def test_every_dialog_is_brought_to_front(self):
         libraries = {"exec_utils.tcl", "list_utils.tcl", "window_utils.tcl"}
         dialogs = [p for p in TCL_TOOLS.rglob("*.tcl") if p.name not in libraries]
-        self.assertEqual(len(dialogs), 14)
+        self.assertEqual(len(dialogs), 15)
         for dialog in dialogs:
             with self.subTest(dialog=dialog.name):
                 text = dialog.read_text(encoding="utf-8")
@@ -122,7 +122,7 @@ class DialogInFrontTests(unittest.TestCase):
                     announced = "dl4me_wish" in line or lines[index - 1].strip() == "dl4me_announce_dialog"
                     self.assertTrue(announced, line)
                     self.assertIn('/gui_utils.sh" || exit 1', "\n".join(lines))
-        self.assertEqual(calls, 15)
+        self.assertEqual(calls, 16)
 
     @unittest.skipIf(sys.platform.startswith("win"), "Runtime check uses POSIX bash")
     def test_hint_goes_to_stderr_on_macos_only(self):

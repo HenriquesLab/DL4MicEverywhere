@@ -26,8 +26,10 @@ The old manually maintained compatibility table is preserved as `.tools/test-not
 
 ## What is recorded automatically after a build
 
-Both reusable Docker publishing workflows expose the outcome of their architecture-specific Buildx steps. After a
-successful push, the generated image is pulled back and checked with `.tools/bash_tools/post_build_test.sh`.
+Both reusable Docker publishing workflows build each image (CPU on AMD64, GPU, and ARM64) in its own job and push it
+only under a **candidate** tag (`<tag>-amd64-candidate`, `<tag>-gpu-candidate`, `<tag>-arm64-candidate`). The
+candidate is then pulled back by the exact digest that was built and checked with
+`.tools/bash_tools/post_build_test.sh`.
 
 The automated smoke test verifies:
 
@@ -39,8 +41,22 @@ The GPU-image smoke test currently checks the GPU image as a normal container. I
 TensorFlow or PyTorch GPU execution worked because the image-building runner is not guaranteed to expose an NVIDIA
 GPU to Docker. Full scientific notebook execution is also outside the scope of this report.
 
-Smoke tests are intentionally non-gating: their result is recorded, but a failed smoke test does not erase the fact
-that an image was successfully generated and pushed.
+## Smoke tests gate publication
+
+A candidate is published only if its smoke test passed:
+
+- a failed smoke test fails its build job, so that job never reports a validated digest;
+- `publish_release` creates `<tag>` and `<tag>-latest` from the validated AMD64/ARM64 digests only. Architectures
+  that failed are left out, and nothing is published when none passed;
+- `publish_gpu` creates `<tag>-gpu` from the validated GPU digest only, and only when the release tag exists;
+- `update_config` runs only after `publish_release` succeeded.
+
+Publication always uses the digest that was built and tested in the same run, never a tag, so an older or failed
+candidate can never be promoted. The status job still runs when something fails, so failed builds and smoke tests are
+recorded with their CI run.
+
+The pre-build tag guard checks `<tag>` and `<tag>-gpu` separately. A rerun builds only the targets whose final tag is
+still missing (for example only the GPU image) and never changes a published tag; it fails only when both exist.
 
 ## Timestamps
 
@@ -54,7 +70,9 @@ The repository already contains many published immutable version tags that preda
 pre-build duplicate-tag guard correctly prevents those releases from being rebuilt, the workflow
 `.github/workflows/sync_notebook_image_status.yml` imports their current Docker Hub tag metadata.
 
-For each configured release it checks the final tag and the `-amd64`, `-gpu`, and `-arm64` tags. Existing tags are
+For each configured release it checks the final tag and the `-amd64`, `-gpu`, and `-arm64` tags (`-amd64` and
+`-arm64` exist only for releases published before candidate tags were introduced; candidate tags are never counted as
+published). Existing tags are
 recorded as published/generated using Docker Hub's `last_updated` timestamp. For legacy images this is the registry
 tag publication/update time rather than a reconstructed build-start time. New DL4MicEverywhere builds use the CI
 timestamp captured immediately after the successful push. A Docker Hub synchronization never pretends that a smoke
