@@ -62,6 +62,8 @@ The Windows launcher now performs the checks in a safe order: WSL/Ubuntu first, 
 
    DL4MicEverywhere checks WSL before Ubuntu and Docker Desktop. Docker Desktop currently requires WSL 2.1.5 or later. If WSL is missing, the launcher offers Microsoft's official `wsl --install --no-distribution` flow; if WSL is outdated, it offers `wsl --update`. The launcher itself stays non-elevated. A UAC prompt is requested only when the Windows-level WSL command actually needs Administrator permission, and WSL updates are attempted as the normal user first. If a restart is required, the launcher offers to schedule it. After WSL is ready, the existing Ubuntu-24.04 automatic installation flow continues.
 
+   The launcher then looks for Ubuntu 22.04 or newer by checking what each WSL distribution contains, so an Ubuntu registered under a custom name (for example with `wsl --import`) is found and reused instead of installing another one. If several are installed it uses, in order: the one you chose, `Ubuntu-24.04`, your default WSL distribution, then the newest. To choose one yourself, run `Windows_launch.bat --distro NAME` or set the `DL4ME_WSL_DISTRO` environment variable. Ubuntu-24.04 is only offered for installation when no Ubuntu (or only an Ubuntu older than 22.04) is installed; if a distribution cannot be checked, the launcher stops and names it rather than installing a second Ubuntu. See [Requirements installation](REQUIREMENTS_INSTALLATION.md) for details.
+
 2. **Docker Desktop:**
 
    If Docker Desktop is already installed, both Docker's current per-user path and the traditional all-users path are detected automatically. If Docker Desktop is missing, DL4MicEverywhere offers to install it in Docker's supported **per-user** mode using the WSL 2 backend.

@@ -160,14 +160,23 @@ class GpuCheckTests(unittest.TestCase):
         self.assertIsNotNone(report, result.stdout + result.stderr)
         return result.returncode, report
 
+    @unittest.skipIf(any(importlib.util.find_spec(m) for m in ("tensorflow", "torch")),
+                     "TensorFlow/PyTorch installed on the test host")
     def test_frameworks_that_are_not_installed_are_skipped(self):
-        status, report = self.run_gpu_check({
-            "tensorflow": "raise ImportError('simulated: not installed')\n",
-            "torch": "raise ImportError('simulated: not installed')\n",
-        })
+        status, report = self.run_gpu_check({})
         self.assertEqual(status, 0)
         self.assertEqual(report["frameworks"]["tensorflow"]["status"], "SKIP")
         self.assertEqual(report["frameworks"]["pytorch"]["status"], "SKIP")
+
+    def test_installed_frameworks_that_fail_to_import_are_not_skipped(self):
+        # An ImportError raised inside an installed package is not "not installed".
+        status, report = self.run_gpu_check({
+            "tensorflow": "raise ImportError('simulated: broken install')\n",
+            "torch": "raise ImportError('simulated: broken install')\n",
+        })
+        self.assertEqual(status, 1)
+        self.assertEqual(report["frameworks"]["tensorflow"]["status"], "FAIL")
+        self.assertEqual(report["frameworks"]["pytorch"]["status"], "FAIL")
 
     def test_pytorch_without_cuda_fails_the_gpu_step(self):
         status, report = self.run_gpu_check({

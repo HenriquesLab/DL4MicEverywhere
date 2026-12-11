@@ -35,6 +35,9 @@ ARG PYTHON_VERSION
 ARG UBUNTU_VERSION
 ARG CUDA_VERSION
 ARG CUDNN_VERSION
+# Provenance (set by release builds; empty for local builds).
+ARG REQUIREMENTS_LOCK_SHA256=""
+ARG DL4ME_SOURCE_REVISION=""
 
 # Download the notebook
 ADD ${PATH_TO_NOTEBOOK} ./${NOTEBOOK_NAME}
@@ -45,6 +48,11 @@ COPY .tools/notebook_autoconversion/ /home/DL4MicEverywhere/.tools/notebook_auto
 COPY .tools/python_tools/create_docker_info.py /home/DL4MicEverywhere/.tools/python_tools/create_docker_info.py
 
 COPY ${PATH_TO_REQUIREMENTS_LOCK} /tmp/notebook-requirements.lock.txt
+# A release build passes the SHA-256 of the committed lock it validated, and
+# the build stops if the copied lock is any other file.
+RUN if [ -n "${REQUIREMENTS_LOCK_SHA256}" ]; then \
+        echo "${REQUIREMENTS_LOCK_SHA256}  /tmp/notebook-requirements.lock.txt" | sha256sum -c - ; \
+    fi
 
 # Autoconvert the notebook
 RUN python DL4MicEverywhere/.tools/notebook_autoconversion/transform.py \
@@ -66,7 +74,8 @@ RUN python DL4MicEverywhere/.tools/notebook_autoconversion/transform.py \
         "${GPU_FLAG}" \
         "${PYTHON_VERSION}" \
         "${CONVERTER_BASE_IMAGE}" \
-        "${FINAL_BASE_IMAGE}"
+        "${FINAL_BASE_IMAGE}" \
+        "${DL4ME_SOURCE_REVISION}"
 
 ####
 ## Stage 2 - Final GPU image
@@ -259,5 +268,16 @@ RUN --mount=type=cache,id=dl4me-pip,target=/root/.cache/pip \
 
 # Copy the converted notebook from stage 1
 COPY --from=notebook_autoconversion /home/${NOTEBOOK_NAME} /home/docker_info.txt /home/
+# Keep the exact dependency lock this image was installed from (its SHA-256 is
+# in /home/docker_info.txt and in the labels below).
+COPY --from=notebook_autoconversion /tmp/notebook-requirements.lock.txt /opt/dl4miceverywhere/requirements.lock.txt
+
+# Provenance labels, declared last so a new revision never invalidates the
+# cached package layers above.
+ARG REQUIREMENTS_LOCK_SHA256=""
+ARG DL4ME_SOURCE_REVISION=""
+LABEL org.opencontainers.image.revision="${DL4ME_SOURCE_REVISION}" \
+      org.dl4miceverywhere.requirements-lock.path="${PATH_TO_REQUIREMENTS_LOCK}" \
+      org.dl4miceverywhere.requirements-lock.sha256="${REQUIREMENTS_LOCK_SHA256}"
 
 CMD ["bash"]

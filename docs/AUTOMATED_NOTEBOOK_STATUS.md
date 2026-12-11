@@ -35,11 +35,28 @@ The automated smoke test verifies:
 
 - Python starts;
 - `python -m pip check` reports a consistent Python environment;
-- Jupyter starts.
+- Jupyter starts;
+- the deep-learning frameworks and the notebook's imports work, on CPU
+  (`.tools/python_tools/image_import_check.py`, run inside the image):
+  - TensorFlow and PyTorch are imported when they are installed. Whether a framework is installed is decided
+    separately from importing it, so an `ImportError` or a library loading error raised *inside* an installed
+    framework fails the check with its traceback; it is never reported as "not installed". A framework that is
+    not installed is skipped, unless the notebook imports it, which fails the check;
+  - every import statement of the notebook in the image runs (for StarDist, for example,
+    `from stardist.models import Config2D, StarDist2D` and `import tensorflow`), each one separately so all
+    failures are reported. Imports inside a `try:` block only warn. A module that is not in the image only warns
+    when the notebook still has its own install or download commands (`!pip install`, `!git clone`, `!wget`),
+    which are expected to provide it at run time; this is not verified. Any other failure fails the check;
+  - an import that crashes the Python interpreter itself (a segmentation fault in a broken library, or an
+    "illegal instruction" when a framework needs CPU features the computer lacks) also fails the check. The
+    report then names the statement that was running and the kind of crash, and shows the Python stack of the
+    crash (printed by Python's `faulthandler`).
 
-The GPU-image smoke test currently checks the GPU image as a normal container. It does **not** claim that CUDA,
-TensorFlow or PyTorch GPU execution worked because the image-building runner is not guaranteed to expose an NVIDIA
-GPU to Docker. Full scientific notebook execution is also outside the scope of this report.
+The import check runs for every image, including GPU images on runners without a GPU, because importing does not
+need one. The GPU-image smoke test does **not** claim that CUDA, TensorFlow or PyTorch GPU execution worked,
+because the image-building runner is not guaranteed to expose an NVIDIA GPU to Docker. GPU device discovery and
+execution are checked when a user launches with GPU enabled, and only for frameworks whose import worked. Full
+scientific notebook execution is also outside the scope of this report.
 
 ## Smoke tests gate publication
 
@@ -57,6 +74,33 @@ recorded with their CI run.
 
 The pre-build tag guard checks `<tag>` and `<tag>-gpu` separately. A rerun builds only the targets whose final tag is
 still missing (for example only the GPU image) and never changes a published tag; it fails only when both exist.
+
+## Published version tags are never replaced
+
+Every user-facing version tag (`<tag>` and `<tag>-gpu`) is published once and never changed. Only `<name>-latest` is
+meant to move, and the `*-candidate` tags are working copies that nothing reads. This holds for every build workflow
+(self-hosted and GitHub-hosted, aux and new-config):
+
+- **One publisher at a time.** `publish_release` holds the lock `dl4me-publish-<name>-latest` (one per notebook,
+  because all its versions share `-latest`) and `publish_gpu` holds `dl4me-publish-<tag>-gpu`. GitHub concurrency
+  groups are shared by all workflows of the repository, so a hosted and a self-hosted run wait for each other. If a
+  third run queues for the same lock, GitHub cancels the one that was waiting; a cancelled publish job pushes nothing.
+- **Final check inside the lock.** Just before `imagetools create`, `dockerhub_tag_guard.py --promote` compares the
+  tag on Docker Hub with the validated digests of this run:
+  - tag missing: it is created (and `-latest` moves with the release tag);
+  - tag already holds exactly the same images: nothing is pushed and the job succeeds. This is the only allowed
+    retry, for example "Re-run failed jobs" after the push succeeded but the job failed later;
+  - tag holds different images: the job fails and nothing is pushed.
+  Runnable images are compared by digest; provenance attestations are ignored.
+- **A correction needs a new version.** `.tools/notebook-build-status.json` records every tag that was published.
+  A recorded tag that is missing from Docker Hub was deleted on purpose (for example with **Delete Docker Hub tags**)
+  and is *retired*: both the pre-build guard and the final check refuse it. To replace a broken image, bump the
+  notebook or DL4MicEverywhere version so `configuration.yaml` generates a new tag.
+- **Registry immutability** (optional, recommended). Docker Hub's *Immutable tags* repository setting (Beta,
+  repository admins only) can reject updates to tags that match regex rules, which also covers pushes made outside
+  CI. Protect only versioned tags, for example `.*-d[0-9]+\.[0-9]+\.[0-9]+$`,
+  `.*-d[0-9]+\.[0-9]+\.[0-9]+-gpu$` and the legacy `.*-d[0-9]+\.[0-9]+\.[0-9]+-(amd64|arm64)$`. Never protect
+  `-latest` or `-candidate`. Check the rules with Docker Hub's verify option before saving them.
 
 ## Timestamps
 

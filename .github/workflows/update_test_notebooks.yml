@@ -70,6 +70,19 @@ on:
         required: false
         type: string
         default: not_run
+      # From requirements_lock.py check-release in get_arguments.
+      arm64_supported:
+        required: false
+        type: string
+        default: ''
+      amd64_lock_sha256:
+        required: false
+        type: string
+        default: ''
+      arm64_lock_sha256:
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: write
@@ -133,6 +146,9 @@ jobs:
             --release-manifest '${{ inputs.release_manifest }}' \
             --release-scope '${{ inputs.release_scope }}' \
             --gpu-manifest '${{ inputs.gpu_manifest }}' \
+            --arm64-supported '${{ inputs.arm64_supported }}' \
+            --amd64-lock-sha256 '${{ inputs.amd64_lock_sha256 }}' \
+            --arm64-lock-sha256 '${{ inputs.arm64_lock_sha256 }}' \
             --attempted-at "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" \
             --run-url '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}' \
             --commit-sha '${{ github.sha }}'

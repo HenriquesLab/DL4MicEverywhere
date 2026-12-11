@@ -7,6 +7,7 @@ WINDOWS_TOOLS = REPO_ROOT / ".tools" / "windows_tools"
 WINDOWS_LAUNCH = REPO_ROOT / "Windows_launch.bat"
 INSTALL_HELPER = REPO_ROOT / ".tools" / "windows_tools" / "install_ubuntu_wsl.ps1"
 DISCOVERY_HELPER = REPO_ROOT / ".tools" / "windows_tools" / "discover_ubuntu_wsl.ps1"
+DISCOVERY_MODULE = REPO_ROOT / ".tools" / "windows_tools" / "ubuntu_wsl_discovery.ps1"
 READINESS_HELPER = REPO_ROOT / ".tools" / "windows_tools" / "wsl_readiness.ps1"
 VERSION_HELPER = REPO_ROOT / ".tools" / "windows_tools" / "check_wsl_distribution_version.ps1"
 CONVERSION_HELPER = REPO_ROOT / ".tools" / "windows_tools" / "convert_wsl_distribution_to_v2.ps1"
@@ -43,7 +44,7 @@ class UbuntuWslInstallationTests(unittest.TestCase):
 
     def test_launcher_handles_helper_result_codes(self):
         text = WINDOWS_LAUNCH.read_text(encoding="utf-8")
-        for code in ("0", "2", "10", "11", "12", "13", "14", "15"):
+        for code in ("0", "2", "10", "11", "12", "13", "14", "15", "16", "17"):
             self.assertIn(f'"%UBUNTU_INSTALL_RESULT%"=="{code}"', text)
 
     def test_discovery_is_normalized_in_powershell(self):
@@ -53,12 +54,19 @@ class UbuntuWslInstallationTests(unittest.TestCase):
         self.assertIn("discover_ubuntu_wsl.ps1", launcher)
         self.assertNotIn('findstr /i /x /c:"%PREFERRED_UBUNTU_DISTRO%"', launcher)
         self.assertNotIn('findstr /i /b /c:"Ubuntu"', launcher)
-        self.assertIn("--list --quiet", helper)
-        self.assertIn("Replace([string][char]0, '')", helper)
-        self.assertIn("TrimStart([char]0xFEFF)", helper)
-        self.assertIn("-ieq $PreferredDistribution", helper)
+        shared = DISCOVERY_MODULE.read_text(encoding="utf-8")
+        self.assertIn("ubuntu_wsl_discovery.ps1", helper)
+        self.assertIn("Invoke-DL4MeUbuntuDiscovery", helper)
+        self.assertIn("'--list', '--quiet'", shared)
+        self.assertIn("Replace([string][char]0, '')", shared)
+        self.assertIn("Replace([string][char]0xFEFF, '')", shared)
+        self.assertIn("& $findRegistered $PreferredDistribution", shared)
+        self.assertIn("$_ -ieq $wanted", shared)
 
     def test_fresh_install_uses_known_distribution_name_without_rediscovery(self):
+        # The installer checks /etc/os-release of the name it registered (exit
+        # 16/17 otherwise), so the launcher reuses that name without searching
+        # the other distributions again.
         text = WINDOWS_LAUNCH.read_text(encoding="utf-8")
         block = text[text.index("\n:ubuntu_install_completed\n"):text.index("\n:ubuntu_install_cancelled\n")]
         self.assertIn('set "UBUNTU_DISTRO=%PREFERRED_UBUNTU_DISTRO%"', block)
@@ -127,10 +135,14 @@ class UbuntuWslInstallationTests(unittest.TestCase):
         self.assertIn("& wsl.exe --set-version $Distribution 2", helper)
         self.assertIn("MessageBoxButtons]::YesNo", helper)
 
-    def test_official_ubuntu_discovery_does_not_accept_space_names(self):
+    def test_ubuntu_discovery_never_returns_names_needing_cmd_quotes(self):
+        # Ubuntu is identified by /etc/os-release, not by a name pattern, and
+        # only names that cmd.exe can pass unquoted are ever returned.
         helper = DISCOVERY_HELPER.read_text(encoding="utf-8")
-        self.assertIn("^Ubuntu(?:$|-[0-9].*)", helper)
-        self.assertNotIn("^Ubuntu(?:$|[- ])", helper)
+        shared = DISCOVERY_MODULE.read_text(encoding="utf-8")
+        self.assertNotIn("^Ubuntu(?:$|-[0-9].*)", helper + shared)
+        self.assertIn("'^[A-Za-z0-9._-]+$'", shared)
+        self.assertIn("/etc/os-release", shared)
 
     def test_launcher_does_not_wrap_normalized_distro_tokens_in_cmd_quotes(self):
         launcher = WINDOWS_LAUNCH.read_text(encoding="utf-8")
@@ -260,8 +272,8 @@ class UbuntuWslInstallationTests(unittest.TestCase):
 
     def test_install_helper_defers_user_creation_to_launcher(self):
         text = INSTALL_HELPER.read_text(encoding="utf-8")
-        self.assertIn("Normalize-WslDistributionName", text)
-        self.assertIn("Replace([string][char]0, '')", text)
+        self.assertIn('. "$PSScriptRoot\\ubuntu_wsl_discovery.ps1"', text)
+        self.assertNotIn("function Normalize-WslDistributionName", text)
         self.assertIn("create the normal Ubuntu user with your input", text)
         self.assertNotIn("/usr/sbin/useradd", text)
         self.assertNotIn("/usr/bin/passwd", text)

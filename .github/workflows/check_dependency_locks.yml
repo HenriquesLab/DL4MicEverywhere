@@ -1,0 +1,52 @@
+name: Check dependency locks
+
+# Informational check on pull requests. Release builds use committed locks only,
+# and on main the 'Update deterministic dependency locks' workflow creates
+# missing or stale locks after merge and then starts the waiting builds. This
+# check only reports, in the job summary, which locks that workflow will create;
+# it does not fail the pull request.
+
+on:
+  pull_request:
+    paths:
+      - 'notebooks/**/configuration.yaml'
+      - 'notebooks/**/requirements.txt'
+      - 'notebooks/**/requirements*.lock.txt'
+      - '.tools/lock_profiles/**'
+      - '.tools/python_tools/requirements_lock.py'
+      - 'docker/converter-requirements*'
+
+permissions:
+  contents: read
+
+jobs:
+  check-locks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Report missing or stale locks
+        shell: bash
+        run: |
+          {
+            echo "## Dependency locks"
+            echo ""
+            for platform in amd64 arm64; do
+              if output="$(python3 .tools/python_tools/requirements_lock.py check-all --platform "$platform" --repo-root . 2>&1)"; then
+                echo "- linux/$platform: all committed locks are up to date."
+              else
+                echo "- linux/$platform: some locks are missing or stale. After merge, the 'Update deterministic dependency locks' workflow creates them and starts the affected builds."
+                echo ""
+                echo '```'
+                printf '%s\n' "$output" | grep -v '^/\|^[A-Za-z]:\\' || true
+                echo '```'
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat "$GITHUB_STEP_SUMMARY"
