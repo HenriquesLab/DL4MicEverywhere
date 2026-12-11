@@ -1,0 +1,409 @@
+"""Section references follow the renumbered headings in converted notebooks.
+
+The notebook converter removes Colab-only sections and renumbers the remaining
+headings. These tests check that explicit references ("section 3.3",
+"sections 1 - 4", "(see 5.)") in Markdown, runtime messages and comments are
+renumbered with them, that references to removed sections are explained, and
+that executable code (numbers, unrelated strings, shell lines) is unchanged.
+
+The synthetic-fixture tests need only the standard library. The tests on the
+real notebooks also need nbformat (used by the converter) and are skipped
+without it.
+"""
+
+import copy
+import io
+import re
+import sys
+import tempfile
+import tokenize
+import unittest
+from pathlib import Path
+
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+CONVERTER = REPO_ROOT / ".tools" / "notebook_autoconversion"
+sys.path.insert(0, str(CONVERTER))
+
+import section_references as refs  # noqa: E402
+from markdown_utils import markdown_to_cell  # noqa: E402
+from sections import remove_section_list  # noqa: E402
+
+try:
+    import nbformat  # noqa: F401
+    from transform import remove_sections_and_update_references, transform_nb
+except ImportError:  # pragma: no cover - nbformat is optional for these tests
+    nbformat = None
+
+
+class Cell(object):
+    """Minimal stand-in for an nbformat cell."""
+
+    def __init__(self, cell_type, source):
+        self.cell_type = cell_type
+        self.source = source
+        self.metadata = {}
+
+
+def md(source):
+    return Cell("markdown", source)
+
+
+def code(source):
+    return Cell("code", source)
+
+
+def convert(cells, sections_to_remove):
+    """The converter's removal + rewrite steps, with one localizer index per cell."""
+    localizer = {}
+    for index, cell in enumerate(cells):
+        if cell.cell_type == "markdown":
+            _, localizer = markdown_to_cell(cell.source, localizer, index)
+    originals = refs.record_source_sections(cells)
+    remaining, _ = remove_section_list(cells, localizer, sections_to_remove)
+    mapping, removed = refs.build_section_map(remaining, originals)
+    summary = refs.rewrite_section_references(remaining, mapping, removed, originals)
+    return remaining, mapping, removed, summary
+
+
+def fixture():
+    return [
+        # Like "# **3D-RCAN**": a title, not section 3.
+        md("# **3D-Tool**\nA title that starts with a number is not section 3."),
+        md("# **0. Before getting started**\n"
+           "Run sections 1 - 4, then use section 5 to evaluate. Your drive is connected in section 1.1.\n"
+           "Run **sections 1 and 2** to set up."),
+        md("# **1. Install**"),
+        md("## **1.1. Install key dependencies**"),
+        code("!pip install foo==1.2.3\n"),
+        md("## **1.2. Load key dependencies**"),
+        code("import numpy as np\n"
+             "version = '1.20.8'\n"
+             "lr = 0.0003\n"
+             "x = 3.3\n"
+             "for i in range(5):\n"
+             "    pass\n"
+             "print('See section 3.2 for parameters')\n"),
+        md("# **2. Initialise the Colab session**"),
+        md("## **2.1. Mount your Google Drive**"),
+        code("%matplotlib inline\nprint('mounted')\n"),
+        md("# **3. Select your parameters**\n"
+           "See section 3.3 for augmentation (see 4.).\n"
+           "The download is 3.1 MB; see the docs."),
+        md("## **3.1. Download a test dataset**"),
+        md("## **3.2. Main training parameters**\nUse section 3.1. first."),
+        code("if exists:\n"
+             "    print(bcolors.WARNING + 'load ' + name + ' in section 3.3' + bcolors.ENDC)\n"
+             "# Here we create a model according to section 5.\n"
+             "msg = f\"check Section {n} and section 3.2\"\n"
+             "print(\"Please check the parameters in Section 3.1\")\n"),
+        md("## **3.3. Data augmentation**"),
+        md("# **4. Train the network**\nThe model from section 4.3 is used.\nSections 2 - 3 prepare everything."),
+        md("# **5. Evaluate your model**"),
+        code("value = (\nprint('in section 3.3')\n"),
+        md("# **6. Version log**\n* Fixed a bug in section 3.2."),
+    ]
+
+
+class SyntheticFixtureTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.cells, cls.mapping, cls.removed, cls.summary = convert(fixture(), ["1.1.", "2."])
+
+    def heading_cell(self, title):
+        return next(c for c in self.cells if title in c.source.split("\n")[0])
+
+    def test_sections_are_removed_and_headings_renumbered(self):
+        headings = [cell.source.split("\n")[0] for cell in self.cells if cell.source.startswith("#")]
+        self.assertEqual(headings, [
+            "# **3D-Tool**",
+            "# **0. Before getting started**",
+            "# **1. Install**",
+            "## **1.1. Load key dependencies**",
+            "# **2. Select your parameters**",
+            "## **2.1. Download a test dataset**",
+            "## **2.2. Main training parameters**",
+            "## **2.3. Data augmentation**",
+            "# **3. Train the network**",
+            "# **4. Evaluate your model**",
+            "# **5. Version log**",
+        ])
+        self.assertEqual(self.mapping["1.2."], "1.1.")
+        self.assertEqual(self.mapping["3.3."], "2.3.")
+        self.assertEqual(self.mapping["5."], "4.")
+        self.assertEqual(self.mapping["3."], "2.")
+        self.assertEqual(self.mapping["6."], "5.")
+        self.assertEqual(self.removed, {"1.1.", "2.", "2.1."})
+        self.assertFalse(any(refs.METADATA_KEY in cell.metadata for cell in self.cells))
+
+    def test_markdown_references_follow_the_headings(self):
+        intro = self.heading_cell("Before getting started").source
+        self.assertIn("Run sections 1 - 3, then use section 4 to evaluate.", intro)
+        self.assertIn("Run **section 1** to set up.", intro)
+        parameters = self.heading_cell("Select your parameters").source
+        self.assertIn("See section 2.3 for augmentation (see 3.).", parameters)
+        self.assertIn("Use section 2.1. first.", self.heading_cell("Main training parameters").source)
+
+    def test_references_to_removed_sections_are_explained(self):
+        self.assertIn(
+            "Your drive is connected in section 1.1 of the original Colab notebook, which DL4MicEverywhere does not need.",
+            self.heading_cell("Before getting started").source,
+        )
+        train = self.heading_cell("Train the network").source
+        # 2 - 3 spans the removed section 2; only the surviving 3 (now 2) remains.
+        self.assertIn("Section 2 prepare everything.", train)
+
+    def test_see_references_to_removed_or_missing_sections(self):
+        rewriter = refs.SectionReferenceRewriter(self.mapping, self.removed, list(self.mapping) + sorted(self.removed))
+        self.assertEqual(
+            rewriter.rewrite_text("Done (see 2.)."),
+            "Done (see section 2 of the original Colab notebook, which DL4MicEverywhere does not need).",
+        )
+        self.assertEqual(rewriter.rewrite_text("Done (see 9.)."), "Done (see section 9 of the original ZeroCostDL4Mic notebook).")
+        self.assertEqual(rewriter.rewrite_text("Run sections 1, 2 and 3."), "Run sections 1 and 2.")
+        self.assertEqual(rewriter.rewrite_text("Run sections 2 and 2.1."), "Run sections 2 and 2.1 of the original Colab notebook, which DL4MicEverywhere does not need.")
+
+    def test_numbers_missing_from_the_original_are_marked(self):
+        train = self.heading_cell("Train the network").source
+        self.assertIn("The model from section 4.3 of the original ZeroCostDL4Mic notebook is used.", train)
+
+    def test_runtime_messages_and_comments_are_renumbered(self):
+        messages = next(c for c in self.cells if "bcolors.WARNING" in c.source).source
+        self.assertIn("' in section 2.3'", messages)
+        self.assertIn("# Here we create a model according to section 4.", messages)
+        self.assertIn('f"check Section {n} and section 2.2"', messages)
+        self.assertIn('"Please check the parameters in Section 2.1"', messages)
+        loader = next(c for c in self.cells if "import numpy" in c.source).source
+        self.assertIn("print('See section 2.2 for parameters')", loader)
+
+    def test_executable_code_and_unrelated_text_are_unchanged(self):
+        loader = next(c for c in self.cells if "import numpy" in c.source).source
+        for unchanged in ("version = '1.20.8'", "lr = 0.0003", "x = 3.3", "range(5)"):
+            self.assertIn(unchanged, loader)
+        parameters = self.heading_cell("Select your parameters").source
+        self.assertIn("The download is 3.1 MB; see the docs.", parameters)
+        self.assertIn("A title that starts with a number is not section 2.", self.heading_cell("3D-Tool").source)
+
+    def test_cells_that_cannot_be_tokenized_are_left_alone(self):
+        broken = next(c for c in self.cells if c.source.startswith("value = ("))
+        self.assertEqual(broken.source, "value = (\nprint('in section 3.3')\n")
+        self.assertEqual(self.summary.code_cells_skipped, 1)
+
+    def test_version_log_keeps_original_numbers_with_a_note(self):
+        log = self.heading_cell("Version log").source
+        self.assertIn("* Fixed a bug in section 3.2.", log)
+        self.assertIn(refs.VERSION_LOG_NOTE, log)
+
+    def test_summary_counts(self):
+        self.assertGreater(self.summary.renumbered, 0)
+        self.assertEqual(self.summary.unknown_marked, 1)
+        self.assertIn("Section references:", self.summary.describe())
+
+
+class CodeSafetyTests(unittest.TestCase):
+    def rewriter(self):
+        mapping = {"1.": "1.", "3.": "2.", "3.1.": "2.1.", "3.3.": "2.3."}
+        return refs.SectionReferenceRewriter(mapping, {"2."}, ["1.", "2.", "3.", "3.1.", "3.3."])
+
+    def tokens_outside_strings(self, source):
+        kinds = {tokenize.STRING, tokenize.COMMENT}
+        if hasattr(tokenize, "FSTRING_MIDDLE"):
+            kinds.add(tokenize.FSTRING_MIDDLE)
+        return [(t.type, t.string) for t in tokenize.generate_tokens(io.StringIO(source).readline) if t.type not in kinds]
+
+    def test_only_strings_and_comments_change(self):
+        source = (
+            "section = 3.3  # see section 3.3\n"
+            "steps = [3.1, 3.3]\n"
+            "label = 'section 3.1'\n"
+            "print(f'{section} section 3.3 {3.3}')\n"
+        )
+        rewritten = self.rewriter().rewrite_code(source)
+        self.assertEqual(self.tokens_outside_strings(source), self.tokens_outside_strings(rewritten))
+        self.assertIn("# see section 2.3", rewritten)
+        self.assertIn("label = 'section 2.1'", rewritten)
+        self.assertIn("section = 3.3", rewritten)
+        self.assertIn("steps = [3.1, 3.3]", rewritten)
+
+    def test_shell_and_magic_lines_are_never_rewritten(self):
+        source = "!echo section 3.3\n%env NOTE=section 3.3\nprint('section 3.3')\n"
+        rewritten = self.rewriter().rewrite_code(source)
+        self.assertEqual(rewritten, "!echo section 3.3\n%env NOTE=section 3.3\nprint('section 2.3')\n")
+
+    def test_words_without_the_keyword_are_not_numbers_to_rewrite(self):
+        rewriter = self.rewriter()
+        for text in ("version 1.20.8", "3.1 MB", "step 3.3", "see the docs", "sectioning 3.3", "section 3D"):
+            self.assertEqual(rewriter.rewrite_text(text), text)
+
+
+class RenumberingTests(unittest.TestCase):
+    def test_section_10_is_renumbered_after_removing_section_3(self):
+        cells = [md("# **{0}. Section {0}**".format(number)) for number in range(1, 12)]
+        remaining, mapping, removed, _ = convert(cells, ["3."])
+        headings = [cell.source for cell in remaining]
+        self.assertIn("# **9. Section 10**", headings)
+        self.assertIn("# **10. Section 11**", headings)
+        self.assertEqual(mapping["10."], "9.")
+
+    def test_headings_that_repeat_a_number_are_renumbered_together(self):
+        # Deep-STORM 2D has "3.1. - a) Load training data" and "3.1. - b) Simulate training data".
+        cells = [
+            md("# **1. Install**"), md("# **2. Colab session**"), md("# **3. Generate patches**"),
+            md("## **3.1. - a) Load training data**"), md("## **3.1. - b) Simulate training data**"),
+            md("# **4. Train**\nUse the patches from section 3.1."),
+        ]
+        remaining, mapping, _, _ = convert(cells, ["2."])
+        headings = [cell.source.split("\n")[0] for cell in remaining]
+        self.assertEqual(headings[2:4], ["## **2.1. - a) Load training data**", "## **2.1. - b) Simulate training data**"])
+        self.assertEqual(mapping["3.1."], "2.1.")
+        self.assertIn("Use the patches from section 2.1.", remaining[-1].source)
+
+
+def heading_titles(cells):
+    titles = {}
+    pattern = re.compile(r"^#+\s*\**\s*(\d+(?:\.\d+)*\.?)(?![\w])\s*\**\s*(.*)$")
+    for cell in cells:
+        if cell.cell_type != "markdown":
+            continue
+        for line in cell.source.split("\n"):
+            match = pattern.match(line.strip())
+            if match:
+                title = re.sub(r"<[^>]+>|[*_`#]", "", match.group(2))
+                titles.setdefault(refs.normalize(match.group(1)), re.sub(r"\s+", " ", title).strip().lower())
+    return titles
+
+
+def find_references(text):
+    found = [(m.start(), m) for m in refs.SECTION_REFERENCE.finditer(text)]
+    found += [(m.start(), m) for m in refs.SEE_REFERENCE.finditer(text)]
+    return [m for _, m in sorted(found, key=lambda item: item[0])]
+
+
+def reference_numbers(match):
+    text = match.group("expr") if "expr" in match.groupdict() and match.group("expr") else match.group("num")
+    return [refs.normalize(number) for number in refs.NUMBER_IN_EXPR.findall(text)]
+
+
+def notebook_configs():
+    for config in sorted(REPO_ROOT.glob("notebooks/*/*/configuration.yaml")):
+        text = config.read_text(encoding="utf-8")
+        url = re.search(r"notebook_url:\s*(\S+)", text)
+        sections = re.search(r"sections_to_remove:\s*(.*)", text)
+        if not url:
+            continue
+        notebook = config.parent / url.group(1).rsplit("/", 1)[-1]
+        if notebook.is_file():
+            yield config.parent.name, notebook, (sections.group(1).strip().strip("'\"").split() if sections else [])
+
+
+@unittest.skipIf(nbformat is None, "nbformat is not installed")
+class RealNotebookTests(unittest.TestCase):
+    def convert_notebook(self, notebook, sections):
+        colab_nb = nbformat.read(str(notebook), as_version=4)
+        originals = {id(cell): cell.source for cell in colab_nb.cells}
+        source_titles = heading_titles(colab_nb.cells)
+        all_original = list(dict.fromkeys(refs.normalize(n) for c in colab_nb.cells if c.cell_type == "markdown" for n in refs.heading_numbers(c.source)))
+        cells, summary = remove_sections_and_update_references(colab_nb, sections)
+        return cells, originals, source_titles, all_original, summary
+
+    def config(self, name):
+        return next(item for item in notebook_configs() if item[0] == name)
+
+    def code_text(self, cells):
+        return "\n".join(cell.source for cell in cells if cell.cell_type == "code")
+
+    def test_stardist_messages_point_to_the_surviving_sections(self):
+        _, notebook, sections = self.config("StarDist_2D_DL4Mic")
+        cells, _, _, _, _ = self.convert_notebook(notebook, sections)
+        code_text = self.code_text(cells)
+        self.assertIn('" in section 2.3"', code_text)
+        self.assertIn('check the parameters in Section 2.1"', code_text)
+        self.assertIn("# Here we create a model according to section 4.3.", code_text)
+        self.assertNotIn("in section 3.3", code_text)
+        self.assertNotIn("parameters in Section 3.1", code_text)
+        markdown = "\n".join(cell.source for cell in cells if cell.cell_type == "markdown")
+        self.assertIn("**sections 1 - 3**", markdown)
+        self.assertIn("use **section 4** to assess", markdown)
+        self.assertIn("connected in section 1.2 of the original Colab notebook, which DL4MicEverywhere does not need", markdown)
+
+    def test_noise2void_resume_message_points_to_the_surviving_section(self):
+        _, notebook, sections = self.config("Noise2Void_2D_DL4Mic")
+        cells, _, _, _, _ = self.convert_notebook(notebook, sections)
+        code_text = self.code_text(cells)
+        self.assertIn('" in section 2.3"', code_text)
+        self.assertNotIn("in section 3.3", code_text)
+
+    def test_code_outside_strings_and_comments_is_identical(self):
+        kinds = {tokenize.STRING, tokenize.COMMENT}
+        if hasattr(tokenize, "FSTRING_MIDDLE"):
+            kinds.add(tokenize.FSTRING_MIDDLE)
+        for name in ("StarDist_2D_DL4Mic", "Noise2Void_2D_DL4Mic"):
+            _, notebook, sections = self.config(name)
+            cells, originals, _, _, _ = self.convert_notebook(notebook, sections)
+            for cell in cells:
+                if cell.cell_type != "code" or cell.source == originals[id(cell)]:
+                    continue
+                spans_before = refs.string_and_comment_spans(originals[id(cell)])
+                self.assertIsNotNone(spans_before)
+                masked_before = refs.string_and_comment_spans(cell.source)
+                self.assertIsNotNone(masked_before)
+                strip = lambda text: re.sub(r"(?m)^\s*[!%].*$", "", text)  # noqa: E731
+                before = [(t.type, t.string) for t in tokenize.generate_tokens(io.StringIO(strip(originals[id(cell)])).readline) if t.type not in kinds]
+                after = [(t.type, t.string) for t in tokenize.generate_tokens(io.StringIO(strip(cell.source)).readline) if t.type not in kinds]
+                self.assertEqual(before, after, name)
+
+    def test_full_conversion_keeps_the_corrected_messages(self):
+        _, notebook, sections = self.config("StarDist_2D_DL4Mic")
+        with tempfile.TemporaryDirectory() as tempdir:
+            output = Path(tempdir) / "converted.ipynb"
+            transform_nb(str(notebook), str(output), remove_sections=sections)
+            converted = nbformat.read(str(output), as_version=4)
+        code_text = self.code_text(converted.cells)
+        self.assertIn('" in section 2.3"', code_text)
+        self.assertIn('check the parameters in Section 2.1"', code_text)
+
+    def test_every_reference_in_every_notebook_points_to_the_same_heading(self):
+        checked = 0
+        for name, notebook, sections in notebook_configs():
+            with self.subTest(notebook=name):
+                cells, originals, source_titles, all_original, _ = self.convert_notebook(notebook, sections)
+                converted_titles = heading_titles(cells)
+                in_log = False
+                for cell in cells:
+                    if cell.cell_type == "markdown" and refs.VERSION_LOG_NOTE in cell.source:
+                        in_log = True
+                    if in_log:
+                        continue
+                    before = find_references(originals[id(cell)])
+                    after = find_references(cell.source)
+                    self.assertEqual(len(before), len(after), (name, cell.source[:200]))
+                    for old, new in zip(before, after):
+                        old_numbers = reference_numbers(old)
+                        new_numbers = reference_numbers(new)
+                        tail = cell.source[new.end():new.end() + 70]
+                        surviving_titles = set(converted_titles.values())
+                        if tail.startswith(" of the original Colab notebook") or "of the original Colab" in new.group(0):
+                            # Explained: every number points to a removed section.
+                            for number in old_numbers:
+                                self.assertNotIn(source_titles.get(number), surviving_titles, (name, old.group(0)))
+                            continue
+                        if tail.startswith(" of the original ZeroCostDL4Mic notebook") or "of the original ZeroCostDL4Mic" in new.group(0):
+                            # Marked: at least one number does not exist in the original notebook.
+                            self.assertTrue(any(n not in source_titles for n in old_numbers), (name, old.group(0)))
+                            continue
+                        allowed = set()
+                        for number in old_numbers:
+                            allowed.add(source_titles.get(number))
+                        if len(old_numbers) >= 2:
+                            low, high = refs.as_tuple(old_numbers[0]), refs.as_tuple(old_numbers[-1])
+                            for original in all_original:
+                                if len(refs.as_tuple(original)) == len(low) and low <= refs.as_tuple(original) <= high:
+                                    allowed.add(source_titles.get(original))
+                        for number in new_numbers:
+                            self.assertIn(converted_titles.get(number), allowed, (name, old.group(0), new.group(0)))
+                            checked += 1
+        self.assertGreater(checked, 100)
+
+
+if __name__ == "__main__":
+    unittest.main()
