@@ -27,7 +27,28 @@ set "DOCKER_EXE="
 set "UBUNTU_DISTRO="
 set "UBUNTU_USER="
 set "PREFERRED_UBUNTU_DISTRO=Ubuntu-24.04"
+set "UBUNTU_INSTALL_EXTRA_ARGS="
 
+rem Optional: --distro NAME uses the WSL distribution registered as NAME. The
+rem DL4ME_WSL_DISTRO environment variable does the same; the argument wins. The
+rem name is handed to the discovery helper through that variable, so cmd.exe
+rem never has to quote or echo a value typed by the user.
+:parse_arguments
+if "%~1"=="" goto :arguments_parsed
+if /i "%~1"=="--distro" goto :parse_distro_argument
+if /i "%~1"=="/distro" goto :parse_distro_argument
+if /i "%~1"=="--help" goto :show_usage
+if /i "%~1"=="-h" goto :show_usage
+goto :unknown_argument
+
+:parse_distro_argument
+if "%~2"=="" goto :distro_argument_missing
+set "DL4ME_WSL_DISTRO=%~2"
+shift
+shift
+goto :parse_arguments
+
+:arguments_parsed
 cd /d "%BASEDIR%"
 
 call :print_header
@@ -65,13 +86,19 @@ if "%WSL_VERSION_RESULT%"=="3" goto :wsl_not_installed
 goto :wsl_detection_failed
 
 :query_wsl_distributions
-wsl.exe --list --quiet >nul 2>&1
-if not "%ERRORLEVEL%"=="0" goto :wsl_not_ready
-
+rem The helper identifies Ubuntu by /etc/os-release rather than by its WSL name,
+rem and its exit code says why nothing was found. Only "no Ubuntu installed" (2)
+rem and "only Ubuntu older than 22.04" (4) lead to the installation offer; a
+rem distribution that could not be checked must never cause a second install.
 call :discover_ubuntu
-if not defined UBUNTU_DISTRO goto :ubuntu_not_found
-
-goto :verify_ubuntu
+set "UBUNTU_DISCOVERY_RESULT=%ERRORLEVEL%"
+if "%UBUNTU_DISCOVERY_RESULT%"=="0" if defined UBUNTU_DISTRO goto :verify_ubuntu
+if "%UBUNTU_DISCOVERY_RESULT%"=="2" goto :ubuntu_not_found
+if "%UBUNTU_DISCOVERY_RESULT%"=="3" goto :ubuntu_inspection_failed
+if "%UBUNTU_DISCOVERY_RESULT%"=="4" goto :ubuntu_version_unsupported
+if "%UBUNTU_DISCOVERY_RESULT%"=="5" goto :ubuntu_explicit_unusable
+if "%UBUNTU_DISCOVERY_RESULT%"=="10" goto :wsl_not_ready
+goto :ubuntu_discovery_failed
 
 :verify_ubuntu
 echo       Ubuntu distribution found: %UBUNTU_DISTRO%
@@ -147,14 +174,22 @@ exit /b %ERRORLEVEL%
 
 :discover_ubuntu
 set "UBUNTU_DISTRO="
+set "UBUNTU_DISCOVERY_EXIT=1"
+set "UBUNTU_DISCOVERY_OUTPUT=%TEMP%\dl4me_ubuntu_distro.txt"
+if exist "%UBUNTU_DISCOVERY_OUTPUT%" del /q "%UBUNTU_DISCOVERY_OUTPUT%" >nul 2>&1
 
-rem Do not parse `wsl --list --quiet` directly in cmd.exe.  Some WSL/Windows
-rem combinations expose embedded NUL/BOM characters when that output is piped,
-rem producing a visually correct but invalid distribution name.  Normalize it
-rem in PowerShell before returning a single ASCII-safe name to this launcher.
+rem Do not parse `wsl --list` directly in cmd.exe: depending on the Windows/WSL
+rem version its output is UTF-16 with embedded NULs. The PowerShell helper
+rem decodes it, checks each distribution's /etc/os-release and prints only the
+rem exact registered name (letters, digits, ".", "_" and "-") on stdout. Its
+rem progress messages go to stderr and stay visible. The output goes through a
+rem file so that the helper's exit code is kept, which `for /f` would lose.
 if not exist "%BASEDIR%\.tools\windows_tools\discover_ubuntu_wsl.ps1" exit /b 1
-for /f "usebackq delims=" %%D in (`powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%BASEDIR%\.tools\windows_tools\discover_ubuntu_wsl.ps1" -PreferredDistribution %PREFERRED_UBUNTU_DISTRO%`) do if not defined UBUNTU_DISTRO set "UBUNTU_DISTRO=%%D"
-exit /b 0
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%BASEDIR%\.tools\windows_tools\discover_ubuntu_wsl.ps1" -PreferredDistribution %PREFERRED_UBUNTU_DISTRO% > "%UBUNTU_DISCOVERY_OUTPUT%"
+set "UBUNTU_DISCOVERY_EXIT=%ERRORLEVEL%"
+if "%UBUNTU_DISCOVERY_EXIT%"=="0" for /f "usebackq delims=" %%D in ("%UBUNTU_DISCOVERY_OUTPUT%") do if not defined UBUNTU_DISTRO set "UBUNTU_DISTRO=%%D"
+if exist "%UBUNTU_DISCOVERY_OUTPUT%" del /q "%UBUNTU_DISCOVERY_OUTPUT%" >nul 2>&1
+exit /b %UBUNTU_DISCOVERY_EXIT%
 
 :discover_ubuntu_user
 set "UBUNTU_USER="
@@ -526,9 +561,18 @@ echo.
 pause
 exit /b 1
 
+:ubuntu_version_unsupported
+echo.
+echo The Ubuntu installed in WSL is older than Ubuntu 22.04, which DL4MicEverywhere
+echo does not support (see the details above). It will be left unchanged.
+set "UBUNTU_INSTALL_EXTRA_ARGS=-UnsupportedUbuntuPresent"
+goto :offer_ubuntu_install
+
 :ubuntu_not_found
 echo.
 echo Windows Subsystem for Linux is available, but no Ubuntu distribution was found.
+
+:offer_ubuntu_install
 echo.
 echo DL4MicEverywhere can install %PREFERRED_UBUNTU_DISTRO% automatically using
 echo Microsoft's official WSL installation mechanism.
@@ -536,7 +580,7 @@ echo.
 
 if not exist "%BASEDIR%\.tools\windows_tools\install_ubuntu_wsl.ps1" goto :ubuntu_install_helper_missing
 
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%BASEDIR%\.tools\windows_tools\install_ubuntu_wsl.ps1" -Distribution %PREFERRED_UBUNTU_DISTRO%
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%BASEDIR%\.tools\windows_tools\install_ubuntu_wsl.ps1" -Distribution %PREFERRED_UBUNTU_DISTRO% %UBUNTU_INSTALL_EXTRA_ARGS%
 set "UBUNTU_INSTALL_RESULT=%ERRORLEVEL%"
 
 if "%UBUNTU_INSTALL_RESULT%"=="0" goto :ubuntu_install_completed
@@ -547,15 +591,17 @@ if "%UBUNTU_INSTALL_RESULT%"=="12" goto :ubuntu_restart_required
 if "%UBUNTU_INSTALL_RESULT%"=="13" goto :ubuntu_initial_setup_failed
 if "%UBUNTU_INSTALL_RESULT%"=="14" goto :ubuntu_wsl2_configuration_failed
 if "%UBUNTU_INSTALL_RESULT%"=="15" goto :ubuntu_install_failed
+if "%UBUNTU_INSTALL_RESULT%"=="16" goto :ubuntu_name_taken
+if "%UBUNTU_INSTALL_RESULT%"=="17" goto :ubuntu_install_unverified
 if "%UBUNTU_INSTALL_RESULT%"=="20" goto :wsl_restart_scheduled
 goto :ubuntu_install_failed
 
 :ubuntu_install_completed
 echo.
 echo       Ubuntu installation completed. Verifying %PREFERRED_UBUNTU_DISTRO%...
-rem The installer just registered this exact distribution name, so avoid an
-rem unnecessary list/parse round-trip before the first verification.  Normal
-rem subsequent launches still use the normalized discovery helper above.
+rem The installer registered this exact name and has already checked, through
+rem /etc/os-release, that it is a supported Ubuntu (exit codes 16/17 otherwise),
+rem so the other distributions do not need to be searched again here.
 set "UBUNTU_DISTRO=%PREFERRED_UBUNTU_DISTRO%"
 goto :verify_ubuntu
 
@@ -589,6 +635,115 @@ echo     wsl --install -d %PREFERRED_UBUNTU_DISTRO%
 echo.
 pause
 exit /b 1
+
+:ubuntu_inspection_failed
+echo.
+echo DL4MicEverywhere could not check every WSL distribution, so it cannot tell
+echo whether a supported Ubuntu is already installed. The details are listed above.
+echo To avoid installing a second Ubuntu by mistake, nothing was installed.
+echo.
+echo Make sure each distribution listed above opens normally, for example with:
+echo.
+echo     wsl -d NAME -u root -- cat /etc/os-release
+echo.
+echo If one of them is the Ubuntu 22.04 or newer that you want to use, you can
+echo also choose it directly:
+echo.
+echo     Windows_launch.bat --distro NAME
+echo.
+pause
+exit /b 1
+
+:ubuntu_explicit_unusable
+echo.
+echo The WSL distribution chosen with --distro or DL4ME_WSL_DISTRO cannot be used
+echo (the reason is shown above). When a distribution is chosen explicitly,
+echo DL4MicEverywhere neither falls back to another one nor installs Ubuntu.
+echo.
+echo List the registered distributions with:
+echo.
+echo     wsl --list --verbose
+echo.
+echo Then choose an Ubuntu 22.04 or newer, or run Windows_launch.bat without
+echo --distro and with DL4ME_WSL_DISTRO unset to let DL4MicEverywhere choose.
+echo.
+pause
+exit /b 1
+
+:ubuntu_discovery_failed
+echo.
+echo DL4MicEverywhere could not complete the search for Ubuntu in WSL
+echo (result %UBUNTU_DISCOVERY_RESULT%). Nothing was installed.
+echo.
+echo Make sure this copy of DL4MicEverywhere is complete and that WSL works, for
+echo example with "wsl --list --verbose", then run Windows_launch.bat again.
+echo.
+pause
+exit /b 1
+
+:ubuntu_name_taken
+echo.
+echo A WSL distribution named %PREFERRED_UBUNTU_DISTRO% already exists, but it is not a
+echo supported Ubuntu (the details are shown above). DL4MicEverywhere did not change it
+echo and did not install another one under the same name.
+echo.
+echo If you still need that distribution, rename it by exporting and re-importing it:
+echo.
+echo     wsl --export %PREFERRED_UBUNTU_DISTRO% backup.tar
+echo     wsl --unregister %PREFERRED_UBUNTU_DISTRO%
+echo     wsl --import NEW_NAME INSTALL_FOLDER backup.tar
+echo.
+echo Then run Windows_launch.bat again. Note that "wsl --unregister" deletes the
+echo distribution's files, so keep the exported backup.tar until the import works.
+echo.
+pause
+exit /b 1
+
+:ubuntu_install_unverified
+echo.
+echo %PREFERRED_UBUNTU_DISTRO% is registered in WSL, but DL4MicEverywhere could not check
+echo that it is a working Ubuntu (the details are shown above).
+echo.
+echo Open %PREFERRED_UBUNTU_DISTRO% once from the Windows Start menu, or check it with:
+echo.
+echo     wsl -d %PREFERRED_UBUNTU_DISTRO% -u root -- cat /etc/os-release
+echo.
+echo Then run Windows_launch.bat again.
+echo.
+pause
+exit /b 1
+
+:distro_argument_missing
+echo.
+echo --distro needs the name of a registered WSL distribution, for example:
+echo.
+echo     Windows_launch.bat --distro Ubuntu-24.04
+echo.
+call :print_usage
+exit /b 1
+
+:unknown_argument
+echo.
+echo Unrecognised argument: "%~1"
+echo.
+call :print_usage
+exit /b 1
+
+:show_usage
+call :print_usage
+exit /b 0
+
+:print_usage
+echo Usage: Windows_launch.bat [--distro NAME]
+echo.
+echo   --distro NAME   Use the WSL distribution registered as NAME. It must be
+echo                   Ubuntu 22.04 or newer. Setting the DL4ME_WSL_DISTRO
+echo                   environment variable does the same; --distro wins.
+echo.
+echo Without a choice, DL4MicEverywhere checks what each WSL distribution contains
+echo and uses, in this order: Ubuntu-24.04, your default WSL distribution, then
+echo the newest other Ubuntu 22.04 or newer.
+exit /b 0
 
 :docker_update_requested
 echo.
