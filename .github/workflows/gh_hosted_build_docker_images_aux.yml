@@ -45,6 +45,9 @@ jobs:
       dockerfile_gpu: ${{ steps.select_dockerfiles.outputs.dockerfile_gpu }}
       release_exists: ${{ steps.tag_guard.outputs.release_exists }}
       gpu_exists: ${{ steps.tag_guard.outputs.gpu_exists }}
+      arm64_supported: ${{ steps.locks.outputs.arm64_supported }}
+      amd64_lock_sha256: ${{ steps.locks.outputs.amd64_lock_sha256 }}
+      arm64_lock_sha256: ${{ steps.locks.outputs.arm64_lock_sha256 }}
     steps:
       - name: Clone DL4MicEverywhere repository
         uses: actions/checkout@v4
@@ -101,7 +104,9 @@ jobs:
       - name: Refuse to overwrite an existing Docker Hub release tag
         # <tag> and <tag>-gpu are checked separately: a rerun builds only the
         # targets whose final tag is still missing and never changes an
-        # existing tag. It fails only when both are already published.
+        # existing tag. It fails when both are already published, or when a
+        # tag recorded as published was deleted (a retired version is never
+        # published again). The publish jobs check again just before promoting.
         id: tag_guard
         shell: bash
         run: |
@@ -110,7 +115,19 @@ jobs:
             --repository dl4miceverywhere \
             --with-gpu \
             --github-output "$GITHUB_OUTPUT" \
+            --status-file .tools/notebook-build-status.json \
             --tag '${{ steps.docker_tag.outputs.result }}'
+      - name: Check committed dependency locks
+        # Every lock this release uses must already be committed and current:
+        # one per architecture listed in the configuration (default amd64 and
+        # arm64) plus the converter lock. Nothing is resolved here.
+        id: locks
+        shell: bash
+        run: |
+          python3 .tools/python_tools/requirements_lock.py check-release \
+            --config '${{ inputs.config_file }}' \
+            --repo-root . \
+            --github-output "$GITHUB_OUTPUT"
       - name: Get notebook_name
         id: notebook_name
         run: |
@@ -169,10 +186,12 @@ jobs:
     needs: get_arguments
     # Skipped when the final tag for this target is already published.
     if: ${{ needs.get_arguments.outputs.release_exists != 'true' }}
-    # One build of a given notebook and target at a time, so two runs never
-    # overwrite each other's candidate while it is being tested.
+    # One build of a given release and target at a time, in every build
+    # workflow (hosted or self-hosted), so duplicate runs wait instead of
+    # building the same image twice. Correctness does not depend on it: the
+    # publish jobs promote by digest and check the tag again under their lock.
     concurrency:
-      group: dl4me-build-${{ inputs.config_file }}-amd64
+      group: dl4me-build-${{ needs.get_arguments.outputs.docker_tag }}-amd64
       cancel-in-progress: false
     outputs:
       amd64_build: ${{ steps.build_amd64.outcome }}
@@ -203,12 +222,15 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Ensure deterministic dependency locks
+      - name: Use committed dependency locks
         id: dependency_lock
         shell: bash
         run: |
-          python3 .tools/python_tools/requirements_lock.py ensure --config '${{ inputs.config_file }}' --repo-root .
-          python3 .tools/python_tools/requirements_lock.py ensure \
+          # Release builds never resolve dependencies: they use the locks
+          # committed by the 'Update deterministic dependency locks' workflow
+          # and fail clearly when one is missing or stale.
+          python3 .tools/python_tools/requirements_lock.py check --config '${{ inputs.config_file }}' --platform amd64 --repo-root .
+          python3 .tools/python_tools/requirements_lock.py check \
             --source docker/converter-requirements.txt \
             --python-version 3.9 \
             --lock docker/converter-requirements.lock.txt \
@@ -258,6 +280,8 @@ jobs:
             PATH_TO_NOTEBOOK=${{ needs.get_arguments.outputs.notebook_url }}
             PATH_TO_REQUIREMENTS=${{ needs.get_arguments.outputs.requirements_url }}
             PATH_TO_REQUIREMENTS_LOCK=${{ steps.dependency_lock.outputs.path }}
+            REQUIREMENTS_LOCK_SHA256=${{ needs.get_arguments.outputs.amd64_lock_sha256 }}
+            DL4ME_SOURCE_REVISION=${{ github.sha }}
             NOTEBOOK_NAME=${{ needs.get_arguments.outputs.notebook_name }}
             SECTIONS_TO_REMOVE=${{ needs.get_arguments.outputs.sections_to_remove }}
 
@@ -325,10 +349,12 @@ jobs:
     needs: get_arguments
     # Skipped when the final tag for this target is already published.
     if: ${{ needs.get_arguments.outputs.gpu_exists != 'true' }}
-    # One build of a given notebook and target at a time, so two runs never
-    # overwrite each other's candidate while it is being tested.
+    # One build of a given release and target at a time, in every build
+    # workflow (hosted or self-hosted), so duplicate runs wait instead of
+    # building the same image twice. Correctness does not depend on it: the
+    # publish jobs promote by digest and check the tag again under their lock.
     concurrency:
-      group: dl4me-build-${{ inputs.config_file }}-gpu
+      group: dl4me-build-${{ needs.get_arguments.outputs.docker_tag }}-gpu
       cancel-in-progress: false
     outputs:
       gpu_build: ${{ steps.build_gpu.outcome }}
@@ -359,12 +385,15 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Ensure deterministic dependency locks
+      - name: Use committed dependency locks
         id: dependency_lock
         shell: bash
         run: |
-          python3 .tools/python_tools/requirements_lock.py ensure --config '${{ inputs.config_file }}' --repo-root .
-          python3 .tools/python_tools/requirements_lock.py ensure \
+          # Release builds never resolve dependencies: they use the locks
+          # committed by the 'Update deterministic dependency locks' workflow
+          # and fail clearly when one is missing or stale.
+          python3 .tools/python_tools/requirements_lock.py check --config '${{ inputs.config_file }}' --platform amd64 --repo-root .
+          python3 .tools/python_tools/requirements_lock.py check \
             --source docker/converter-requirements.txt \
             --python-version 3.9 \
             --lock docker/converter-requirements.lock.txt \
@@ -414,6 +443,8 @@ jobs:
             PATH_TO_NOTEBOOK=${{ needs.get_arguments.outputs.notebook_url }}
             PATH_TO_REQUIREMENTS=${{ needs.get_arguments.outputs.requirements_url }}
             PATH_TO_REQUIREMENTS_LOCK=${{ steps.dependency_lock.outputs.path }}
+            REQUIREMENTS_LOCK_SHA256=${{ needs.get_arguments.outputs.amd64_lock_sha256 }}
+            DL4ME_SOURCE_REVISION=${{ github.sha }}
             NOTEBOOK_NAME=${{ needs.get_arguments.outputs.notebook_name }}
             SECTIONS_TO_REMOVE=${{ needs.get_arguments.outputs.sections_to_remove }}
 
@@ -481,12 +512,15 @@ jobs:
     name: Build Docker image on ARM64
     runs-on: ubuntu-24.04-arm
     needs: get_arguments
-    # Skipped when the final tag for this target is already published.
-    if: ${{ needs.get_arguments.outputs.release_exists != 'true' }}
-    # One build of a given notebook and target at a time, so two runs never
-    # overwrite each other's candidate while it is being tested.
+    # Skipped when the final tag for this target is already published, and
+    # for configurations whose `architectures` key leaves out arm64.
+    if: ${{ needs.get_arguments.outputs.release_exists != 'true' && needs.get_arguments.outputs.arm64_supported == 'true' }}
+    # One build of a given release and target at a time, in every build
+    # workflow (hosted or self-hosted), so duplicate runs wait instead of
+    # building the same image twice. Correctness does not depend on it: the
+    # publish jobs promote by digest and check the tag again under their lock.
     concurrency:
-      group: dl4me-build-${{ inputs.config_file }}-arm64
+      group: dl4me-build-${{ needs.get_arguments.outputs.docker_tag }}-arm64
       cancel-in-progress: false
     outputs:
       arm64_build: ${{ steps.build_arm64.outcome }}
@@ -517,16 +551,15 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Ensure deterministic dependency locks
+      - name: Use committed dependency locks
         id: dependency_lock
         shell: bash
         run: |
-          # ARM64 needs its own lock: some packages pull different dependencies
-          # on aarch64 (TensorFlow adds tensorflow-cpu-aws, PyTorch drops the
-          # x86-only nvidia-* wheels). Notebooks with no ARM build stop here
-          # with a clear message and are published for AMD64 only.
-          python3 .tools/python_tools/requirements_lock.py ensure --config '${{ inputs.config_file }}' --platform arm64 --repo-root .
-          python3 .tools/python_tools/requirements_lock.py ensure \
+          # Release builds never resolve dependencies: they use the locks
+          # committed by the 'Update deterministic dependency locks' workflow
+          # and fail clearly when one is missing or stale.
+          python3 .tools/python_tools/requirements_lock.py check --config '${{ inputs.config_file }}' --platform arm64 --repo-root .
+          python3 .tools/python_tools/requirements_lock.py check \
             --source docker/converter-requirements.txt \
             --python-version 3.9 \
             --lock docker/converter-requirements.lock.txt \
@@ -576,6 +609,8 @@ jobs:
             PATH_TO_NOTEBOOK=${{ needs.get_arguments.outputs.notebook_url }}
             PATH_TO_REQUIREMENTS=${{ needs.get_arguments.outputs.requirements_url }}
             PATH_TO_REQUIREMENTS_LOCK=${{ steps.dependency_lock.outputs.path }}
+            REQUIREMENTS_LOCK_SHA256=${{ needs.get_arguments.outputs.arm64_lock_sha256 }}
+            DL4ME_SOURCE_REVISION=${{ github.sha }}
             NOTEBOOK_NAME=${{ needs.get_arguments.outputs.notebook_name }}
             SECTIONS_TO_REMOVE=${{ needs.get_arguments.outputs.sections_to_remove }}
 
@@ -648,11 +683,20 @@ jobs:
     # none passed.
     if: ${{ always() && needs.get_arguments.result == 'success' && (needs.build_amd64.outputs.amd64_digest != '' || needs.build_arm64.outputs.arm64_digest != '') }}
     runs-on: ubuntu-latest
+    # Publication lock shared by every build workflow (hosted and self-hosted,
+    # aux and new-config). It is per notebook, because <name>-latest is shared
+    # by all its versions; the tag is checked again inside the lock.
+    concurrency:
+      group: dl4me-publish-${{ needs.get_arguments.outputs.latest_tag }}
+      cancel-in-progress: false
     permissions:
       contents: read
     outputs:
       scope: ${{ steps.promote.outputs.scope }}
     steps:
+      - name: Clone DL4MicEverywhere repository
+        uses: actions/checkout@v4
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -675,6 +719,7 @@ jobs:
           set -euo pipefail
           digest_pattern='^sha256:[0-9a-f]{64}$'
           sources=()
+          digest_args=()
           published=()
           for arch in amd64 arm64; do
             var="${arch^^}_DIGEST"
@@ -685,18 +730,42 @@ jobs:
               exit 1
             fi
             sources+=("$REPOSITORY@$digest")
+            digest_args+=(--digest "$digest")
             published+=("$arch")
           done
           if [ "${#sources[@]}" -eq 0 ]; then
             echo "::error::No validated image to publish."
             exit 1
           fi
+          # Final check, inside the publication lock: the release tag must be
+          # free, or already hold exactly these images (a same-digest retry).
+          # Different images, or a retired tag, stop here with nothing pushed.
+          check_output="$RUNNER_TEMP/release_tag_check"
+          : > "$check_output"
+          python3 .tools/python_tools/dockerhub_tag_guard.py --promote \
+            --namespace henriqueslab \
+            --repository dl4miceverywhere \
+            --status-file .tools/notebook-build-status.json \
+            --github-output "$check_output" \
+            --tag "$DOCKER_TAG" \
+            "${digest_args[@]}"
+          action=$(sed -n 's/^action=//p' "$check_output")
+          if [ "${#published[@]}" -eq 2 ]; then scope=multi; else scope="${published[0]}"; fi
+          echo "scope=$scope" >> "$GITHUB_OUTPUT"
+          if [ "$action" = unchanged ]; then
+            # Already published by an earlier attempt. -latest is left alone: it
+            # may already point to a newer version of this notebook.
+            echo "$REPOSITORY:$DOCKER_TAG already holds these images; nothing is pushed."
+            exit 0
+          fi
+          if [ "$action" != create ]; then
+            echo "::error::Unexpected result from the final tag check: '$action'"
+            exit 1
+          fi
           docker buildx imagetools create \
             -t "$REPOSITORY:$DOCKER_TAG" \
             -t "$REPOSITORY:$LATEST_TAG" \
             "${sources[@]}"
-          if [ "${#published[@]}" -eq 2 ]; then scope=multi; else scope="${published[0]}"; fi
-          echo "scope=$scope" >> "$GITHUB_OUTPUT"
           echo "Published $REPOSITORY:$DOCKER_TAG and $REPOSITORY:$LATEST_TAG for: ${published[*]}"
 
   publish_gpu:
@@ -710,9 +779,17 @@ jobs:
     # never a GPU-only version that the versions menu cannot show.
     if: ${{ always() && needs.get_arguments.result == 'success' && needs.build_gpu.outputs.gpu_digest != '' && (needs.publish_release.result == 'success' || needs.get_arguments.outputs.release_exists == 'true') }}
     runs-on: ubuntu-latest
+    # Publication lock for this GPU tag, shared by every build workflow; the
+    # tag is checked again inside the lock.
+    concurrency:
+      group: dl4me-publish-${{ needs.get_arguments.outputs.docker_tag }}-gpu
+      cancel-in-progress: false
     permissions:
       contents: read
     steps:
+      - name: Clone DL4MicEverywhere repository
+        uses: actions/checkout@v4
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -732,6 +809,25 @@ jobs:
           set -euo pipefail
           if ! [[ "$GPU_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]; then
             echo "::error::Invalid GPU digest: '$GPU_DIGEST'"
+            exit 1
+          fi
+          # Final check, inside the publication lock (see publish_release).
+          check_output="$RUNNER_TEMP/gpu_tag_check"
+          : > "$check_output"
+          python3 .tools/python_tools/dockerhub_tag_guard.py --promote \
+            --namespace henriqueslab \
+            --repository dl4miceverywhere \
+            --status-file .tools/notebook-build-status.json \
+            --github-output "$check_output" \
+            --tag "$DOCKER_TAG-gpu" \
+            --digest "$GPU_DIGEST"
+          action=$(sed -n 's/^action=//p' "$check_output")
+          if [ "$action" = unchanged ]; then
+            echo "$REPOSITORY:$DOCKER_TAG-gpu already holds this image; nothing is pushed."
+            exit 0
+          fi
+          if [ "$action" != create ]; then
+            echo "::error::Unexpected result from the final tag check: '$action'"
             exit 1
           fi
           docker buildx imagetools create -t "$REPOSITORY:$DOCKER_TAG-gpu" "$REPOSITORY@$GPU_DIGEST"
@@ -796,3 +892,6 @@ jobs:
       release_manifest: ${{ needs.publish_release.result }}
       release_scope: ${{ needs.publish_release.outputs.scope }}
       gpu_manifest: ${{ needs.publish_gpu.result }}
+      arm64_supported: ${{ needs.get_arguments.outputs.arm64_supported }}
+      amd64_lock_sha256: ${{ needs.get_arguments.outputs.amd64_lock_sha256 }}
+      arm64_lock_sha256: ${{ needs.get_arguments.outputs.arm64_lock_sha256 }}

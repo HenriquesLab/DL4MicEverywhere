@@ -16,6 +16,7 @@ def create_docker_arguments(
     python_version,
     converter_base_image,
     final_base_image,
+    dl4me_source_revision="",
 ):
     with open(filename_path, "w", encoding="utf8") as f:
         f.write("The arguments that have been used to build the Docker image are:\n")
@@ -32,9 +33,12 @@ def create_docker_arguments(
         f.write(f'\tPYTHON_VERSION="{python_version}"\n')
         f.write(f'\tCONVERTER_BASE_IMAGE="{converter_base_image}"\n')
         f.write(f'\tFINAL_BASE_IMAGE="{final_base_image}"\n')
+        # Commit of DL4MicEverywhere the image was built from (empty for local builds).
+        f.write(f'\tDL4ME_SOURCE_REVISION="{dl4me_source_revision}"\n')
 
 
 if __name__ == "__main__":
-    if len(sys.argv) == 15:
+    # 15 arguments for builds made before DL4ME_SOURCE_REVISION was recorded.
+    if len(sys.argv) in (15, 16):
         sys.exit(create_docker_arguments(*sys.argv[1:]))
     sys.exit(1)

@@ -34,7 +34,16 @@ If WSL is missing, the launcher offers to run Microsoft's official `wsl --instal
 
 If WSL is installed but older than the required version, the launcher first attempts Microsoft's `wsl --update` as the normal Windows user. Only if that update cannot complete without elevation does it retry the WSL command with UAC. The `--web-download` fallback and restart handling are available for updates as well.
 
-Once WSL is current, `Windows_launch.bat` searches for an installed Ubuntu distribution. It prefers **Ubuntu-24.04** when several Ubuntu distributions are present, while continuing to support an existing Ubuntu installation rather than forcing a duplicate install.
+Once WSL is current, `Windows_launch.bat` searches for an installed Ubuntu distribution. It identifies Ubuntu by what each WSL distribution contains (`/etc/os-release`), not by the name it was registered under, so an Ubuntu imported with `wsl --import` under a custom name such as `LabUbuntu` is found and reused, and a different Linux distribution registered as `Ubuntu-24.04` is never used. Ubuntu **22.04 or newer** is supported. Docker Desktop's own `docker-desktop` distributions are never started.
+
+When several supported Ubuntu distributions are installed, the launcher picks the first match in this order and prints which one it used and why:
+
+1. The distribution chosen with `Windows_launch.bat --distro NAME` or with the `DL4ME_WSL_DISTRO` environment variable (the argument wins). If that distribution is missing, is not Ubuntu 22.04 or newer, or cannot be checked, the launcher stops and explains why: it does not fall back to another distribution and does not install Ubuntu.
+2. **Ubuntu-24.04**, if it really is a supported Ubuntu.
+3. Your default WSL distribution, if it is a supported Ubuntu.
+4. Otherwise the newest Ubuntu version, then WSL 2 before WSL 1, then the name in alphabetical order.
+
+The exact registered name is used for every later `wsl -d` command. The launcher only offers to install Ubuntu when no Ubuntu is installed at all, or when only versions older than 22.04 are installed (the old one is left unchanged). If a distribution cannot be checked (for example, it does not start or does not answer within 30 seconds), the launcher stops and lists it instead of installing a second Ubuntu. If WSL itself cannot list its distributions, the launcher reports a WSL error.
 
 If no Ubuntu distribution is found, the launcher offers to install **Ubuntu-24.04** automatically. The installation flow:
 
@@ -42,9 +51,10 @@ If no Ubuntu distribution is found, the launcher offers to install **Ubuntu-24.0
 2. Asks for explicit user consent before installing anything.
 3. Uses Microsoft's supported `wsl --install --distribution Ubuntu-24.04 --no-launch` command.
 4. If the normal installation fails, offers a retry using WSL's `--web-download` mode.
-5. Returns to the Windows preflight, which checks whether Ubuntu already has a regular Linux user.
-6. If no regular user exists, asks the user to choose their own Ubuntu username, creates that normal `/home` account, lets Ubuntu's `passwd` command collect the password interactively, grants `sudo` access, and configures the account as the WSL default when possible. DL4MicEverywhere itself is never launched as `root`.
-7. Verifies the created account and continues with Docker setup.
+5. Checks `/etc/os-release` of the installed distribution before using it. If a distribution named `Ubuntu-24.04` already exists but is not a supported Ubuntu, DL4MicEverywhere does not change it and explains how to rename it instead.
+6. Returns to the Windows preflight, which checks whether Ubuntu already has a regular Linux user.
+7. If no regular user exists, asks the user to choose their own Ubuntu username, creates that normal `/home` account, lets Ubuntu's `passwd` command collect the password interactively, grants `sudo` access, and configures the account as the WSL default when possible. DL4MicEverywhere itself is never launched as `root`.
+8. Verifies the created account and continues with Docker setup.
 
 DL4MicEverywhere creates the Ubuntu account only after the user chooses the username; the password is entered directly into Ubuntu and is never stored by DL4MicEverywhere. The launcher does not change the user's global default WSL distribution.
 

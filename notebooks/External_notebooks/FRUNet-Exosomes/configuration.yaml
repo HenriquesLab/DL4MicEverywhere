@@ -11,6 +11,8 @@ config:
     notebook_url: https://raw.githubusercontent.com/BSEL-UC3M/FRU-Net-TEM-segmentation/95d79c166b4a53286d367667457b6f9b60813c91/FRUnet_TEM_Exosomes_sEV.ipynb
     notebook_version: 1.0.0
     python_version: '3.6'
+    # No linux/arm64 image: TensorFlow 1.12 (Python 3.6) has no aarch64 wheels.
+    architectures: amd64
     requirements_url: https://raw.githubusercontent.com/BSEL-UC3M/FRU-Net-TEM-segmentation/95d79c166b4a53286d367667457b6f9b60813c91/requirements.txt
     sections_to_remove:
     ubuntu_version: '20.04'

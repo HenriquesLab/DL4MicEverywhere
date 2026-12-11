@@ -287,7 +287,11 @@ class WorkflowGatingTests(unittest.TestCase):
                     self.assertNotIn("if", validated_step)
                     self.assertIn('echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"', validated_step["run"])
                     self.assertEqual(job["outputs"][f"{key}_digest"], f"${{{{ steps.validated_{key}.outputs.digest }}}}")
-                    self.assertIn("${{ inputs.config_file }}", job["concurrency"]["group"])
+                    # Keyed by the release, not the config path (callers spell it differently).
+                    self.assertEqual(
+                        job["concurrency"]["group"],
+                        f"dl4me-build-${{{{ needs.get_arguments.outputs.docker_tag }}}}-{key}",
+                    )
                     self.assertFalse(job["concurrency"]["cancel-in-progress"])
 
     def test_promotion_uses_only_validated_digests(self):

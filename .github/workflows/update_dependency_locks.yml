@@ -1,5 +1,13 @@
 name: Update deterministic dependency locks
 
+# The only place where bundled notebook locks are resolved and committed.
+# Release builds never resolve: they check the committed locks
+# (requirements_lock.py check-release) and fail clearly when one is missing or
+# stale. Each configuration gets one lock per architecture it lists in its
+# optional `architectures` key (default amd64 and arm64):
+#   requirements.lock.txt        linux/amd64
+#   requirements.arm64.lock.txt  linux/arm64
+
 on:
   push:
     branches: [main]
@@ -10,9 +18,17 @@ on:
       - '.tools/python_tools/requirements_lock.py'
       - 'docker/converter-requirements.txt'
   workflow_dispatch:
+    inputs:
+      refresh:
+        description: 'Intentionally re-resolve every lock, including valid ones (explicit lock update)'
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: write
+  # Starts the image builds that waited for these locks (see the last step).
+  actions: write
 
 concurrency:
   group: dependency-locks-${{ github.ref }}
@@ -25,6 +41,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
+          # Full history: lock cutoffs come from the inputs' commit dates, and
+          # requirements_lock.py refuses to resolve in a shallow clone in CI.
           fetch-depth: 0
 
       - name: Set up Python
@@ -32,12 +50,38 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Generate or refresh stale notebook locks
-        run: python3 .tools/python_tools/requirements_lock.py ensure-all --repo-root .
+      - name: Generate or refresh notebook locks for both architectures
+        id: notebook_locks
+        shell: bash
+        env:
+          REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.refresh }}
+        run: |
+          force=()
+          if [ "$REFRESH" = "true" ]; then
+            force=(--force)
+          fi
+          failed=0
+          for platform in amd64 arm64; do
+            # Configurations whose `architectures` key leaves this platform out
+            # are reported as skipped. One that cannot be resolved for a listed
+            # platform fails here: mark it `architectures: amd64` or fix it.
+            if ! python3 .tools/python_tools/requirements_lock.py ensure-all --platform "$platform" --repo-root . "${force[@]}"; then
+              echo "::error title=Dependency locks::Some linux/$platform locks could not be resolved. A notebook with no build for this architecture must say so with 'architectures: amd64' in its configuration.yaml."
+              failed=1
+            fi
+          done
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
 
       - name: Generate or refresh converter lock
+        shell: bash
+        env:
+          REFRESH: ${{ github.event_name == 'workflow_dispatch' && inputs.refresh }}
         run: |
-          python3 .tools/python_tools/requirements_lock.py ensure \
+          command=ensure
+          if [ "$REFRESH" = "true" ]; then
+            command=generate
+          fi
+          python3 .tools/python_tools/requirements_lock.py "$command" \
             --source docker/converter-requirements.txt \
             --python-version 3.9 \
             --lock docker/converter-requirements.lock.txt \
@@ -45,14 +89,19 @@ jobs:
             --repo-root .
 
       - name: Commit generated locks
+        id: commit
         shell: bash
         run: |
-          find notebooks -name requirements.lock.txt -print0 | xargs -0 -r git add --
+          find notebooks \( -name requirements.lock.txt -o -name requirements.arm64.lock.txt \) -print0 | xargs -0 -r git add --
           git add -- docker/converter-requirements.lock.txt
           if git diff --cached --quiet; then
             echo "Dependency locks are already up to date."
+            echo "changed_dirs=" >> "$GITHUB_OUTPUT"
             exit 0
           fi
+          # Configuration folders whose locks this commit changes.
+          changed_dirs="$(git diff --cached --name-only -- notebooks | xargs -r -n1 dirname | sort -u | tr '\n' ' ')"
+          echo "changed_dirs=$changed_dirs" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update deterministic dependency locks"
@@ -62,3 +111,36 @@ jobs:
             git pull --rebase origin "$GITHUB_REF_NAME"
           done
           exit 1
+
+      - name: Start the image builds that waited for these locks
+        # "Build and push Docker Images from modified configuration.yaml" leaves
+        # out a changed configuration whose locks are not committed yet, and this
+        # workflow builds it once they are. A commit pushed with GITHUB_TOKEN
+        # starts no workflows, but a workflow_dispatch does. Only configurations
+        # whose configuration.yaml changed in the triggering push are built (a
+        # requirements-only change keeps its published version), and a manual
+        # refresh builds nothing.
+        if: ${{ github.event_name == 'push' && steps.commit.outputs.changed_dirs != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.event.after }}
+          CHANGED_DIRS: ${{ steps.commit.outputs.changed_dirs }}
+        run: |
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            echo "No previous commit to compare with; no builds started."
+            exit 0
+          fi
+          pushed_configs="$(git diff --name-only "$BEFORE" "$AFTER" -- 'notebooks/**/configuration.yaml')"
+          for dir in $CHANGED_DIRS; do
+            config="$dir/configuration.yaml"
+            if printf '%s\n' "$pushed_configs" | grep -Fxq "$config"; then
+              echo "Starting the image build for $config"
+              gh workflow run build_docker_images_aux.yml --ref "$GITHUB_REF_NAME" -f config_file="$config"
+            fi
+          done
+
+      - name: Fail when a lock could not be resolved
+        if: ${{ steps.notebook_locks.outputs.failed == '1' }}
+        run: exit 1

@@ -37,6 +37,7 @@ SOURCES = {
     "build_docker_images_new_config.yml": False,
     "check_zerocost_versions.yml": True,
     "update_configs_manifest.yml": True,
+    "verify_published_arm64_locks.yml": True,
 }
 
 RUNNERS = {

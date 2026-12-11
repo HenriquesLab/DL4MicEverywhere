@@ -127,7 +127,9 @@ class RequirementsLockPlatformTests(unittest.TestCase):
 
     def test_launcher_selects_lock_for_docker_daemon_architecture(self):
         text = LINUX.read_text(encoding="utf-8")
-        self.assertIn("docker info --format '{{.Architecture}}'", text)
+        helper = (REPO_ROOT / ".tools" / "bash_tools" / "notebook_architecture.sh").read_text(encoding="utf-8")
+        self.assertIn("docker info --format '{{.Architecture}}'", helper)
+        self.assertIn('lock_platform="$(dl4me_host_platform)"', text)
         self.assertIn('lock_file_name="requirements.$lock_platform.lock.txt"', text)
         self.assertIn('--platform "$lock_platform"', text)
 

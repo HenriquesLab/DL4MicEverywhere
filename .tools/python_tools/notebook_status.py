@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import importlib.util
 import json
 import os
 import urllib.error
@@ -34,9 +35,31 @@ except ImportError as exc:  # pragma: no cover - exercised by CLI environments
 SCHEMA_VERSION = 1
 DEFAULT_STATUS_PATH = Path(".tools/notebook-build-status.json")
 DEFAULT_REPORT_PATH = Path(".tools/test-notebooks.md")
-VALID_STATUSES = {"success", "failure", "cancelled", "skipped", "not_run", "unknown"}
+VALID_STATUSES = {"success", "failure", "cancelled", "skipped", "not_run", "unknown", "not_supported"}
 # publish_release reports which validated architectures went into <tag>.
 RELEASE_SCOPES = {"multi": ["amd64", "arm64"], "amd64": ["amd64"], "arm64": ["arm64"]}
+
+
+def config_architectures(config_path: Path) -> list:
+    """Architectures a configuration is built for (its optional `architectures` key).
+
+    Parsed by requirements_lock.py, the single owner of that key.
+    """
+    spec = importlib.util.spec_from_file_location(
+        "dl4me_requirements_lock", Path(__file__).with_name("requirements_lock.py")
+    )
+    module = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    spec.loader.exec_module(module)
+    return module.config_platforms(config_path)
+
+
+def not_supported_record(previous: Dict[str, Any], attempted_at: str) -> Dict[str, Any]:
+    record = {key: value for key, value in (previous or {}).items()
+              if key not in ("generated_at", "image_tag", "lock_sha256")}
+    record.update({"build_status": "not_supported", "smoke_status": "not_supported",
+                   "last_attempted_at": attempted_at, "image_tag": ""})
+    return record
 
 
 def utc_now() -> str:
@@ -181,12 +204,23 @@ def record_release(args: argparse.Namespace) -> None:
     # tags (<tag>, <tag>-latest and <tag>-gpu) are created from the tested
     # digests by the publish jobs, and only after the smoke test passed.
     architectures = release.setdefault("architectures", {})
+    arm64_supported = (getattr(args, "arm64_supported", "") or "").strip().lower()
+    # The GPU image is built from the AMD64 lock.
+    lock_shas = {
+        "amd64": getattr(args, "amd64_lock_sha256", "") or "",
+        "gpu": getattr(args, "amd64_lock_sha256", "") or "",
+        "arm64": getattr(args, "arm64_lock_sha256", "") or "",
+    }
     for arch, build, smoke, generated_at in (
         ("amd64", args.amd64_build, args.amd64_smoke, args.amd64_generated_at),
         ("gpu", args.gpu_build, args.gpu_smoke, args.gpu_generated_at),
         ("arm64", args.arm64_build, args.arm64_smoke, args.arm64_generated_at),
     ):
         previous = architectures.get(arch) or {}
+        if arch == "arm64" and arm64_supported == "false":
+            # The configuration's `architectures` key leaves out linux/arm64.
+            architectures[arch] = not_supported_record(previous, attempted_at)
+            continue
         if (
             normalize_status(build) in NOT_ATTEMPTED
             and normalize_status(previous.get("build_status")) == "success"
@@ -196,6 +230,10 @@ def record_release(args: argparse.Namespace) -> None:
         architectures[arch] = architecture_record(
             previous, build, smoke, generated_at, attempted_at, f"{tag}-{arch}-candidate"
         )
+        if lock_shas[arch] and normalize_status(build) not in NOT_ATTEMPTED:
+            # SHA-256 of the committed dependency lock this image was built from
+            # (also verified by the Docker build and stored in the image).
+            architectures[arch]["lock_sha256"] = lock_shas[arch]
 
     if normalize_status(getattr(args, "release_manifest", "")) != "not_run":
         manifest_status = normalize_status(args.release_manifest)
@@ -296,12 +334,14 @@ def sync_dockerhub(args: argparse.Namespace) -> None:
         release["docker_tag"] = tag
         if final_data is not None:
             release["manifest_status"] = "success"
-        if arch_data["gpu"] is not None:
-            # <tag>-gpu is only created from a validated digest.
-            release["gpu_manifest_status"] = "success"
             final_updated = dockerhub_timestamp(final_data)
             if final_updated:
                 release["dockerhub_last_updated"] = final_updated
+        if arch_data["gpu"] is not None:
+            # <tag>-gpu is only created from a validated digest. The status record
+            # also serves as the list of published tags: dockerhub_tag_guard.py
+            # refuses to publish a recorded tag again after it was deleted.
+            release["gpu_manifest_status"] = "success"
 
         architectures = release.setdefault("architectures", {})
         for arch, tag_data in arch_data.items():
@@ -354,6 +394,7 @@ def status_icon(status: str) -> str:
         "skipped": "⏭️",
         "not_run": "⬜",
         "unknown": "❔",
+        "not_supported": "➖",
     }.get(normalize_status(status), "❔")
 
 
@@ -370,6 +411,7 @@ def build_cell(record: Optional[Dict[str, Any]]) -> str:
         "skipped": "Skipped",
         "not_run": "Not run",
         "unknown": "Unknown",
+        "not_supported": "Not supported",
     }
     return f"{status_icon(status)} {labels.get(status, status)}"
 
@@ -385,6 +427,7 @@ def smoke_cell(record: Optional[Dict[str, Any]]) -> str:
         "skipped": "Skipped",
         "not_run": "Not run",
         "unknown": "Unknown",
+        "not_supported": "Not supported",
     }
     return f"{status_icon(status)} {labels.get(status, status)}"
 
@@ -432,7 +475,9 @@ def render_report(args: argparse.Namespace) -> None:
         metadata = config_metadata(config_path, repo_root)
         notebook = data.get("notebooks", {}).get(metadata["config_path"], {})
         release = latest_release(notebook, metadata["docker_tag"])
-        architectures = (release or {}).get("architectures") or {}
+        architectures = dict((release or {}).get("architectures") or {})
+        if "arm64" not in config_architectures(config_path):
+            architectures["arm64"] = {"build_status": "not_supported", "smoke_status": "not_supported"}
         recorded_tag = (release or {}).get("docker_tag") or metadata["docker_tag"] or "—"
         run_url = (release or {}).get("run_url") or ""
         tag_cell = f"`{escape_md(recorded_tag)}`"
@@ -486,7 +531,9 @@ def render_report(args: argparse.Namespace) -> None:
         "Historical hand-maintained notebook compatibility notes are preserved in",
         "[`.tools/test-notebooks-legacy.md`](test-notebooks-legacy.md).",
         "",
-        "Legend: ✅ success · ❌ failure · ⚠️ cancelled · ⏭️ skipped · ⬜ not yet recorded · ❔ unknown",
+        "Legend: ✅ success · ❌ failure · ⚠️ cancelled · ⏭️ skipped · ⬜ not yet recorded · ❔ unknown"
+        " · ➖ not built for this architecture (the notebook's `architectures` key; see"
+        " [docs/DEPENDENCY_LOCKS.md](../docs/DEPENDENCY_LOCKS.md))",
         "",
         "| " + " | ".join(header) + " |",
         "| " + " | ".join(["---"] * len(header)) + " |",
@@ -527,6 +574,12 @@ def parse_args() -> argparse.Namespace:
                         help="Architectures promoted to the release tag: multi, amd64 or arm64")
     record.add_argument("--gpu-manifest", default="not_run",
                         help="Result of the publish_gpu job (promotion of the validated GPU digest)")
+    record.add_argument("--arm64-supported", default="",
+                        help="'false' when the configuration's architectures key leaves out arm64")
+    record.add_argument("--amd64-lock-sha256", default="",
+                        help="SHA-256 of the committed AMD64 lock (also used by the GPU image)")
+    record.add_argument("--arm64-lock-sha256", default="",
+                        help="SHA-256 of the committed ARM64 lock")
     record.add_argument("--attempted-at", default="")
     record.add_argument("--run-url", default="")
     record.add_argument("--commit-sha", default="")
