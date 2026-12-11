@@ -1,0 +1,56 @@
+name: Verify published ARM64 images against committed locks
+
+# One-off maintenance check for ARM64 images published before their locks were
+# committed (CI resolved those locks and discarded them). For each current
+# release it pulls the linux/arm64 image, lists its installed packages and
+# compares them with the committed requirements.arm64.lock.txt. It only reads
+# from Docker Hub: nothing is built, pushed or retagged. The result is committed
+# to .tools/arm64_lock_verification.json (see docs/DEPENDENCY_LOCKS.md).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: verify-published-arm64-locks
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: [self-hosted, macOS, ARM64]
+    steps:
+      - name: Clone DL4MicEverywhere repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Compare each published ARM64 image with its committed lock
+        shell: bash
+        run: |
+          python3 .tools/python_tools/compare_image_lock.py verify-published \
+            --repo-root . \
+            --platform arm64 \
+            --output .tools/arm64_lock_verification.json \
+            --run-url '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
+
+      - name: Commit the verification report
+        shell: bash
+        run: |
+          git add -- .tools/arm64_lock_verification.json
+          if git diff --cached --quiet; then
+            echo "The verification report is unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "GitHub Action - Verify published ARM64 images against committed locks"
+          for attempt in 1 2 3; do
+            git push && exit 0
+            git pull --rebase origin "$GITHUB_REF_NAME"
+          done
+          exit 1

@@ -1,6 +1,9 @@
 [CmdletBinding()]
 param(
-    [string]$Distribution = 'Ubuntu-24.04'
+    [string]$Distribution = 'Ubuntu-24.04',
+    # Set when an Ubuntu older than the supported minimum is installed, so the
+    # consent dialog explains why another Ubuntu is being offered.
+    [switch]$UnsupportedUbuntuPresent
 )
 
 $ErrorActionPreference = 'Stop'
@@ -14,21 +17,12 @@ $ProgressPreference = 'SilentlyContinue'
 #   12 = Windows must restart before Ubuntu can be registered (not scheduled)
 #   14 = Ubuntu is installed but could not be configured as WSL 2
 #   15 = unexpected helper failure
+#   16 = a distribution with this name exists but is not a supported Ubuntu
+#   17 = the distribution is registered but its OS could not be checked
 #   20 = Windows restart was scheduled successfully
 
 . "$PSScriptRoot\wsl_common.ps1"
-
-function Normalize-WslDistributionName {
-    param([AllowNull()][string]$Name)
-
-    if ($null -eq $Name) {
-        return ''
-    }
-
-    $normalized = $Name.Replace([string][char]0, '')
-    $normalized = $normalized.TrimStart([char]0xFEFF)
-    return $normalized.Trim()
-}
+. "$PSScriptRoot\ubuntu_wsl_discovery.ps1"
 
 function Show-UbuntuConsentDialog {
     param([Parameter(Mandatory = $true)][string]$Distro)
@@ -42,7 +36,7 @@ function Show-UbuntuConsentDialog {
     $form.FormBorderStyle = 'FixedDialog'
     $form.MaximizeBox = $false
     $form.MinimizeBox = $false
-    $form.ClientSize = New-Object System.Drawing.Size(650, 285)
+    $form.ClientSize = New-Object System.Drawing.Size(650, 335)
     $form.TopMost = $true
 
     $title = New-Object System.Windows.Forms.Label
@@ -54,8 +48,16 @@ function Show-UbuntuConsentDialog {
 
     $body = New-Object System.Windows.Forms.Label
     $body.Location = New-Object System.Drawing.Point(20, 58)
-    $body.Size = New-Object System.Drawing.Size(610, 145)
-    $body.Text = @(
+    $body.Size = New-Object System.Drawing.Size(610, 195)
+    $intro = @()
+    if ($UnsupportedUbuntuPresent) {
+        $intro = @(
+            "The Ubuntu already installed in WSL is older than Ubuntu $($script:DL4MeMinimumUbuntuVersion), which DL4MicEverywhere",
+            "does not support. It will be left unchanged; $Distro is installed next to it.",
+            ''
+        )
+    }
+    $body.Text = ($intro + @(
         "DL4MicEverywhere can install $Distro using Microsoft's official WSL installer.",
         '',
         'WSL itself is already installed. This step only downloads and registers the Ubuntu',
@@ -64,11 +66,11 @@ function Show-UbuntuConsentDialog {
         '',
         'After installation, DL4MicEverywhere will ask you to choose the Ubuntu username',
         'and Ubuntu itself will securely prompt you for that account password.'
-    ) -join [Environment]::NewLine
+    )) -join [Environment]::NewLine
     $form.Controls.Add($body)
 
     $installButton = New-Object System.Windows.Forms.Button
-    $installButton.Location = New-Object System.Drawing.Point(350, 230)
+    $installButton.Location = New-Object System.Drawing.Point(350, 280)
     $installButton.Size = New-Object System.Drawing.Size(135, 32)
     $installButton.Text = 'Install Ubuntu'
     $installButton.add_Click({
@@ -79,7 +81,7 @@ function Show-UbuntuConsentDialog {
     $form.AcceptButton = $installButton
 
     $cancelButton = New-Object System.Windows.Forms.Button
-    $cancelButton.Location = New-Object System.Drawing.Point(495, 230)
+    $cancelButton.Location = New-Object System.Drawing.Point(495, 280)
     $cancelButton.Size = New-Object System.Drawing.Size(135, 32)
     $cancelButton.Text = 'Cancel'
     $cancelButton.add_Click({
@@ -96,14 +98,35 @@ function Show-UbuntuConsentDialog {
 function Test-DistributionListed {
     param([Parameter(Mandatory = $true)][string]$Distro)
 
-    $installed = & wsl.exe --list --quiet 2>$null
-    if ($LASTEXITCODE -ne 0) {
+    $list = Get-DL4MeWslDistributionList
+    if (-not $list.Ok) {
         return $false
     }
 
-    return [bool]($installed |
-        ForEach-Object { Normalize-WslDistributionName -Name $_ } |
-        Where-Object { $_ -ieq $Distro })
+    return [bool]($list.Names | Where-Object { $_ -ieq $Distro })
+}
+
+# Check that a registered distribution really is a supported Ubuntu, so a
+# Debian (or an old Ubuntu) registered under the name Ubuntu-24.04 is never
+# reported as "installed". Returns 0, 16 or 17 (see the contract above).
+function Test-InstalledDistributionIsSupportedUbuntu {
+    param(
+        [Parameter(Mandatory = $true)][string]$Distro,
+        [int]$TimeoutMilliseconds = 30000
+    )
+
+    $info = Get-DL4MeDistributionInfo -Name $Distro -TimeoutMilliseconds $TimeoutMilliseconds
+    Write-Host "${Distro}: $($info.Detail)"
+    if ($info.Class -eq 'supported') {
+        return 0
+    }
+    if ($info.Class -eq 'inspect-failed') {
+        return 17
+    }
+    Write-Host "ERROR: A WSL distribution named $Distro already exists but is not a supported Ubuntu." -ForegroundColor Red
+    Write-Host 'DL4MicEverywhere will not install over it. Rename it (wsl --export, then wsl --import' -ForegroundColor Red
+    Write-Host 'under another name) or remove it with wsl --unregister if you no longer need it.' -ForegroundColor Red
+    return 16
 }
 
 function Test-DistributionAvailableOnline {
@@ -156,8 +179,11 @@ function Ask-WebDownloadRetry {
 
 try {
     if (Test-DistributionListed -Distro $Distribution) {
-        Write-Host "$Distribution is already installed."
-        exit 0
+        $existingResult = Test-InstalledDistributionIsSupportedUbuntu -Distro $Distribution
+        if ($existingResult -eq 0) {
+            Write-Host "$Distribution is already installed."
+        }
+        exit $existingResult
     }
 
     Write-Host "Checking that $Distribution is available from WSL..."
@@ -213,6 +239,13 @@ try {
             Write-Host "ERROR: Could not configure $Distribution as WSL 2. Exit code: $setVersionResult" -ForegroundColor Red
             exit 14
         }
+    }
+
+    # Confirm the new distribution is the expected Ubuntu before the launcher
+    # uses it. The first start after installation can be slow.
+    $verifyResult = Test-InstalledDistributionIsSupportedUbuntu -Distro $Distribution -TimeoutMilliseconds 120000
+    if ($verifyResult -ne 0) {
+        exit $verifyResult
     }
 
     Write-Host ''

@@ -169,12 +169,12 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Ensure deterministic dependency locks
+      - name: Use committed dependency locks
         id: dependency_lock
         shell: bash
         run: |
-          python3 .tools/python_tools/requirements_lock.py ensure --config '${{ matrix.notebook }}' --repo-root .
-          python3 .tools/python_tools/requirements_lock.py ensure \
+          python3 .tools/python_tools/requirements_lock.py check --config '${{ matrix.notebook }}' --repo-root .
+          python3 .tools/python_tools/requirements_lock.py check \
             --source docker/converter-requirements.txt \
             --python-version 3.9 \
             --lock docker/converter-requirements.lock.txt \
@@ -242,12 +242,12 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Ensure deterministic dependency locks
+      - name: Use committed dependency locks
         id: dependency_lock
         shell: bash
         run: |
-          python3 .tools/python_tools/requirements_lock.py ensure --config '${{ matrix.notebook }}' --repo-root .
-          python3 .tools/python_tools/requirements_lock.py ensure \
+          python3 .tools/python_tools/requirements_lock.py check --config '${{ matrix.notebook }}' --repo-root .
+          python3 .tools/python_tools/requirements_lock.py check \
             --source docker/converter-requirements.txt \
             --python-version 3.9 \
             --lock docker/converter-requirements.lock.txt \

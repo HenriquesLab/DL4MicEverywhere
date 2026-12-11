@@ -3,14 +3,27 @@
 # Lightweight smoke tests performed after an image has been built/pulled.
 # Usage: post_build_test.sh <docker_tag> [gpu_flag] [strict_deps]
 #
-# The basic checks run for every image. GPU checks run only when gpu_flag=1.
-# TensorFlow/PyTorch are optional: if a framework is not installed it is
-# reported as [SKIP], not as a failure.
+# The basic checks run for every image, on CPU (no NVIDIA GPU needed):
+#   - Python starts, `pip check`, Jupyter starts;
+#   - framework and notebook imports (../python_tools/image_import_check.py):
+#     TensorFlow/PyTorch are imported when installed (a framework that is not
+#     installed is [SKIP], unless the notebook imports it), then every import
+#     statement of the notebook in the image runs. An installed package that
+#     fails to import is an error, shown with its traceback.
+# GPU checks (device discovery and execution) run only when gpu_flag=1.
 #
-# strict_deps=1 (default) makes `pip check` failures fatal. Images built in this
-# run use it. Pulled or reused images were already validated when they were
-# published; older ones may report harmless inconsistencies from system Python
-# packages, so for them (strict_deps=0) `pip check` only warns.
+# strict_deps=1 (default) stops at the first failed check.
+# strict_deps=0 is the "diagnose" mode: a failed `pip check` or a failed import
+# check does not stop the script, so the remaining checks still run and the log
+# shows every problem. The image is still NOT validated: the script ends with
+# "NOT VALIDATED (<reasons>)" and exit status 3. It never prints
+# "Post-build checks: OK" unless every check passed. Callers decide what to do
+# with status 3 (CI fails the candidate; the launcher blocks current images and
+# offers an explicit opt-in only for older versions, see validate_image.sh).
+# When DL4ME_VALIDATION_REASONS_FILE is set, the reasons are also written there.
+#
+# Exit status: 0 = every check passed, 3 = only the package dependency and/or
+# import checks failed (diagnose mode), 1 = any other failure.
 #
 # GPU failures name the layer that failed:
 #   1. Docker -> GPU passthrough (host driver, NVIDIA Container Toolkit, Docker Desktop)
@@ -167,6 +180,16 @@ if ! [[ "$strict_deps" =~ ^[01]$ ]]; then
     exit 1
 fi
 
+import_check_file="$SCRIPT_DIR/../python_tools/image_import_check.py"
+if ! import_check_code=$(cat "$import_check_file" 2>/dev/null) || [ -z "$import_check_code" ]; then
+    print_error "The import check script is missing: $import_check_file"
+    exit 1
+fi
+
+dependency_check_failed=0
+import_check_failed=0
+framework_states=""
+
 echo "Post-build checks:"
 
 run_container_check \
@@ -184,8 +207,9 @@ else
     if [ $? -eq 0 ]; then
         echo "  [OK] Python packages are consistent."
     else
-        echo "  [WARN] The published image reports package dependency inconsistencies."
-        echo "         The image is used exactly as it was published, so DL4MicEverywhere continues."
+        dependency_check_failed=1
+        echo "  [FAIL] Python reported missing or incompatible package dependencies."
+        echo "         The image is NOT validated. The remaining checks still run for diagnostics."
         printf '%s\n' "$pip_check_output" | sed 's/^/         /'
     fi
 fi
@@ -194,6 +218,80 @@ run_container_check \
     "Jupyter starts correctly." \
     "Jupyter could not be started inside the Docker image." \
     jupyter --version || exit 1
+
+# Describes an exit status of 128 + N (a process killed by signal N).
+describe_signal_exit() {
+    local signal_number=$(( $1 - 128 ))
+    case "$signal_number" in
+        4) echo "illegal instruction (signal 4; for example a framework built for CPU features, such as AVX, that this computer lacks)" ;;
+        6) echo "aborted (signal 6; a native library stopped the process)" ;;
+        7) echo "bus error (signal 7)" ;;
+        9) echo "killed (signal 9; often the system ran out of memory)" ;;
+        11) echo "segmentation fault (signal 11; usually a broken or incompatible native library)" ;;
+        *) echo "killed by signal $signal_number (exit status $1)" ;;
+    esac
+}
+
+# Framework and notebook imports, on CPU, for every image (including GPU images
+# tested on runners without a GPU). stdout carries the report; stderr (framework
+# log noise, or the message of a crashed interpreter) is shown only on failure.
+echo ""
+import_stderr_file=$(mktemp 2>/dev/null || echo "/tmp/dl4me_import_check_$$.err")
+import_output=$(docker run --rm -e TF_CPP_MIN_LOG_LEVEL=2 "$docker_tag" \
+    python -c "$import_check_code" 2>"$import_stderr_file")
+import_status=$?
+# The checker names each import on stderr before running it, so a crash of the
+# interpreter itself can be traced to the statement that caused it.
+import_crashed_on=$(sed -n 's/^DL4ME_CHECKING: *//p' "$import_stderr_file" 2>/dev/null | tail -n 1)
+import_stderr=$(grep -v '^DL4ME_CHECKING:' "$import_stderr_file" 2>/dev/null)
+if printf '%s\n' "$import_stderr" | grep -q '^Fatal Python error'; then
+    # faulthandler prints the innermost frame first: keep the start of its dump.
+    import_stderr=$(printf '%s\n' "$import_stderr" | sed -n '/^Fatal Python error/,$p' | head -n 60)
+else
+    import_stderr=$(printf '%s\n' "$import_stderr" | tail -n 60)
+fi
+rm -f "$import_stderr_file"
+framework_states=$(printf '%s\n' "$import_output" | sed -n 's/^DL4ME_FRAMEWORKS: *//p' | tail -n 1)
+# Machine-readable lines are for callers that parse the report, not for people.
+printf '%s\n' "$import_output" \
+    | sed -e '/^DL4ME_FRAMEWORKS:/d' -e '/^DL4ME_IMPORT_REPORT:/d' -e 's/DL4ME_IMPORT_REPORT:.*$//' \
+    | sed 's/^/  /'
+if [ "$import_status" -ge 128 ]; then
+    # 128 + N: the Python interpreter was killed by signal N, so no Python
+    # exception (and no report) could be produced.
+    echo "  [FAIL] The Python interpreter crashed: $(describe_signal_exit "$import_status")."
+    if [ -n "$import_crashed_on" ]; then
+        echo "         It crashed while running: $import_crashed_on"
+    fi
+    echo "         The Python stack of the crash (faulthandler) is in the error output below."
+    # No report was printed: a framework whose own import crashed counts as
+    # failed, so the GPU stage does not run it again.
+    case "$import_crashed_on" in
+        "import tensorflow") framework_states="tensorflow=failed" ;;
+        "import torch") framework_states="torch=failed" ;;
+    esac
+fi
+if [ "$import_status" -ne 0 ]; then
+    if [ -n "$import_stderr" ]; then
+        echo "  Error output:"
+        printf '%s\n' "$import_stderr" | sed 's/^/         /'
+    fi
+    if [ "$strict_deps" -eq 1 ]; then
+        print_error "A deep-learning framework or a notebook import failed (exit status $import_status). See the report above."
+        exit 1
+    fi
+    import_check_failed=1
+    echo "  [FAIL] Framework or notebook imports failed (exit status $import_status)."
+    echo "         The image is NOT validated. The remaining checks still run for diagnostics."
+else
+    echo "  [OK] Framework and notebook imports work."
+fi
+
+# Prints the state the CPU import check reported for a framework module:
+# ok, absent, missing, failed (empty when unknown).
+framework_state() {
+    printf '%s\n' "$framework_states" | tr ' ' '\n' | sed -n "s/^$1=//p" | head -n 1
+}
 
 # GPU framework checks are only relevant when the user requested GPU support.
 if [ "$gpu_flag" -eq 1 ]; then
@@ -216,16 +314,36 @@ if [ "$gpu_flag" -eq 1 ]; then
     driver_cuda_version=$(printf '%s\n' "$gpu_output" | sed -n 's/.*CUDA Version: *\([0-9][0-9.]*\).*/\1/p' | head -n 1)
 
     # TensorFlow compatibility check.
-    # Exit 10 means TensorFlow is not installed and should be skipped.
+    # Exit 10 means TensorFlow is not installed (decided with find_spec, without
+    # importing it) and should be skipped. Exit 13 means it is installed but
+    # cannot be imported: an error, never "not installed".
     # The script detects modern vs legacy TensorFlow APIs at runtime rather
     # than depending on a hard-coded TensorFlow version table.
     tensorflow_code=$(cat <<'PY'
 import sys
+import traceback
+
+try:
+    # If the import kills the interpreter (segmentation fault, illegal
+    # instruction), still print the Python stack of the crash.
+    import faulthandler
+    faulthandler.enable(file=sys.stderr, all_threads=True)
+except Exception:
+    pass
+
+try:
+    import importlib.util
+    if importlib.util.find_spec("tensorflow") is None:
+        sys.exit(10)
+except Exception:
+    pass
 
 try:
     import tensorflow as tf
-except ImportError:
-    sys.exit(10)
+except BaseException:
+    print("TensorFlow is installed but could not be imported:")
+    traceback.print_exc(file=sys.stdout)
+    sys.exit(13)
 
 print("TensorFlow version: %s" % getattr(tf, "__version__", "unknown"))
 
@@ -314,11 +432,27 @@ sys.exit(0)
 PY
 )
 
-    tensorflow_output=$(docker run --rm --gpus all "$docker_tag" python -c "$tensorflow_code" 2>&1)
-    tensorflow_status=$?
+    case "$(framework_state tensorflow)" in
+        failed|missing)
+            # Already reported (and counted) by the import check above.
+            tensorflow_output="TensorFlow GPU check not run: TensorFlow failed the import check above."
+            tensorflow_status=14
+            ;;
+        *)
+            tensorflow_output=$(docker run --rm --gpus all "$docker_tag" python -c "$tensorflow_code" 2>&1)
+            tensorflow_status=$?
+            ;;
+    esac
 
     if [ "$tensorflow_status" -eq 10 ]; then
         echo "  [SKIP] TensorFlow is not installed."
+    elif [ "$tensorflow_status" -eq 14 ]; then
+        echo "  [FAIL] $tensorflow_output"
+    elif [ "$tensorflow_status" -eq 13 ]; then
+        print_error \
+            "GPU check failed (layer 3 of 3: TensorFlow). TensorFlow is installed in the image but could not be imported." \
+            "$tensorflow_output"
+        exit 1
     elif [ "$tensorflow_status" -ne 0 ]; then
         # Distinguish missing/mismatched CUDA libraries (layer 2) from a
         # TensorFlow problem (layer 3).
@@ -353,13 +487,32 @@ $library_report"
     # PyTorch compatibility check.
     # Uses long-standing CUDA APIs (.cuda(), torch.mm, cuda.is_available)
     # to remain compatible with a broad range of PyTorch versions.
+    # Exit 10 = not installed (skip), 13 = installed but cannot be imported.
     pytorch_code=$(cat <<'PY'
 import sys
+import traceback
+
+try:
+    # If the import kills the interpreter (segmentation fault, illegal
+    # instruction), still print the Python stack of the crash.
+    import faulthandler
+    faulthandler.enable(file=sys.stderr, all_threads=True)
+except Exception:
+    pass
+
+try:
+    import importlib.util
+    if importlib.util.find_spec("torch") is None:
+        sys.exit(10)
+except Exception:
+    pass
 
 try:
     import torch
-except ImportError:
-    sys.exit(10)
+except BaseException:
+    print("PyTorch is installed but could not be imported:")
+    traceback.print_exc(file=sys.stdout)
+    sys.exit(13)
 
 print("PyTorch version: %s" % getattr(torch, "__version__", "unknown"))
 
@@ -392,11 +545,27 @@ sys.exit(0)
 PY
 )
 
-    pytorch_output=$(docker run --rm --gpus all "$docker_tag" python -c "$pytorch_code" 2>&1)
-    pytorch_status=$?
+    case "$(framework_state torch)" in
+        failed|missing)
+            # Already reported (and counted) by the import check above.
+            pytorch_output="PyTorch GPU check not run: PyTorch failed the import check above."
+            pytorch_status=14
+            ;;
+        *)
+            pytorch_output=$(docker run --rm --gpus all "$docker_tag" python -c "$pytorch_code" 2>&1)
+            pytorch_status=$?
+            ;;
+    esac
 
     if [ "$pytorch_status" -eq 10 ]; then
         echo "  [SKIP] PyTorch is not installed."
+    elif [ "$pytorch_status" -eq 14 ]; then
+        echo "  [FAIL] $pytorch_output"
+    elif [ "$pytorch_status" -eq 13 ]; then
+        print_error \
+            "GPU check failed (layer 3 of 3: PyTorch). PyTorch is installed in the image but could not be imported." \
+            "$pytorch_output"
+        exit 1
     elif [ "$pytorch_status" -ne 0 ]; then
         # PyTorch wheels ship their own CUDA libraries, so a failure here is a
         # framework/driver compatibility problem (layer 3).
@@ -418,6 +587,21 @@ PY
 fi
 
 echo ""
+not_validated_reasons=""
+if [ "$dependency_check_failed" -eq 1 ]; then
+    not_validated_reasons="package dependency check failed"
+fi
+if [ "$import_check_failed" -eq 1 ]; then
+    not_validated_reasons="${not_validated_reasons:+$not_validated_reasons; }framework or notebook import check failed"
+fi
+if [ -n "$not_validated_reasons" ]; then
+    if [ -n "${DL4ME_VALIDATION_REASONS_FILE:-}" ]; then
+        printf '%s\n' "$not_validated_reasons" > "$DL4ME_VALIDATION_REASONS_FILE" 2>/dev/null || true
+    fi
+    echo "Post-build checks: NOT VALIDATED ($not_validated_reasons)"
+    echo ""
+    exit 3
+fi
 echo "Post-build checks: OK"
 echo ""
 

@@ -127,7 +127,9 @@ class RequirementsLockPlatformTests(unittest.TestCase):
 
     def test_launcher_selects_lock_for_docker_daemon_architecture(self):
         text = LINUX.read_text(encoding="utf-8")
-        self.assertIn("docker info --format '{{.Architecture}}'", text)
+        helper = (REPO_ROOT / ".tools" / "bash_tools" / "notebook_architecture.sh").read_text(encoding="utf-8")
+        self.assertIn("docker info --format '{{.Architecture}}'", helper)
+        self.assertIn('lock_platform="$(dl4me_host_platform)"', text)
         self.assertIn('lock_file_name="requirements.$lock_platform.lock.txt"', text)
         self.assertIn('--platform "$lock_platform"', text)
 
@@ -161,14 +163,13 @@ class BuildWorkflowLockPlatformTests(unittest.TestCase):
 class BuildWorkflowCleanupTests(unittest.TestCase):
     def test_images_pulled_for_smoke_tests_are_always_removed(self):
         # The same run filled the self-hosted runner's disk with pulled images.
-        for job_name, suffixes in (("build_amd64", ["-amd64", "-gpu"]), ("build_arm64", ["-arm64"])):
+        # Each image is pulled by the digest that was built, so it is removed by digest.
+        for job_name in ("build_amd64", "build_gpu", "build_arm64"):
             with self.subTest(job=job_name):
                 job = workflow_job(job_name)
-                cleanup = job[job.index("- name: Remove image"):]
+                cleanup = job[job.index("- name: Remove the image pulled for the smoke test"):]
                 self.assertIn("if: ${{ always() }}", cleanup)
-                self.assertIn("docker image rm -f", cleanup)
-                for suffix in suffixes:
-                    self.assertIn(suffix, cleanup)
+                self.assertIn('docker image rm -f "henriqueslab/dl4miceverywhere@$DIGEST"', cleanup)
 
 
 if __name__ == "__main__":

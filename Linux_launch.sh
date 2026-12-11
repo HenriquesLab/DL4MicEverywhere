@@ -468,6 +468,7 @@ rename_parsed_argument description # Not required to be present and therefore th
 rename_parsed_argument sections_to_remove # Not required to be present and therefore the cheking is skipped
 rename_parsed_argument dl4miceverywhere_version # Not required to be present and therefore the cheking is skipped
 rename_parsed_argument docker_hub_image # Not required to be present and therefore the cheking is skipped
+rename_parsed_argument architectures # Optional: amd64 and arm64 when not present
 
 # Remote GitHub notebook build inputs are deterministic only when the immutable
 # commit is encoded directly in the URL. Bundled dependency inputs are local.
@@ -896,6 +897,19 @@ else
     echo "SOMETHING WENT WRONG :("
 fi
 
+# A notebook whose configuration.yaml `architectures` key leaves out this
+# computer's architecture has no image to download and cannot be built here.
+# Stop before any download or build. (Custom requirements are not restricted.)
+source "$BASEDIR/.tools/bash_tools/notebook_architecture.sh" || exit "$DL4ME_STATUS_INPUT_INVALID"
+if [ "$flag_build" -eq 3 ] || { [ "$flag_build" -eq 2 ] && [ "$requirements_override" -eq 0 ]; }; then
+    host_platform="$(dl4me_host_platform)"
+    if ! dl4me_architectures_include "$architectures" "$host_platform"; then
+        dl4me_platform_unavailable_message "$(basename "$(dirname "$config_path")")" "$host_platform" "$architectures"
+        pause_native_cli
+        exit "$DL4ME_STATUS_INPUT_INVALID"
+    fi
+fi
+
 # Deterministic dependency locks are needed only when an image is actually built.
 # Pulling or reusing an existing image never resolves or updates Python dependencies.
 requirements_lock_path=""
@@ -934,12 +948,9 @@ if [ "$flag_build" -eq 2 ]; then
     fi
 
     # Docker builds for the daemon's architecture (arm64 on Apple Silicon even
-    # through Docker Desktop's VM), so resolve the notebook lock for that
-    # architecture. The converter lock (pure-Python nbformat) is shared.
-    case "$(docker info --format '{{.Architecture}}' 2>/dev/null)" in
-        aarch64|arm64) lock_platform="arm64" ;;
-        *) lock_platform="amd64" ;;
-    esac
+    # through Docker Desktop's VM), so use the notebook lock for that
+    # architecture. The converter lock (build stage only) is shared.
+    lock_platform="$(dl4me_host_platform)"
     if [ "$lock_platform" = "amd64" ]; then
         lock_file_name="requirements.lock.txt"
     else
@@ -971,9 +982,46 @@ if [ "$flag_build" -eq 2 ]; then
         --repo-root "$BASEDIR"
     )
 
+    # A bundled notebook (its configuration under notebooks/, with its committed
+    # requirements.txt) is built from the committed lock, the same file the
+    # published image used. A missing committed lock means this copy of
+    # DL4MicEverywhere is incomplete: stop instead of resolving a different one.
+    # A lock that exists but no longer matches its input means the requirements
+    # were edited here, so a new lock is resolved and recorded as local.
+    bundled_notebook=0
+    if [ "$requirements_override" -eq 0 ] && [ "${flag_local_requirements:-0}" -eq 1 ]; then
+        basedir_realpath=$(dl4me_realpath "$BASEDIR") || exit "$DL4ME_STATUS_INPUT_INVALID"
+        case "$config_realpath" in
+            "$basedir_realpath/notebooks/"*) bundled_notebook=1 ;;
+        esac
+    fi
+    for committed_lock in "$requirements_lock_path" "$converter_lock_path"; do
+        if [ "$bundled_notebook" -eq 1 ] && [ ! -f "$committed_lock" ]; then
+            echo ""
+            echo "------------------------------------"
+            echo "The committed dependency lock is missing: $committed_lock"
+            echo "Bundled notebooks are built only from the lock their published image used,"
+            echo "so this copy of DL4MicEverywhere is incomplete. Please update DL4MicEverywhere"
+            echo "or report it at https://github.com/HenriquesLab/DL4MicEverywhere/issues"
+            pause_native_cli
+            echo "------------------------------------"
+            exit "$DL4ME_STATUS_DEPENDENCY_FAILED"
+        fi
+    done
+
     lock_needs_resolver=0
-    python3 "$BASEDIR/.tools/python_tools/requirements_lock.py" check "${notebook_lock_args[@]}" --quiet >/dev/null 2>&1 || lock_needs_resolver=1
+    notebook_lock_valid=1
+    python3 "$BASEDIR/.tools/python_tools/requirements_lock.py" check "${notebook_lock_args[@]}" --quiet >/dev/null 2>&1 || { lock_needs_resolver=1; notebook_lock_valid=0; }
     python3 "$BASEDIR/.tools/python_tools/requirements_lock.py" check "${converter_lock_args[@]}" --quiet >/dev/null 2>&1 || lock_needs_resolver=1
+    if [ "$notebook_lock_valid" -eq 1 ] && [ "$bundled_notebook" -eq 1 ]; then
+        dependency_lock_origin="committed lock"
+    elif [ "$bundled_notebook" -eq 1 ]; then
+        echo "The requirements of this notebook were edited, so a new dependency lock is resolved locally."
+        echo "This image will not match the published one."
+        dependency_lock_origin="resolved locally from edited requirements (not the published lock)"
+    else
+        dependency_lock_origin="resolved locally from custom requirements"
+    fi
 
     if [ "$lock_needs_resolver" -eq 1 ]; then
         lock_venv_test_dir="$(mktemp -d 2>/dev/null || true)"
@@ -1014,6 +1062,8 @@ if [ "$flag_build" -eq 2 ]; then
         echo "Dependency lock was not created: $requirements_lock_path" >&2
         exit "$DL4ME_STATUS_DEPENDENCY_FAILED"
     fi
+    requirements_lock_sha256="$(python3 -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$requirements_lock_path")" || exit "$DL4ME_STATUS_DEPENDENCY_FAILED"
+    dependency_lock_record="$dependency_lock_origin, linux/$lock_platform, sha256 $requirements_lock_sha256 ($requirements_lock_path)"
 
     # Docker COPY sources must live inside the build context. Stage only the
     # generated lock; the human-facing requirements input is never installed.
@@ -1085,15 +1135,22 @@ fi
 
 echo "Docker image is ready."
 
-# Execute the post building tests against the image that will be launched.
-# Dependency consistency (`pip check`) is enforced only for images built in this
-# run; published images are used exactly as they were released.
-if [ "$flag_build" -eq 2 ]; then
-    strict_dependency_check=1
-else
-    strict_dependency_check=0
-fi
-/bin/bash "$BASEDIR/.tools/bash_tools/post_build_test.sh" "$docker_tag" "$flag_gpu" "$strict_dependency_check" || exit "$DL4ME_STATUS_POST_BUILD_FAILED"
+# Validate the image that will be launched, whether it was built, downloaded or
+# reused. A failed check blocks the launch. Only an explicitly selected older
+# version may be launched after a failed package dependency check, and only if
+# the user explicitly chooses so; the session is then recorded as NOT VALIDATED.
+source "$BASEDIR/.tools/bash_tools/validate_image.sh"
+dl4me_validate_image "$docker_tag" "$flag_gpu" "$flag_build" "$flag_version_selected" "$flag_gui"
+validation_result=$?
+case "$validation_result" in
+    0) ;;
+    "$DL4ME_STATUS_USER_CANCELLED")
+        controlled_exit "$DL4ME_STATUS_USER_CANCELLED"
+        ;;
+    *)
+        exit "$DL4ME_STATUS_POST_BUILD_FAILED"
+        ;;
+esac
 
 sleep 3
 
@@ -1193,6 +1250,11 @@ if [ "$DOCKER_OUT" -eq 0 ]; then
 
     # Read the variables from the yaml file
     echo -e "Used docker tag has been:\n\t$docker_tag" >> "$result_path/docker_info.txt"
+    echo -e "Image validation:\n\t$DL4ME_VALIDATION_STATUS" >> "$result_path/docker_info.txt"
+    if [ -n "${dependency_lock_record:-}" ]; then
+        # Only for images built here; a downloaded image's lock is in its own docker_info.txt.
+        echo -e "Dependency lock:\n\t$dependency_lock_record" >> "$result_path/docker_info.txt"
+    fi
 
     load_yaml_args_from_file "$BASEDIR/construct.yaml" "contruct_info_" || exit "$DL4ME_STATUS_INPUT_INVALID"
     echo -e "Used DL4MicEverywhere version has been:\n\t$contruct_info_version" >> "$result_path/docker_info.txt"

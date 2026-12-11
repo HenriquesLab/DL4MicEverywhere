@@ -51,6 +51,13 @@ jobs:
               continue
             fi
             seen_configs[$file]=1
+            # Release builds use committed locks only. When this push changed
+            # the requirements, the 'Update deterministic dependency locks'
+            # workflow commits the new locks and then starts this build itself.
+            if [ -f "$file" ] && ! python3 .tools/python_tools/requirements_lock.py check-release --config "$file" --repo-root . > /dev/null 2>&1; then
+              echo "::notice title=Waiting for dependency locks::$file is built by the 'Update deterministic dependency locks' workflow once its locks are committed."
+              continue
+            fi
             if [ "$first" = true ]; then
               files_json+=$file
               first=false
@@ -61,7 +68,11 @@ jobs:
           done
           files_json+="\"}]}"
           echo "$files_json"
-          echo "matrix=$files_json" >> $GITHUB_OUTPUT
+          if [ "$first" = true ]; then
+            echo "No configuration to build in this run."
+          else
+            echo "matrix=$files_json" >> $GITHUB_OUTPUT
+          fi
           echo "END"
     
   check_keys:

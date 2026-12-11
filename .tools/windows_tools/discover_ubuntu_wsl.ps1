@@ -1,59 +1,55 @@
 [CmdletBinding()]
 param(
-    [string]$PreferredDistribution = 'Ubuntu-24.04'
+    [string]$PreferredDistribution = 'Ubuntu-24.04',
+    # Empty means "use DL4ME_WSL_DISTRO if set". Windows_launch.bat passes the
+    # user's choice through that environment variable so cmd.exe never has to
+    # quote it.
+    [string]$ExplicitDistribution = '',
+    [int]$TimeoutSeconds = 30
 )
 
 $ErrorActionPreference = 'Stop'
 
-function Normalize-WslDistributionName {
-    param([AllowNull()][string]$Name)
+# Exit-code contract used by Windows_launch.bat (see Invoke-DL4MeUbuntuDiscovery):
+#   0  = supported Ubuntu found; its exact registered name is the only stdout line
+#   2  = no Ubuntu installed (every distribution was checked): offer installation
+#   3  = no supported Ubuntu identified and some distribution could not be checked
+#   4  = only Ubuntu versions older than 22.04 are installed
+#   5  = the distribution chosen with --distro / DL4ME_WSL_DISTRO cannot be used
+#   10 = WSL could not list its distributions
+# Progress and diagnostics go to stderr so they stay visible on the console
+# while the launcher captures stdout.
 
-    if ($null -eq $Name) {
-        return ''
-    }
-
-    # Depending on the Windows/WSL combination, redirected `wsl --list --quiet`
-    # output can contain embedded NULs or a Unicode BOM.  Those characters are
-    # invisible in cmd.exe but make an otherwise correct distribution name fail
-    # when passed back to wsl.exe.
-    $normalized = $Name.Replace([string][char]0, '')
-    $normalized = $normalized.TrimStart([char]0xFEFF)
-    return $normalized.Trim()
+function Write-DiscoveryMessage {
+    param([string]$Text)
+    [Console]::Error.WriteLine("      $Text")
 }
 
 try {
-    $rawDistributions = & wsl.exe --list --quiet 2>$null
-    if ($LASTEXITCODE -ne 0) {
-        exit 10
+    . "$PSScriptRoot\ubuntu_wsl_discovery.ps1"
+
+    $explicit = $ExplicitDistribution
+    if ([string]::IsNullOrWhiteSpace($explicit) -and -not [string]::IsNullOrWhiteSpace($env:DL4ME_WSL_DISTRO)) {
+        $explicit = $env:DL4ME_WSL_DISTRO
     }
 
-    $distributions = @(
-        $rawDistributions |
-            ForEach-Object { Normalize-WslDistributionName -Name $_ } |
-            Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
-    )
+    $result = Invoke-DL4MeUbuntuDiscovery `
+        -PreferredDistribution $PreferredDistribution `
+        -ExplicitDistribution $explicit `
+        -TimeoutMilliseconds ($TimeoutSeconds * 1000)
 
-    $preferred = $distributions |
-        Where-Object { $_ -ieq $PreferredDistribution } |
-        Select-Object -First 1
-
-    if ($preferred) {
-        Write-Output $preferred
-        exit 0
+    foreach ($message in $result.Messages) {
+        Write-DiscoveryMessage $message
     }
 
-    $fallback = $distributions |
-        Where-Object { $_ -match '(?i)^Ubuntu(?:$|-[0-9].*)' } |
-        Select-Object -First 1
-
-    if ($fallback) {
-        Write-Output $fallback
-        exit 0
+    if ($result.ExitCode -eq 0) {
+        Write-DiscoveryMessage "Using $($result.Name): $($result.Reason)."
+        Write-Output $result.Name
+    } else {
+        Write-DiscoveryMessage "Result: $($result.Reason)."
     }
-
-    # No supported Ubuntu distribution is installed.  This is not an error for
-    # the launcher; it is the signal that automatic installation should run.
-    exit 2
+    exit $result.ExitCode
 } catch {
+    [Console]::Error.WriteLine("      Ubuntu discovery failed unexpectedly: $($_.Exception.Message)")
     exit 10
 }

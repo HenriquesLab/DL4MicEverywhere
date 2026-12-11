@@ -10,6 +10,7 @@
 - [markdown_utils.py](#markdown_utils.py)
     - [markdown_to_cell](#markdown_to_cell)
 - [sections.py](#sections.py)
+- [section_references.py](#section_references.py)
 - [transform.py](#transform.py)
 ---
 ---
@@ -89,6 +90,22 @@ Given the list with all the code/markdown cells in a notebook (`cells`) and the 
 
 Using [`remove_section`](#remove_section), this function removes a given list of section numbers (`section_list`) from the `cells` and `section_localizer`. Returns a tuple with list of cells and dictionary with section localizer, both updated based on the removed list of sections.
 
+## [section_references.py](../../../../.tools/notebook_autoconversion/section_references.py) <a name="section_references.py"></a>
+
+Keeps explicit section references in line with the renumbered headings. Without it, a message like "load the model in section 3.3" would still point to the original Colab number after section 2 is removed.
+
+1. `record_source_sections(cells)`: before any section is removed, stores the original number of each heading in its cell's metadata (`dl4me_source_sections`). A number directly followed by a letter (`# **3D-RCAN**`) is a title, not a section.
+2. `build_section_map(cells, originals)`: after the removal, reads the new numbers back from the same cells, giving an exact `{original: new}` map and the set of removed sections, and deletes the metadata again. If a notebook repeats a heading number (Deep-STORM 2D has two `3.1.` headings), `remove_section_list` renumbers only one of them; the other is given the same new number here.
+3. `rewrite_section_references(cells, mapping, removed, originals)`: rewrites `section(s) N` (single numbers, lists such as `1 and 2`, ranges such as `1 - 4` or `1 to 4`, bold included) and `(see N)`:
+    - a surviving section gets its new number;
+    - a removed section is dropped from a list, a range is narrowed to the sections that remain, and a single reference becomes "section N of the original Colab notebook, which DL4MicEverywhere does not need";
+    - a number that does not exist in the original notebook becomes "section N of the original ZeroCostDL4Mic notebook";
+    - the version log (a heading containing "Version log" or "Changelog") is not rewritten; a note says its numbers refer to the original notebook.
+
+    In Markdown cells every line except headings is rewritten. In code cells only string literals and comments are rewritten, found with Python's `tokenize` (Python 3.9 in the converter image, later versions in tests); shell and magic lines (`!`, `%`) are never touched, and a cell that cannot be tokenized is left as it is. Numbers, version strings and text without the wordings above are never changed. A one-line summary is printed in the build log.
+
+Tests: `.tools/python_tools/tests/test_section_references.py` (a synthetic fixture, plus the StarDist 2D, Noise2Void 2D and every other notebook stored in this repository when `nbformat` is installed).
+
 ## [transform.py](../../../../.tools/notebook_autoconversion/transform.py) <a name="transform.py"></a>
 
 This is the main Python file on this module, the one that applies the transformation from a ZeroCostDL4Mic's style Colab oriented notebook to a 'colabless' version of it.
@@ -98,7 +115,7 @@ This is the main Python file on this module, the one that applies the transforma
 Given a notebook located on `path_original_nb`, it will convert it into a 'colabless' format and save it on `path_new_nb`. The transformation consist on the steps:
 
 1. Go through the notebook to get the localizer of each section.
-2. Remove the sections specified by `remove_sections`using the [`remove_section_list`](#remove_section_list) function. 
+2. Remove the sections specified by `remove_sections`using the [`remove_section_list`](#remove_section_list) function, and rewrite the section references to the new numbers with [`section_references.py`](#section_references.py) (both in `remove_sections_and_update_references`).
 3. Go through the notebook, transforming the code cells using [`code_to_cell`](#code_to_cell) and the markdown cells using [`markdown_to_cell`](#markdown_to_cell). Additionally, ff during the transformation of code cells, new cells are required, they will also be added into the new notebook. 
 
 ### main() 

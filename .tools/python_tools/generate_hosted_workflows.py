@@ -37,6 +37,7 @@ SOURCES = {
     "build_docker_images_new_config.yml": False,
     "check_zerocost_versions.yml": True,
     "update_configs_manifest.yml": True,
+    "verify_published_arm64_locks.yml": True,
 }
 
 RUNNERS = {
@@ -64,16 +65,6 @@ FREE_DISK_STEP = """
             /usr/local/share/powershell /usr/local/share/chromium /opt/az /opt/microsoft || true
           docker image prune --all --force || true
           df -h /
-"""
-
-GPU_SPACE_STEP = """      - name: Free disk space before the GPU image
-        # The CPU image and its build cache are no longer needed on this runner.
-        shell: bash
-        run: |
-          docker image rm -f "henriqueslab/dl4miceverywhere:${{ needs.get_arguments.outputs.docker_tag }}-amd64" 2>/dev/null || true
-          docker buildx prune --all --force || true
-          df -h /
-
 """
 
 PYYAML_STEPS = """
@@ -135,12 +126,9 @@ def transform(name: str, text: str, manual_only: bool) -> str:
         start, end = job_span(text, "get_arguments")
         if "pip install" not in text[start:end]:
             text = insert_after_checkout(text, "get_arguments", PYYAML_STEPS)
-        for job in ("build_amd64", "build_arm64"):
+        # Each image (CPU, GPU, ARM64) is built in its own job and runner.
+        for job in ("build_amd64", "build_gpu", "build_arm64"):
             text = insert_after_checkout(text, job, FREE_DISK_STEP)
-        gpu = "      - name: Build and push GPU image\n"
-        if text.count(gpu) != 1:
-            raise ValueError(f"{name}: GPU build step not found exactly once")
-        text = text.replace(gpu, GPU_SPACE_STEP + gpu)
 
     if "self-hosted" in re.sub(r"#.*", "", text):
         raise ValueError(f"{name}: a self-hosted runner is left after the conversion")

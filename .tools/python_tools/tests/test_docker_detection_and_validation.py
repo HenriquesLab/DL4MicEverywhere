@@ -116,11 +116,15 @@ class StaticDockerInstallationTests(unittest.TestCase):
                 self.assertTrue(text.startswith("# check=skip=InvalidDefaultArgInFrom\n"))
                 self.assertIn("ARG CONVERTER_BASE_IMAGE\n", text)
 
-    def test_strict_dependency_check_only_for_images_built_in_this_run(self):
+    def test_every_launched_image_is_validated_the_same_way(self):
+        # Built, downloaded and reused images all go through validate_image.sh;
+        # there is no lenient path for downloaded or cached images any more.
         text = LINUX.read_text(encoding="utf-8")
-        block = text[text.index('if [ "$flag_build" -eq 2 ]; then\n    strict_dependency_check=1'):]
-        self.assertIn("strict_dependency_check=0", block[:200])
-        self.assertIn('post_build_test.sh" "$docker_tag" "$flag_gpu" "$strict_dependency_check"', text)
+        self.assertNotIn("strict_dependency_check", text)
+        self.assertIn(
+            'dl4me_validate_image "$docker_tag" "$flag_gpu" "$flag_build" "$flag_version_selected" "$flag_gui"',
+            text,
+        )
 
     def test_gpu_failures_name_their_layer(self):
         text = POST_BUILD.read_text(encoding="utf-8")
@@ -241,11 +245,14 @@ class PostBuildDependencyCheckRuntimeTests(unittest.TestCase):
             text=True, capture_output=True, env=self.fake.env(), check=False,
         )
 
-    def test_published_images_only_warn(self):
+    def test_diagnose_mode_reports_not_validated(self):
+        # Never "OK" and never exit 0 after a failed pip check (see validate_image.sh).
         result = self.run_check("0")
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("[WARN]", result.stdout)
+        self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
+        self.assertIn("[FAIL]", result.stdout)
         self.assertIn("pycairo", result.stdout)
+        self.assertIn("Post-build checks: NOT VALIDATED", result.stdout)
+        self.assertNotIn("Post-build checks: OK", result.stdout)
 
     def test_images_built_in_this_run_fail(self):
         result = self.run_check("1")

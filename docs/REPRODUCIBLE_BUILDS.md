@@ -16,7 +16,9 @@ Every bundled notebook stores a local, human-editable `requirements.txt` beside 
 requirements_url: https://raw.githubusercontent.com/HenriquesLab/ZeroCostDL4Mic/<40-char-commit>/requirements_files/CARE_2D_requirements_simple.txt
 ```
 
-The committed sibling `requirements.txt` is the deterministic build input; the URL is retained as source/provenance. The input is never installed directly. DL4MicEverywhere automatically derives the sibling `requirements.lock.txt`, containing exact transitive versions and package hashes, and Docker installs only that lock with `pip --require-hashes`.
+The committed sibling `requirements.txt` is the deterministic build input; the URL is retained as source/provenance. The input is never installed directly. DL4MicEverywhere derives one lock per architecture, `requirements.lock.txt` (linux/amd64) and `requirements.arm64.lock.txt` (linux/arm64), containing exact transitive versions and package hashes, and Docker installs only the lock for the architecture it builds, with `pip --require-hashes`. Notebooks whose packages do not exist for ARM computers say so with `architectures: amd64` in `configuration.yaml`.
+
+The locks are committed to the repository, so a release ZIP and a Git checkout of the same release build from the same lock files. Release builds only check the committed locks and never resolve dependencies; locks are created by the lock-maintenance workflow only.
 
 DL4MicEverywhere runtime packages are incorporated into the same resolution, with notebook-specific constraints taking precedence. The converter stage has an independent lock. See [DEPENDENCY_LOCKS.md](DEPENDENCY_LOCKS.md) for the complete workflow.
 
@@ -29,6 +31,10 @@ The modular Ubuntu/CUDA settings in `configuration.yaml` are resolved through th
 Versioned Docker Hub tags are treated as immutable release identifiers. Before any AMD64, ARM64, or GPU build starts, the publishing workflows query Docker Hub for the exact `docker_hub_image` tag calculated from `configuration.yaml`. If that tag already exists, the workflow fails immediately with an informative error and asks the maintainer to update the notebook/DL4MicEverywhere version so a new tag is generated. This prevents an existing published version from being silently overwritten and avoids spending time rebuilding it.
 
 The `*-latest` aliases remain intentionally mutable so they can continue to point to the newest published version. Architecture-specific `-amd64`, `-arm64`, and `-gpu` tags are build intermediates; the pre-build guard protects the final versioned release tag.
+
+## Image provenance
+
+Each published image records the DL4MicEverywhere commit it was built from and the exact dependency lock it was installed from: the lock file is kept at `/opt/dl4miceverywhere/requirements.lock.txt`, its SHA-256 is verified during the build and recorded in `/home/docker_info.txt`, and both values are image labels (`org.opencontainers.image.revision`, `org.dl4miceverywhere.requirements-lock.sha256`). See [DEPENDENCY_LOCKS.md](DEPENDENCY_LOCKS.md#image-provenance).
 
 ## Other deterministic inputs
 
@@ -44,7 +50,7 @@ The `*-latest` aliases remain intentionally mutable so they can continue to poin
 3. Set `requirements_url` to the immutable dependency source associated with that notebook revision.
 4. Edit the local `requirements.txt` to match that source/environment.
 5. Commit the configuration and dependency input.
-6. Let the lock workflow regenerate `requirements.lock.txt` and the image workflow build/test the resulting image.
+6. Let the lock workflow regenerate the locks (`requirements.lock.txt` and, unless the notebook is amd64-only, `requirements.arm64.lock.txt`) and start the image workflow, which builds and tests the resulting images.
 
 There is no duplicated source-repository field, source-commit field, lock URL, or DL4MicEverywhere self-commit field to synchronize.
 
