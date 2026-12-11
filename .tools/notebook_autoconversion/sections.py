@@ -68,7 +68,11 @@ def update_cell_sections(cells, section_localizer, section_to_rmv, next_section)
         if section.startswith(matching_section):
             acual_section = section.replace(matching_section, '', 1)
             acual_section_part = acual_section.split('.')
-            if acual_section_part[0] >= since_section_part[0]:
+            # Compare as integers: as text, '10' < '3' and section 10 would not
+            # be renumbered. Non-numeric parts (the shared prefix itself) are
+            # skipped, as before.
+            if (acual_section_part[0].isdigit() and since_section_part[0].isdigit()
+                    and int(acual_section_part[0]) >= int(since_section_part[0])):
                 cell_id = updated_section_localizer.pop(section)
                 
                 if len(section_to_rmv) == len(next_section):
