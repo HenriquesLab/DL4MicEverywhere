@@ -9,6 +9,10 @@ on:
       - 'launcher.spec'
       - '.tools/bash_tools/**'
       - '.tools/python_tools/tests/**'
+      - '.tools/tests/**'
+      - '.tools/windows_tools/**'
+      - 'Windows_launch.bat'
+      - '.tools/notebook_autoconversion/**'
       - '.github/workflows/macos_launcher_tests.yml'
   push:
     branches:
@@ -21,6 +25,10 @@ on:
       - 'launcher.spec'
       - '.tools/bash_tools/**'
       - '.tools/python_tools/tests/**'
+      - '.tools/tests/**'
+      - '.tools/windows_tools/**'
+      - 'Windows_launch.bat'
+      - '.tools/notebook_autoconversion/**'
       - '.github/workflows/macos_launcher_tests.yml'
   workflow_dispatch:
 
