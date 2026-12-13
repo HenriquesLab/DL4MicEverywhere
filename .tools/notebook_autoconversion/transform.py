@@ -2,7 +2,7 @@ import nbformat
 from code_utils_one_cell import code_to_cell
 from markdown_utils import markdown_to_cell
 from sections import remove_section_list
-from section_references import build_section_map, record_source_sections, rewrite_section_references
+from section_references import build_section_map, record_source_sections, rewrite_section_references, source_heading_titles
 
 def remove_sections_and_update_references(colab_nb, remove_sections):
     """
@@ -46,8 +46,11 @@ def remove_sections_and_update_references(colab_nb, remove_sections):
             cell_idx += len(new_cells)
 
     # Remember the original number of every heading, so references in prose and
-    # runtime messages can follow the renumbering below.
+    # runtime messages can follow the renumbering below. The titles let known
+    # messages ("load <model_name> in section N") point to the heading they
+    # name, even where the original notebook gives the wrong number.
     original_sections = record_source_sections(colab_nb.cells)
+    original_titles = source_heading_titles(colab_nb.cells)
 
     # Remove specified sections from the markdown cells in the new notebook
     cells, section_localizer = remove_section_list(cells=colab_nb.cells,
@@ -57,7 +60,8 @@ def remove_sections_and_update_references(colab_nb, remove_sections):
     # Rewrite "section N" / "(see N)" references to the new numbers. Removed
     # sections are explained, and only strings and comments change in code.
     section_map, removed_sections = build_section_map(cells, original_sections)
-    reference_summary = rewrite_section_references(cells, section_map, removed_sections, original_sections)
+    reference_summary = rewrite_section_references(cells, section_map, removed_sections, original_sections,
+                                                   original_titles)
     return cells, reference_summary
 
 def transform_nb(path_original_nb, path_new_nb, remove_sections=[]):

@@ -6,6 +6,11 @@ headings. These tests check that explicit references ("section 3.3",
 renumbered with them, that references to removed sections are explained, and
 that executable code (numbers, unrelated strings, shell lines) is unchanged.
 
+Two runtime messages say which section they mean ("load <model_name> in
+section N", "check the parameters in Section N"); they must point to the
+heading with that title even where the original notebook gives the wrong
+number.
+
 The synthetic-fixture tests need only the standard library. The tests on the
 real notebooks also need nbformat (used by the converter) and are skipped
 without it.
@@ -60,9 +65,10 @@ def convert(cells, sections_to_remove):
         if cell.cell_type == "markdown":
             _, localizer = markdown_to_cell(cell.source, localizer, index)
     originals = refs.record_source_sections(cells)
+    titles = refs.source_heading_titles(cells)
     remaining, _ = remove_section_list(cells, localizer, sections_to_remove)
     mapping, removed = refs.build_section_map(remaining, originals)
-    summary = refs.rewrite_section_references(remaining, mapping, removed, originals)
+    summary = refs.rewrite_section_references(remaining, mapping, removed, originals, titles)
     return remaining, mapping, removed, summary
 
 
@@ -172,7 +178,9 @@ class SyntheticFixtureTests(unittest.TestCase):
         self.assertIn("' in section 2.3'", messages)
         self.assertIn("# Here we create a model according to section 4.", messages)
         self.assertIn('f"check Section {n} and section 2.2"', messages)
-        self.assertIn('"Please check the parameters in Section 2.1"', messages)
+        # The original says 3.1 (Download a test dataset) but means 3.2 (Main
+        # training parameters), which is now 2.2.
+        self.assertIn('"Please check the parameters in Section 2.2"', messages)
         loader = next(c for c in self.cells if "import numpy" in c.source).source
         self.assertIn("print('See section 2.2 for parameters')", loader)
 
@@ -197,7 +205,9 @@ class SyntheticFixtureTests(unittest.TestCase):
     def test_summary_counts(self):
         self.assertGreater(self.summary.renumbered, 0)
         self.assertEqual(self.summary.unknown_marked, 1)
+        self.assertEqual(self.summary.corrected, [("3.1", "2.2", "Main training parameters")])
         self.assertIn("Section references:", self.summary.describe())
+        self.assertIn('1 corrected by heading title (section 3.1 -> 2.2 "Main training parameters")', self.summary.describe())
 
 
 class CodeSafetyTests(unittest.TestCase):
@@ -234,6 +244,119 @@ class CodeSafetyTests(unittest.TestCase):
         rewriter = self.rewriter()
         for text in ("version 1.20.8", "3.1 MB", "step 3.3", "see the docs", "sectioning 3.3", "section 3D"):
             self.assertEqual(rewriter.rewrite_text(text), text)
+
+
+LOAD_MESSAGE = ('print(bcolors.WARNING +"To continue training "+model_name+", choose a new model_name here, '
+                'and load "+model_name+" in section {0}"+bcolors.ENDC)\n')
+CHECK_MESSAGE = 'print("Please, read the model specifications and check the parameters in Section {0}" + bcolors.ENDC)\n'
+
+
+def training_notebook(training_headings, messages):
+    """A StarDist-like notebook: section 3 holds the given headings, section 4 the code."""
+    return (
+        [md("# **1. Install**"), md("## **1.1. Install key dependencies**"),
+         md("# **2. Initialise the Colab session**"), md("# **3. Select your parameters**")]
+        + [md(heading) for heading in training_headings]
+        + [md("# **4. Train the network**"), code(messages), md("# **5. Use the network**")]
+    )
+
+
+STARDIST_LIKE = [
+    "## **3.1. Download a test dataset**",
+    "## **3.2. Setting main training parameters**",
+    "## **3.3. Data augmentation**",
+    "## **3.4. Using weights from a pre-trained model as initial weights**",
+]
+
+
+class MessageTargetTests(unittest.TestCase):
+    """The known messages point to the heading they name, not the number they give."""
+
+    def messages(self, cells):
+        return next(cell.source for cell in cells if cell.cell_type == "code")
+
+    def test_wrong_numbers_are_corrected_to_the_named_heading(self):
+        cells, mapping, _, summary = convert(
+            training_notebook(STARDIST_LIKE, LOAD_MESSAGE.format("3.3") + CHECK_MESSAGE.format("3.1")), ["2."])
+        messages = self.messages(cells)
+        self.assertIn('load "+model_name+" in section 2.4"', messages)
+        self.assertIn('check the parameters in Section 2.2"', messages)
+        self.assertEqual(summary.corrected, [
+            ("3.3", "2.4", "Using weights from a pre-trained model as initial weights"),
+            ("3.1", "2.2", "Setting main training parameters"),
+        ])
+        self.assertIn(
+            '2 corrected by heading title (section 3.3 -> 2.4 "Using weights from a pre-trained model as initial weights"; '
+            'section 3.1 -> 2.2 "Setting main training parameters")',
+            summary.describe(),
+        )
+        # Every other reference keeps the exact number mapping.
+        self.assertEqual(mapping["3.3."], "2.3.")
+        self.assertEqual(summary.renumbered, 0)
+
+    def test_correct_numbers_keep_the_exact_mapping(self):
+        headings = [
+            "## **3.1. Setting main training parameters**",
+            "## **3.2. Data augmentation**",
+            "## **3.3. Using weights from a pre-trained model as initial weights**",
+        ]
+        cells, _, _, summary = convert(
+            training_notebook(headings, LOAD_MESSAGE.format("3.3") + CHECK_MESSAGE.format("3.1")), ["2."])
+        messages = self.messages(cells)
+        self.assertIn('load "+model_name+" in section 2.3"', messages)
+        self.assertIn('check the parameters in Section 2.1"', messages)
+        self.assertEqual(summary.corrected, [])
+        self.assertEqual(summary.renumbered, 2)
+        self.assertIn("0 corrected by heading title", summary.describe())
+
+    def test_without_the_named_heading_the_number_is_marked_as_original(self):
+        # Like 3D-RCAN, DRMIME and fnet 2D: no pre-trained weights section.
+        headings = ["## **3.1. Setting main training parameters**", "## **3.2. Data augmentation**"]
+        for number in ("3.3", "3.2"):  # missing from the notebook, or another heading
+            with self.subTest(number=number):
+                cells, _, _, summary = convert(training_notebook(headings, LOAD_MESSAGE.format(number)), ["2."])
+                self.assertIn(
+                    'load "+model_name+" in section {0} of the original ZeroCostDL4Mic notebook"'.format(number),
+                    self.messages(cells),
+                )
+                self.assertEqual(summary.unknown_marked, 1)
+                self.assertEqual(summary.corrected, [])
+
+    def test_named_heading_in_a_removed_section_is_explained(self):
+        cells, _, _, summary = convert(training_notebook(STARDIST_LIKE, LOAD_MESSAGE.format("3.3")), ["2.", "3.4."])
+        self.assertIn(
+            'load "+model_name+" in section 3.4 of the original Colab notebook, which DL4MicEverywhere does not need"',
+            self.messages(cells),
+        )
+        self.assertEqual(summary.removed_explained, 1)
+        self.assertEqual(summary.corrected[0][:2], ("3.3", "3.4 (removed)"))
+
+    def test_a_heading_in_the_same_top_level_section_is_preferred(self):
+        cells = training_notebook(STARDIST_LIKE, LOAD_MESSAGE.format("3.3"))
+        cells.insert(1, md("## **1.0. Download a pre-trained model to try**"))
+        cells, _, _, _ = convert(cells, ["2."])
+        self.assertIn('load "+model_name+" in section 2.4"', self.messages(cells))
+
+    def test_other_wordings_comments_and_shell_lines_keep_the_exact_mapping(self):
+        source = (
+            '# and load "+model_name+" in section 3.3\n'
+            '!echo load "+model_name+" in section 3.3\n'
+            'print("Now load the model in section 3.3")\n'
+            'print("check the parameters in Section 3.1 and 3.2")\n'
+        )
+        cells, _, _, summary = convert(training_notebook(STARDIST_LIKE, source), ["2."])
+        self.assertEqual(self.messages(cells), (
+            '# and load "+model_name+" in section 2.3\n'
+            '!echo load "+model_name+" in section 3.3\n'
+            'print("Now load the model in section 2.3")\n'
+            'print("check the parameters in Section 2.1 and 2.2")\n'
+        ))
+        self.assertEqual(summary.corrected, [])
+
+    def test_without_titles_every_reference_keeps_the_exact_mapping(self):
+        mapping = {"3.": "2.", "3.1.": "2.1.", "3.3.": "2.3.", "3.4.": "2.4."}
+        rewriter = refs.SectionReferenceRewriter(mapping, {"2."}, ["2.", "3.", "3.1.", "3.3.", "3.4."])
+        self.assertEqual(rewriter.rewrite_code(LOAD_MESSAGE.format("3.3")), LOAD_MESSAGE.format("2.3"))
 
 
 class RenumberingTests(unittest.TestCase):
@@ -284,6 +407,23 @@ def reference_numbers(match):
     return [refs.normalize(number) for number in refs.NUMBER_IN_EXPR.findall(text)]
 
 
+# The messages that name their target, with the title of the heading they mean.
+# Written out here rather than taken from section_references.MESSAGE_TARGETS,
+# so the converter is checked against what the messages say.
+INTENDED_TARGETS = (
+    # StarDist 3D splits the first one over lines: load " / + model_name / + " in section 3.3
+    (re.compile(r'load\s*"\s*\+\s*model_name\s*\+\s*" in section (\d+(?:\.\d+)*)'),
+     re.compile(r"pre-?trained model|initial weights")),
+    (re.compile(r"check the parameters in Section (\d+(?:\.\d+)*)"), re.compile(r"main training parameters")),
+)
+ORIGINAL_NUMBERING = " of the original ZeroCostDL4Mic notebook"
+
+
+def intended_target_offsets(source):
+    """Offsets of the numbers in the messages of INTENDED_TARGETS."""
+    return {match.start(1) for message, _ in INTENDED_TARGETS for match in message.finditer(source)}
+
+
 def notebook_configs():
     for config in sorted(REPO_ROOT.glob("notebooks/*/*/configuration.yaml")):
         text = config.read_text(encoding="utf-8")
@@ -314,17 +454,34 @@ class RealNotebookTests(unittest.TestCase):
 
     def test_stardist_messages_point_to_the_surviving_sections(self):
         _, notebook, sections = self.config("StarDist_2D_DL4Mic")
-        cells, _, _, _, _ = self.convert_notebook(notebook, sections)
+        cells, _, _, _, summary = self.convert_notebook(notebook, sections)
         code_text = self.code_text(cells)
-        self.assertIn('" in section 2.3"', code_text)
-        self.assertIn('check the parameters in Section 2.1"', code_text)
+        # The original says 3.3 (Data augmentation) and 3.1 (Download a test
+        # dataset) but means 3.4 (pre-trained weights) and 3.2 (main training
+        # parameters), now 2.4 and 2.2.
+        self.assertIn('load "+model_name+" in section 2.4"', code_text)
+        self.assertIn('check the parameters in Section 2.2"', code_text)
         self.assertIn("# Here we create a model according to section 4.3.", code_text)
         self.assertNotIn("in section 3.3", code_text)
         self.assertNotIn("parameters in Section 3.1", code_text)
+        self.assertEqual([item[:2] for item in summary.corrected], [("3.3", "2.4"), ("3.1", "2.2")])
         markdown = "\n".join(cell.source for cell in cells if cell.cell_type == "markdown")
+        self.assertIn("## **2.2. Setting main training parameters**", markdown)
+        self.assertIn("## **2.4. Using weights from a pre-trained model as initial weights**", markdown)
         self.assertIn("**sections 1 - 3**", markdown)
         self.assertIn("use **section 4** to assess", markdown)
         self.assertIn("connected in section 1.2 of the original Colab notebook, which DL4MicEverywhere does not need", markdown)
+
+    def test_deconoising_resume_message_points_to_the_pretrained_weights_section(self):
+        _, notebook, sections = self.config("DecoNoising_2D_DL4Mic")
+        cells, _, source_titles, _, summary = self.convert_notebook(notebook, sections)
+        converted_titles = heading_titles(cells)
+        match = INTENDED_TARGETS[0][0].search(self.code_text(cells))
+        self.assertIsNotNone(match)
+        self.assertRegex(converted_titles[refs.normalize(match.group(1))], r"pre-trained model as initial weights")
+        self.assertEqual(match.group(1), "2.4")
+        self.assertRegex(source_titles["3.4."], r"pre-trained model as initial weights")
+        self.assertEqual([item[:2] for item in summary.corrected], [("3.3", "2.4")])
 
     def test_noise2void_resume_message_points_to_the_surviving_section(self):
         _, notebook, sections = self.config("Noise2Void_2D_DL4Mic")
@@ -359,8 +516,34 @@ class RealNotebookTests(unittest.TestCase):
             transform_nb(str(notebook), str(output), remove_sections=sections)
             converted = nbformat.read(str(output), as_version=4)
         code_text = self.code_text(converted.cells)
-        self.assertIn('" in section 2.3"', code_text)
-        self.assertIn('check the parameters in Section 2.1"', code_text)
+        self.assertIn('load "+model_name+" in section 2.4"', code_text)
+        self.assertIn('check the parameters in Section 2.2"', code_text)
+
+    def test_messages_that_name_their_target_point_to_a_heading_with_that_title(self):
+        checked = {"heading": 0, "original numbering": 0}
+        for name, notebook, sections in notebook_configs():
+            with self.subTest(notebook=name):
+                colab_nb = nbformat.read(str(notebook), as_version=4)
+                before = self.code_text(colab_nb.cells)
+                cells, _, source_titles, _, _ = self.convert_notebook(notebook, sections)
+                after = self.code_text(cells)
+                converted_titles = heading_titles(cells)
+                for message, title in INTENDED_TARGETS:
+                    self.assertEqual(len(message.findall(before)), len(message.findall(after)), (name, message.pattern))
+                    has_target = any(title.search(text) for text in source_titles.values())
+                    for match in message.finditer(after):
+                        if after.startswith(ORIGINAL_NUMBERING, match.end()):
+                            # No heading with the intended title: the number is
+                            # left as it was and marked as original numbering.
+                            self.assertFalse(has_target, (name, match.group(0)))
+                            checked["original numbering"] += 1
+                            continue
+                        self.assertRegex(converted_titles.get(refs.normalize(match.group(1)), ""), title, (name, match.group(0)))
+                        checked["heading"] += 1
+        # 3D-RCAN, DRMIME and fnet 2D have no pre-trained weights section; 11
+        # resume messages and 3 parameter messages point to their heading.
+        self.assertEqual(checked["original numbering"], 3)
+        self.assertGreaterEqual(checked["heading"], 14)
 
     def test_every_reference_in_every_notebook_points_to_the_same_heading(self):
         checked = 0
@@ -377,7 +560,12 @@ class RealNotebookTests(unittest.TestCase):
                     before = find_references(originals[id(cell)])
                     after = find_references(cell.source)
                     self.assertEqual(len(before), len(after), (name, cell.source[:200]))
+                    # Messages that name their target may point elsewhere on
+                    # purpose; the test above checks them.
+                    targeted = intended_target_offsets(cell.source) if cell.cell_type == "code" else set()
                     for old, new in zip(before, after):
+                        if "expr" in new.groupdict() and new.start("expr") in targeted:
+                            continue
                         old_numbers = reference_numbers(old)
                         new_numbers = reference_numbers(new)
                         tail = cell.source[new.end():new.end() + 70]
