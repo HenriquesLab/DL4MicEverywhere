@@ -33,6 +33,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "careamics_care_2d_zerocostdl4mic-b1.0.0-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:08:23.075479Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:10:06Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -72,6 +73,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "careamics_care_3d_zerocostdl4mic-b1.0.0-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:37:48.234193Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:39:35Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -111,6 +113,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:30:07.091496Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:31:48Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -150,6 +153,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:42:18.303556Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:44:05Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -189,6 +193,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "careamics_noise2void_3d_zerocostdl4mic-b1.0.0-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:29:00.819842Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:30:40Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -228,6 +233,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "load_bioimageio_pytorch-b1.6.0-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:27:54.797405Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:29:35Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -267,6 +273,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:06:56.237936Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:08:40Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -305,6 +312,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "frunet_tem_exosomes_sev-e1.0.0-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:26:46.643777Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:28:24Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -373,6 +381,7 @@
           "commit_sha": "c1a8808d967848b905b6a56827c8f053c75f731d",
           "docker_tag": "sisr_metrics_calculation-e0.0.2-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T16:55:14.487676Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T16:57:04Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42832055205"
@@ -412,6 +421,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "3d_rcan_zerocostdl4mic-z1.14.2-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:21:10.469022Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:22:48Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -451,6 +461,7 @@
           "commit_sha": "90150dc4cb199325cdfa3c77612ae0120f284028",
           "docker_tag": "care_2d_zerocostdl4mic-z1.15.3-d2.3.0",
           "dockerhub_last_updated": "2026-11-09T12:40:31.694869Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-09T12:42:13Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42615047217"
@@ -489,6 +500,7 @@
           "commit_sha": "6eeaf229f3cce6701b65c415982409fe9f5d1e38",
           "docker_tag": "care_3d_zerocostdl4mic-z1.15.3-d2.3.0",
           "dockerhub_last_updated": "2026-11-12T14:07:51.638069Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-12T14:09:43Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/43231036100"
@@ -528,6 +540,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "cellpose_2d_zerocostdl4mic-z1.16.3-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:31:14.942376Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:32:56Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -567,6 +580,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "cyclegan_zerocostdl4mic-z1.13.5-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:16:46.891581Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:18:29Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -606,6 +620,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "dfcan_zerocostdl4mic-z1.14.1-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:25:34.363919Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:27:14Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -645,6 +660,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:23:23.494793Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:25:05Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -684,6 +700,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "deconoising_2d_zerocostdl4mic-z1.14.1-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:24:29.780766Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:26:12Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -723,6 +740,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:15:37.415107Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:17:18Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -762,6 +780,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "denoiseg_zerocostdl4mic-z1.14.1-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:05:39.759382Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:07:24Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -801,6 +820,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:13:13.882003Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:14:57Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -840,6 +860,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "diffusion_model_smlm_zerocostdl4mic-z1.12-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:41:08.148455Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:42:48Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -879,6 +900,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:35:34.762252Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:37:20Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -918,6 +940,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "maskrcnn_zerocostdl4mic-z1.14.2-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:32:24.334654Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:34:03Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -957,6 +980,7 @@
           "commit_sha": "47c5da94d57bedbd0e32b74de24f3d636ad2c579",
           "docker_tag": "noise2void_2d_zerocostdl4mic-z1.16.2-d2.3.0",
           "dockerhub_last_updated": "2026-11-12T10:07:54.266184Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-12T10:09:40Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/43032874429"
@@ -996,6 +1020,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "noise2void_3d_zerocostdl4mic-z1.16.2-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:18:58.586129Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:20:40Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -1035,6 +1060,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "retinanet_zerocostdl4mic-z1.14.1-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:17:53.813589Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:19:40Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -1103,6 +1129,7 @@
           "commit_sha": "c1a8808d967848b905b6a56827c8f053c75f731d",
           "docker_tag": "splinedist_2d_zerocostdl4mic-z1.14.2-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T16:53:44.958954Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T16:55:35Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42832055205"
@@ -1172,6 +1199,7 @@
           "commit_sha": "9f0d22befa47bef21a4ee322e23612de7427b6ae",
           "docker_tag": "stardist_2d_zerocostdl4mic-z1.20.8-d2.3.0",
           "dockerhub_last_updated": "2026-11-12T12:44:59.423342Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-12T12:46:39Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/43217930539"
@@ -1240,6 +1268,7 @@
           "commit_sha": "c1a8808d967848b905b6a56827c8f053c75f731d",
           "docker_tag": "stardist_3d_zerocostdl4mic-z1.15.5-d2.3.0",
           "dockerhub_last_updated": "2026-11-11T09:49:56.564889Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-11T17:02:27Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42832055205"
@@ -1279,6 +1308,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "u-net_2d_zerocostdl4mic-z2.2.2-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:10:48.000615Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:12:30Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -1318,6 +1348,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "u-net_2d_multilabel_zerocostdl4mic-z2.2.0-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:36:42.396212Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:38:27Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -1357,6 +1388,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "u-net_3d_zerocostdl4mic-z3.1.2-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:20:02.283793Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:21:44Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -1396,6 +1428,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "wgan_zerocostdl4mic-z1.15.1-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:33:30.751183Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:35:09Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -1434,6 +1467,7 @@
           "commit_sha": "f5fd343a18940b8c5817ed2891a737c070108da3",
           "docker_tag": "yolov2_zerocostdl4mic-z1.13-d2.3.0",
           "dockerhub_last_updated": "2026-11-12T11:36:13.451223Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-12T11:37:56Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/43020362083"
@@ -1502,6 +1536,7 @@
           "commit_sha": "713075a5c3e5258441ffdf30d7067a3900c4e48b",
           "docker_tag": "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.0",
           "dockerhub_last_updated": "2026-11-11T09:00:44.907713Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-11T09:02:32Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42988273839"
@@ -1540,6 +1575,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "fnet_3d_zerocostdl4mic-z1.13.2-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:22:18.110162Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:24:06Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
@@ -1579,6 +1615,7 @@
           "commit_sha": "a459e2a01ea67fe8d2f2f21c9035bacc7a5c0e1f",
           "docker_tag": "pix2pix_zerocostdl4mic-z1.17.7-d2.3.0",
           "dockerhub_last_updated": "2026-11-10T12:39:57.281245Z",
+          "gpu_manifest_status": "success",
           "last_attempted_at": "2026-11-10T12:41:37Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
