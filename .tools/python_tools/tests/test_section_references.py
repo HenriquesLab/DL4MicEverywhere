@@ -310,7 +310,7 @@ class MessageTargetTests(unittest.TestCase):
         self.assertIn("0 corrected by heading title", summary.describe())
 
     def test_without_the_named_heading_the_number_is_marked_as_original(self):
-        # Like 3D-RCAN, DRMIME and fnet 2D: no pre-trained weights section.
+        # Like 3D-RCAN and DRMIME 2D: no section to load a model in.
         headings = ["## **3.1. Setting main training parameters**", "## **3.2. Data augmentation**"]
         for number in ("3.3", "3.2"):  # missing from the notebook, or another heading
             with self.subTest(number=number):
@@ -413,7 +413,7 @@ def reference_numbers(match):
 INTENDED_TARGETS = (
     # StarDist 3D splits the first one over lines: load " / + model_name / + " in section 3.3
     (re.compile(r'load\s*"\s*\+\s*model_name\s*\+\s*" in section (\d+(?:\.\d+)*)'),
-     re.compile(r"pre-?trained model|initial weights")),
+     re.compile(r"pre-?trained model|initial weights|previously saved model")),
     (re.compile(r"check the parameters in Section (\d+(?:\.\d+)*)"), re.compile(r"main training parameters")),
 )
 ORIGINAL_NUMBERING = " of the original ZeroCostDL4Mic notebook"
@@ -483,6 +483,16 @@ class RealNotebookTests(unittest.TestCase):
         self.assertRegex(source_titles["3.4."], r"pre-trained model as initial weights")
         self.assertEqual([item[:2] for item in summary.corrected], [("3.3", "2.4")])
 
+    def test_fnet_2d_resume_message_points_to_training_from_a_saved_model(self):
+        # fnet 2D has no section 3.3 and no pre-trained weights section; it
+        # continues training in 4.2, which is 3.2 after removing section 2.
+        _, notebook, sections = self.config("fnet_2D_DL4Mic")
+        cells, _, source_titles, _, summary = self.convert_notebook(notebook, sections)
+        self.assertEqual(source_titles["4.2."], "training from a previously saved model")
+        self.assertIn('load "+model_name+" in section 3.2"', self.code_text(cells))
+        self.assertEqual(heading_titles(cells)["3.2."], "training from a previously saved model")
+        self.assertEqual(summary.corrected, [("3.3", "3.2", "Training from a previously saved model")])
+
     def test_noise2void_resume_message_points_to_the_surviving_section(self):
         _, notebook, sections = self.config("Noise2Void_2D_DL4Mic")
         cells, _, _, _, _ = self.convert_notebook(notebook, sections)
@@ -540,10 +550,10 @@ class RealNotebookTests(unittest.TestCase):
                             continue
                         self.assertRegex(converted_titles.get(refs.normalize(match.group(1)), ""), title, (name, match.group(0)))
                         checked["heading"] += 1
-        # 3D-RCAN, DRMIME and fnet 2D have no pre-trained weights section; 11
-        # resume messages and 3 parameter messages point to their heading.
-        self.assertEqual(checked["original numbering"], 3)
-        self.assertGreaterEqual(checked["heading"], 14)
+        # 3D-RCAN and DRMIME 2D have no section to load a model in; 12 resume
+        # messages and 3 parameter messages point to their heading.
+        self.assertEqual(checked["original numbering"], 2)
+        self.assertGreaterEqual(checked["heading"], 15)
 
     def test_every_reference_in_every_notebook_points_to_the_same_heading(self):
         checked = 0

@@ -64,11 +64,13 @@ class MessageTarget(object):
 # load a model "in section 3.3" (Data augmentation) for 3.4 (Using weights from
 # a pre-trained model as initial weights), and to check the parameters "in
 # Section 3.1" (Download a test dataset) for 3.2 (Setting main training
-# parameters). Every other reference keeps the exact number mapping.
+# parameters). fnet 2D has no pre-trained weights section; its message means
+# 4.2 (Training from a previously saved model). Every other reference keeps
+# the exact number mapping.
 MESSAGE_TARGETS = (
     MessageTarget(
         r'\bload\s*["\']\s*\+\s*model_name\s*\+\s*["\']\s*in\s+section\s+(?P<num>' + NUM + r')(?![\w])',
-        r'pre-?trained model|initial weights',
+        r'pre-?trained model|initial weights|previously saved model',
     ),
     MessageTarget(
         r'\bcheck\s+the\s+parameters\s+in\s+section\s+(?P<num>' + NUM + r')(?![\w])',

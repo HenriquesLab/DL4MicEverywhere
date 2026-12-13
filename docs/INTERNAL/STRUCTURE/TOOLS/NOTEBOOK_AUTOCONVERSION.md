@@ -108,19 +108,19 @@ Keeps explicit section references in line with the renumbered headings. Without 
 
     | Message (in a string literal) | Heading it means (title matches) |
     |---|---|
-    | `load "+model_name+" in section N` (spaces and line breaks around `+` allowed) | `pre-?trained model` or `initial weights` |
+    | `load "+model_name+" in section N` (spaces and line breaks around `+` allowed) | `pre-?trained model`, `initial weights` or `previously saved model` |
     | `check the parameters in Section N` | `main training parameters` |
 
-    StarDist 2D, for example, asks to load a model "in section 3.3" (Data augmentation) for 3.4 (Using weights from a pre-trained model as initial weights), and to check the parameters "in Section 3.1" (Download a test dataset) for 3.2 (Setting main training parameters); DecoNoising 2D has the same first mistake. For these two messages only, when both the message's start and its number are inside string literals, the number is taken from the original heading whose title matches:
+    StarDist 2D, for example, asks to load a model "in section 3.3" (Data augmentation) for 3.4 (Using weights from a pre-trained model as initial weights), and to check the parameters "in Section 3.1" (Download a test dataset) for 3.2 (Setting main training parameters); DecoNoising 2D has the same first mistake. fnet 2D asks to load a model "in section 3.3", which it does not have; it continues training in 4.2 (Training from a previously saved model). For these two messages only, when both the message's start and its number are inside string literals, the number is taken from the original heading whose title matches:
     - if the given number's heading already matches, the exact mapping is used as for any other reference;
     - otherwise the matching heading's new number is used (one in the same top-level section as the given number first, then the first in the notebook); if that heading was removed, the reference is explained as for any removed section;
-    - if no heading matches (3D-RCAN, DRMIME 2D and fnet 2D have no pre-trained weights section), the given number is kept and marked as "of the original ZeroCostDL4Mic notebook".
+    - if no heading matches (3D-RCAN and DRMIME 2D have no section to load a model in), the given number is kept and marked as "of the original ZeroCostDL4Mic notebook".
 
     The same wording in a comment, in a shell line or in Markdown, and every other reference, keeps the exact mapping. Without `titles` (for example when called directly with four arguments), every reference keeps the exact mapping.
 
 A one-line summary is printed in the build log, ending with each corrected message, for example `2 corrected by heading title (section 3.3 -> 2.4 "Using weights from a pre-trained model as initial weights"; section 3.1 -> 2.2 "Setting main training parameters")`.
 
-Tests: `.tools/python_tools/tests/test_section_references.py` (synthetic fixtures, plus the StarDist 2D, Noise2Void 2D, DecoNoising 2D and every other notebook stored in this repository when `nbformat` is installed). One test converts every notebook with its configured `sections_to_remove` and checks that each of the two messages above points to a heading with the intended title, or is marked as original numbering when the notebook has no such heading.
+Tests: `.tools/python_tools/tests/test_section_references.py` (synthetic fixtures, plus the StarDist 2D, Noise2Void 2D, DecoNoising 2D, fnet 2D and every other notebook stored in this repository when `nbformat` is installed). One test converts every notebook with its configured `sections_to_remove` and checks that each of the two messages above points to a heading with the intended title, or is marked as original numbering when the notebook has no such heading.
 
 ## [transform.py](../../../../.tools/notebook_autoconversion/transform.py) <a name="transform.py"></a>
 
