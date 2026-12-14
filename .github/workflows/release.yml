@@ -19,10 +19,18 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           path: artifact_folder
-      - name: Create Release
+      - name: Create the release, or attach the launchers to it
         uses: ncipollo/release-action@v1
         with:
-          artifacts: "artifact_folder/**/*" # Add the downloaded artifact
+          artifacts: "artifact_folder/**/*" # The standalone launchers built above
           makeLatest: true
-          name: "${{ github.event.head_commit.message }}" # Set the release name as the commit message
-          bodyFile: "./docs/CHANGELOG/${{ github.ref_name }}.md" # Look for the markdown file with the version name and use it as release message
+          # Not the tagged commit's message: that is usually a PR merge
+          # ("Merge pull request #...").
+          name: "DL4MicEverywhere v${{ github.ref_name }}"
+          bodyFile: "./docs/CHANGELOG/${{ github.ref_name }}.md" # Release notes for this version
+          # Creating the release on GitHub also pushes the tag, so the release
+          # usually exists by the time this runs. Attach the launchers to it and
+          # keep the title and notes that were written there.
+          allowUpdates: true
+          omitNameDuringUpdate: true
+          omitBodyDuringUpdate: true
