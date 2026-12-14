@@ -122,7 +122,7 @@
     },
     "notebooks/Bespoke_notebooks/CAREamics_Noise2Void_2D/configuration.yaml": {
       "category": "Bespoke_notebooks",
-      "latest_recorded_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.0",
+      "latest_recorded_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.1",
       "name": "Noise2Void (2D) - CAREamics",
       "notebook_version": "1.0.0",
       "releases": {
@@ -157,6 +157,41 @@
           "last_attempted_at": "2026-11-10T12:44:05Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
+        },
+        "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.1": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-14T11:05:50Z",
+              "image_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.1-amd64-candidate",
+              "last_attempted_at": "2026-12-14T20:38:57Z",
+              "lock_sha256": "ab2d652c4af557c931c4766e90872f8bff052dac33b0b25a515683661ac3fdc9",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "skipped",
+              "image_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.1-arm64-candidate",
+              "last_attempted_at": "2026-12-14T20:38:57Z",
+              "smoke_status": "skipped"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-14T12:10:44Z",
+              "image_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.1-gpu-candidate",
+              "last_attempted_at": "2026-12-14T20:38:57Z",
+              "lock_sha256": "ab2d652c4af557c931c4766e90872f8bff052dac33b0b25a515683661ac3fdc9",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "afc58717f66235c8e5ad7b4ea11eadb570f80272",
+          "docker_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.1",
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-14T20:38:57Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64"
+          ],
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49237452494"
         }
       }
     },
