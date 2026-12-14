@@ -77,8 +77,10 @@ jobs:
     
   check_keys:
     name: Check attributes/keys on modified configuration.yaml
-    if: ${{ needs.extract_changed_files.outputs.matrix != '' }} 
-    runs-on: [ubuntu-latest]
+    if: ${{ needs.extract_changed_files.outputs.matrix != '' }}
+    # Python 3.9 (setup-python below) has no build for Ubuntu 26.04, which
+    # ubuntu-latest now is, so this job stays on 24.04.
+    runs-on: [ubuntu-24.04]
     strategy:
       # put fail-fast as false if you want to see all results even if one fails,
       # fail-fast is true by default
