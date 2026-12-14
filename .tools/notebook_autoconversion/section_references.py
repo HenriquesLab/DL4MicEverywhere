@@ -15,6 +15,11 @@ References to removed sections are explained, and numbers that do not exist
 in the original notebook are marked as original numbering. The version log
 keeps its historical numbers and gets a note instead.
 
+A few runtime messages say which section they mean ("load <model_name> in
+section N" means the pre-trained weights section), and some original
+notebooks give the wrong number for it. For those messages only, the target
+is found by heading title instead (see MESSAGE_TARGETS).
+
 The converter image runs Python 3.9, so this file must stay compatible with it.
 """
 
@@ -41,6 +46,40 @@ SECTION_REFERENCE = re.compile(
 SEE_REFERENCE = re.compile(r'\((?P<see>see)\s+(?P<num>' + NUM + r')\s*\)', re.IGNORECASE)
 NUMBER_IN_EXPR = re.compile(NUM)
 RANGE_SEPARATORS = ('-', '\u2013', '\u2014', 'to')
+
+
+class MessageTarget(object):
+    """A runtime message whose wording names the section it means.
+
+    `message` finds the message in a code cell; its `num` group is the number
+    after "section". `title` matches the heading the message means.
+    """
+
+    def __init__(self, message, title):
+        self.message = re.compile(message, re.IGNORECASE)
+        self.title = re.compile(title, re.IGNORECASE)
+
+
+# Some original notebooks number these messages wrongly: StarDist 2D asks to
+# load a model "in section 3.3" (Data augmentation) for 3.4 (Using weights from
+# a pre-trained model as initial weights), and to check the parameters "in
+# Section 3.1" (Download a test dataset) for 3.2 (Setting main training
+# parameters). fnet 2D has no pre-trained weights section; its message means
+# 4.2 (Training from a previously saved model). Every other reference keeps
+# the exact number mapping.
+MESSAGE_TARGETS = (
+    MessageTarget(
+        r'\bload\s*["\']\s*\+\s*model_name\s*\+\s*["\']\s*in\s+section\s+(?P<num>' + NUM + r')(?![\w])',
+        r'pre-?trained model|initial weights|previously saved model',
+    ),
+    MessageTarget(
+        r'\bcheck\s+the\s+parameters\s+in\s+section\s+(?P<num>' + NUM + r')(?![\w])',
+        r'main training parameters',
+    ),
+)
+
+# A known message whose notebook has no heading with the title it means.
+NO_TARGET = object()
 
 
 def normalize(number):
@@ -71,6 +110,27 @@ def heading_number_lines(source):
 def heading_numbers(source):
     """Section numbers of the numbered heading lines in a Markdown source."""
     return [match.group(1) for _, match in heading_number_lines(source)]
+
+
+def heading_title(line, match):
+    """Plain title after the number of a heading line ("Data augmentation")."""
+    title = re.sub(r'<[^>]+>|[*_`#]', '', line[match.end(1):])
+    return re.sub(r'\s+', ' ', title).strip(' .-:')
+
+
+def source_heading_titles(cells):
+    """(original number, title) of every numbered heading, in document order.
+
+    Call it before sections are removed, like record_source_sections.
+    """
+    titles = []
+    for cell in cells:
+        if cell.cell_type != 'markdown':
+            continue
+        lines = cell.source.split('\n')
+        for line_index, match in heading_number_lines(cell.source):
+            titles.append((normalize(match.group(1)), heading_title(lines[line_index], match)))
+    return titles
 
 
 def record_source_sections(cells):
@@ -136,24 +196,36 @@ class ReferenceSummary(object):
         self.removed_dropped = 0
         self.unknown_marked = 0
         self.code_cells_skipped = 0
+        # (number in the original message, new number, title of the heading it means)
+        self.corrected = []
 
     def describe(self):
-        return (
+        text = (
             'Section references: {0} renumbered, {1} already correct, {2} to removed sections explained, '
             '{3} removed sections dropped from lists or ranges, {4} marked as original numbering, '
-            '{5} code cells skipped'.format(
+            '{5} code cells skipped, {6} corrected by heading title'.format(
                 self.renumbered, self.unchanged, self.removed_explained,
                 self.removed_dropped, self.unknown_marked, self.code_cells_skipped,
+                len(self.corrected),
             )
         )
+        if self.corrected:
+            text += ' ({0})'.format('; '.join(
+                'section {0} -> {1} "{2}"'.format(original, new, title)
+                for original, new, title in self.corrected
+            ))
+        return text
 
 
 class SectionReferenceRewriter(object):
-    def __init__(self, mapping, removed, originals):
+    def __init__(self, mapping, removed, originals, titles=None):
         self.mapping = dict(mapping)
         self.removed = set(removed)
         self.originals = list(dict.fromkeys(originals))
         self.known = set(self.originals)
+        # (original number, title) of the original headings, for MESSAGE_TARGETS.
+        # Without them every reference keeps the exact number mapping.
+        self.titles = list(titles or [])
         self.summary = ReferenceSummary()
 
     # -- single numbers -----------------------------------------------------
@@ -176,10 +248,72 @@ class SectionReferenceRewriter(object):
             if len(as_tuple(number)) == depth and low <= as_tuple(number) <= high and number in self.mapping
         ]
 
+    # -- messages that name their target (MESSAGE_TARGETS) --------------------
+
+    def _title_of(self, number):
+        return next((title for original, title in self.titles if original == number), '')
+
+    def _resolve_target(self, number, title):
+        """The original section a known message means, if not the one it names.
+
+        None: the number already points to a heading with the intended title.
+        NO_TARGET: the notebook has no such heading. Otherwise the original
+        number of that heading; if several match, one in the same top-level
+        section as the given number is preferred, then the first one.
+        """
+        key = normalize(number)
+        candidates = list(dict.fromkeys(original for original, text in self.titles if title.search(text)))
+        if key in candidates:
+            return None
+        if not candidates:
+            return NO_TARGET
+        same_part = [original for original in candidates if as_tuple(original)[0] == as_tuple(key)[0]]
+        return (same_part or candidates)[0]
+
+    def _message_targets(self, source, spans):
+        """{offset of the number: (number, target)} for known messages in a code cell.
+
+        A message counts only if both its start and its number are inside
+        string literals, so comments and shell lines keep the exact mapping.
+        """
+        if not self.titles:
+            return {}
+        strings = [(start, end) for start, end, kind in spans if kind == 'string']
+
+        def in_string(offset):
+            return any(start <= offset < end for start, end in strings)
+
+        targets = {}
+        for message_target in MESSAGE_TARGETS:
+            for match in message_target.message.finditer(source):
+                if not (in_string(match.start()) and in_string(match.start('num'))):
+                    continue
+                target = self._resolve_target(match.group('num'), message_target.title)
+                if target is not None:
+                    targets[match.start('num')] = (match.group('num'), target)
+        return targets
+
+    def _rewrite_message_target(self, keyword, gap, number, target):
+        if target is NO_TARGET:
+            self.summary.unknown_marked += 1
+            return annotate(keyword + gap + number, 'of the original ZeroCostDL4Mic notebook')
+        title = self._title_of(target)
+        corrected = render(target, number.endswith('.'))
+        new = self.mapping.get(target)
+        if new is None:
+            self.summary.removed_explained += 1
+            self.summary.corrected.append((number.rstrip('.'), '{0} (removed)'.format(target.rstrip('.')), title))
+            return annotate(keyword + gap + corrected, 'of the original Colab notebook, which DL4MicEverywhere does not need')
+        self.summary.corrected.append((number.rstrip('.'), new.rstrip('.'), title))
+        return keyword + gap + render(new, number.endswith('.'))
+
     # -- "section(s) <expr>" --------------------------------------------------
 
-    def _rewrite_section_reference(self, match):
+    def _rewrite_section_reference(self, match, targets=None):
         keyword, gap, expr = match.group('kw'), match.group('gap'), match.group('expr')
+        target = (targets or {}).get(match.start('expr'))
+        if target is not None and target[0] == expr:
+            return self._rewrite_message_target(keyword, gap, expr, target[1])
         numbers = NUMBER_IN_EXPR.findall(expr)
         separators = NUMBER_IN_EXPR.split(expr)[1:-1]
 
@@ -280,8 +414,13 @@ class SectionReferenceRewriter(object):
         self._count(number, new)
         return '({0} {1})'.format(see, render(new, number.endswith('.')))
 
-    def rewrite_text(self, text):
-        text = SECTION_REFERENCE.sub(self._rewrite_section_reference, text)
+    def rewrite_text(self, text, targets=None):
+        """Rewrite the references in a piece of text.
+
+        `targets` maps the offset of a known message's number in `text` to
+        (number, target), as found by _message_targets.
+        """
+        text = SECTION_REFERENCE.sub(lambda match: self._rewrite_section_reference(match, targets), text)
         return SEE_REFERENCE.sub(self._rewrite_see_reference, text)
 
     # -- cells ----------------------------------------------------------------
@@ -297,13 +436,20 @@ class SectionReferenceRewriter(object):
     def rewrite_code(self, source):
         if not (SECTION_REFERENCE.search(source) or SEE_REFERENCE.search(source)):
             return source
-        spans = string_and_comment_spans(source)
+        spans = string_and_comment_token_spans(source)
         if spans is None:
             self.summary.code_cells_skipped += 1
             return source
-        for start, end in sorted(spans, reverse=True):
-            source = source[:start] + self.rewrite_text(source[start:end]) + source[end:]
-        return source
+        targets = self._message_targets(source, spans)
+        pieces = []
+        last = 0
+        for start, end, _ in sorted(spans):
+            local = dict((offset - start, target) for offset, target in targets.items() if start <= offset < end)
+            pieces.append(source[last:start])
+            pieces.append(self.rewrite_text(source[start:end], local))
+            last = end
+        pieces.append(source[last:])
+        return ''.join(pieces)
 
 
 def annotate(reference, note):
@@ -328,6 +474,12 @@ def string_and_comment_spans(source):
     be tokenized, and are never rewritten. Returns None if the cell cannot be
     tokenized.
     """
+    spans = string_and_comment_token_spans(source)
+    return None if spans is None else [(start, end) for start, end, _ in spans]
+
+
+def string_and_comment_token_spans(source):
+    """Like string_and_comment_spans, as (start, end, 'string' or 'comment')."""
     lines = source.splitlines(True)
     masked_lines = []
     magic_rows = set()
@@ -362,15 +514,20 @@ def string_and_comment_spans(source):
             if token.type == tokenize.ERRORTOKEN and token.string.strip():
                 return None
             if token.type in kinds and token.start[0] not in magic_rows:
-                spans.append((absolute(token.start), absolute(token.end)))
+                kind = 'comment' if token.type == tokenize.COMMENT else 'string'
+                spans.append((absolute(token.start), absolute(token.end), kind))
     except (tokenize.TokenError, IndentationError, SyntaxError):
         return None
     return spans
 
 
-def rewrite_section_references(cells, mapping, removed, originals):
-    """Rewrite references in place (on the cells' sources) and return a summary."""
-    rewriter = SectionReferenceRewriter(mapping, removed, originals)
+def rewrite_section_references(cells, mapping, removed, originals, titles=None):
+    """Rewrite references in place (on the cells' sources) and return a summary.
+
+    `titles` comes from source_heading_titles. With it, the messages in
+    MESSAGE_TARGETS point to the heading their wording names.
+    """
+    rewriter = SectionReferenceRewriter(mapping, removed, originals, titles)
     in_version_log = False
     log_depth = None
     for cell in cells:

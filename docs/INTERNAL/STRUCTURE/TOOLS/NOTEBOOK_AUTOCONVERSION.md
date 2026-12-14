@@ -94,17 +94,33 @@ Using [`remove_section`](#remove_section), this function removes a given list of
 
 Keeps explicit section references in line with the renumbered headings. Without it, a message like "load the model in section 3.3" would still point to the original Colab number after section 2 is removed.
 
-1. `record_source_sections(cells)`: before any section is removed, stores the original number of each heading in its cell's metadata (`dl4me_source_sections`). A number directly followed by a letter (`# **3D-RCAN**`) is a title, not a section.
+1. `record_source_sections(cells)`: before any section is removed, stores the original number of each heading in its cell's metadata (`dl4me_source_sections`). A number directly followed by a letter (`# **3D-RCAN**`) is a title, not a section. `source_heading_titles(cells)`, also called before the removal, lists the original number and plain title of every heading.
 2. `build_section_map(cells, originals)`: after the removal, reads the new numbers back from the same cells, giving an exact `{original: new}` map and the set of removed sections, and deletes the metadata again. If a notebook repeats a heading number (Deep-STORM 2D has two `3.1.` headings), `remove_section_list` renumbers only one of them; the other is given the same new number here.
-3. `rewrite_section_references(cells, mapping, removed, originals)`: rewrites `section(s) N` (single numbers, lists such as `1 and 2`, ranges such as `1 - 4` or `1 to 4`, bold included) and `(see N)`:
+3. `rewrite_section_references(cells, mapping, removed, originals, titles)`: rewrites `section(s) N` (single numbers, lists such as `1 and 2`, ranges such as `1 - 4` or `1 to 4`, bold included) and `(see N)`:
     - a surviving section gets its new number;
     - a removed section is dropped from a list, a range is narrowed to the sections that remain, and a single reference becomes "section N of the original Colab notebook, which DL4MicEverywhere does not need";
     - a number that does not exist in the original notebook becomes "section N of the original ZeroCostDL4Mic notebook";
     - the version log (a heading containing "Version log" or "Changelog") is not rewritten; a note says its numbers refer to the original notebook.
 
-    In Markdown cells every line except headings is rewritten. In code cells only string literals and comments are rewritten, found with Python's `tokenize` (Python 3.9 in the converter image, later versions in tests); shell and magic lines (`!`, `%`) are never touched, and a cell that cannot be tokenized is left as it is. Numbers, version strings and text without the wordings above are never changed. A one-line summary is printed in the build log.
+    In Markdown cells every line except headings is rewritten. In code cells only string literals and comments are rewritten, found with Python's `tokenize` (Python 3.9 in the converter image, later versions in tests); shell and magic lines (`!`, `%`) are never touched, and a cell that cannot be tokenized is left as it is. Numbers, version strings and text without the wordings above are never changed.
 
-Tests: `.tools/python_tools/tests/test_section_references.py` (a synthetic fixture, plus the StarDist 2D, Noise2Void 2D and every other notebook stored in this repository when `nbformat` is installed).
+4. Messages that name their target (`MESSAGE_TARGETS`). Two runtime messages say which section they mean, and some original notebooks give the wrong number for it:
+
+    | Message (in a string literal) | Heading it means (title matches) |
+    |---|---|
+    | `load "+model_name+" in section N` (spaces and line breaks around `+` allowed) | `pre-?trained model`, `initial weights` or `previously saved model` |
+    | `check the parameters in Section N` | `main training parameters` |
+
+    StarDist 2D, for example, asks to load a model "in section 3.3" (Data augmentation) for 3.4 (Using weights from a pre-trained model as initial weights), and to check the parameters "in Section 3.1" (Download a test dataset) for 3.2 (Setting main training parameters); DecoNoising 2D has the same first mistake. fnet 2D asks to load a model "in section 3.3", which it does not have; it continues training in 4.2 (Training from a previously saved model). For these two messages only, when both the message's start and its number are inside string literals, the number is taken from the original heading whose title matches:
+    - if the given number's heading already matches, the exact mapping is used as for any other reference;
+    - otherwise the matching heading's new number is used (one in the same top-level section as the given number first, then the first in the notebook); if that heading was removed, the reference is explained as for any removed section;
+    - if no heading matches (3D-RCAN and DRMIME 2D have no section to load a model in), the given number is kept and marked as "of the original ZeroCostDL4Mic notebook".
+
+    The same wording in a comment, in a shell line or in Markdown, and every other reference, keeps the exact mapping. Without `titles` (for example when called directly with four arguments), every reference keeps the exact mapping.
+
+A one-line summary is printed in the build log, ending with each corrected message, for example `2 corrected by heading title (section 3.3 -> 2.4 "Using weights from a pre-trained model as initial weights"; section 3.1 -> 2.2 "Setting main training parameters")`.
+
+Tests: `.tools/python_tools/tests/test_section_references.py` (synthetic fixtures, plus the StarDist 2D, Noise2Void 2D, DecoNoising 2D, fnet 2D and every other notebook stored in this repository when `nbformat` is installed). One test converts every notebook with its configured `sections_to_remove` and checks that each of the two messages above points to a heading with the intended title, or is marked as original numbering when the notebook has no such heading.
 
 ## [transform.py](../../../../.tools/notebook_autoconversion/transform.py) <a name="transform.py"></a>
 
