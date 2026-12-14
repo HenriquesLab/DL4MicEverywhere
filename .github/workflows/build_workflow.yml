@@ -1,4 +1,8 @@
-name: Building Pyinstaller and Constructor
+# Builds the standalone launchers (PyInstaller) that release.yml attaches to
+# each GitHub release. The conda installers once built here were dropped: they
+# held no DL4MicEverywhere files, JupyterLab or notebooks, and their build had
+# failed on every release since 2.2.0.
+name: Build the standalone launchers
 on:
   # push:
   #   branches: [ main ]
@@ -18,19 +22,6 @@ jobs:
           # - os: macos-latest
           #   shell: bash -l {0}
     uses: ./.github/workflows/build_pyinstaller_aux.yml
-    with:
-      python-version: ${{ matrix.python-version }}
-      os: ${{ matrix.os }}
-      shell: ${{ matrix.shell }}
-  build-constructor:
-    strategy:
-      matrix:
-        python-version: ["3.6", "3.7", "3.8", "3.9", "3.10"]
-        os: [ubuntu-latest]
-        include:
-          - os: ubuntu-latest
-            shell: bash -l {0}
-    uses: ./.github/workflows/build_constructor_aux.yml
     with:
       python-version: ${{ matrix.python-version }}
       os: ${{ matrix.os }}

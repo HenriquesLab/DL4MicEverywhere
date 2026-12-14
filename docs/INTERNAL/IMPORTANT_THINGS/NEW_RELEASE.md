@@ -1,20 +1,24 @@
 # How to make a new release?
-Instead of the classic way of creating a new release:
 
-<img src="https://github.com/HenriquesLab/DL4MicEverywhere/blob/documentation/Wiki%20images/INTERNAL_DOCUMENTATION/Draft_new_release.png" alt="Regular draft new release." width="60%" height="60%" />
-
-You need to follow these steps to correctly create the release with the executable launcher uploaded within it:
-
-1. First, create a Markdown file in the CHANGELOG folder.
+1. First, merge a change that sets the new `version` in `construct.yaml` and adds a Markdown file to the CHANGELOG folder.
 
     * The name of the Markdown file should follow the version `X.X.X` format (e.g., `2.0.1.md`).
     * Everything you write in this file will appear in the release notes.
+    * The Docker image tags are computed from `version` in `construct.yaml`, and published tags are never replaced, so a new version is the only way merged fixes reach users.
 
-2. Next, create a new tag with the same version name as the one used in the CHANGELOG file. (Look below to know how to create the tag).
+2. Then create the release on GitHub with the regular **Draft a new release** form:
 
-3. Finally, push the commit with the newly created tag.
-    * This will trigger the CI process to create the release.
-    * Note: The CI will fail if the corresponding CHANGELOG file has not been created, so ensure the file is in place beforehand.
+    <img src="https://github.com/HenriquesLab/DL4MicEverywhere/blob/documentation/Wiki%20images/INTERNAL_DOCUMENTATION/Draft_new_release.png" alt="Regular draft new release." width="60%" height="60%" />
+
+    * Tag: the version (e.g., `2.0.1`), created on publish from `main`.
+    * Title: `DL4MicEverywhere v2.0.1`. Notes: paste the CHANGELOG file.
+    * Mark it as the latest release and publish it.
+
+3. Publishing starts the CI:
+    * **Build and push all Docker Images** and **Update repository version and docker tag on configuration files** rebuild and record every notebook image under the new version.
+    * The new tag starts **Build and publish ZIPs when release**, which builds the standalone launchers (Linux and Windows) and attaches them to the release. The title and notes you wrote are kept.
+
+Pushing the tag yourself (see below) also works for the launchers: the CI then creates the release, named `DL4MicEverywhere vX.X.X`, with the CHANGELOG file as its notes. The CI fails if that file does not exist. But GitHub does not start other workflows from a release that a workflow created with its own token, so in that case start **Build and push all Docker Images** and **Update repository version and docker tag on configuration files** by hand from the Actions tab.
 
 ## Create a tag on GitHub
 
