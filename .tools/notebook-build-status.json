@@ -2,7 +2,7 @@
   "notebooks": {
     "notebooks/Bespoke_notebooks/CAREamics_CARE_2D/configuration.yaml": {
       "category": "Bespoke_notebooks",
-      "latest_recorded_tag": "careamics_care_2d_zerocostdl4mic-b1.0.0-d2.3.0",
+      "latest_recorded_tag": "careamics_care_2d_zerocostdl4mic-b1.0.0-d2.3.1",
       "name": "CARE (2D) - CAREamics",
       "notebook_version": "1.0.0",
       "releases": {
@@ -37,6 +37,41 @@
           "last_attempted_at": "2026-11-10T12:10:06Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
+        },
+        "careamics_care_2d_zerocostdl4mic-b1.0.0-d2.3.1": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-14T14:03:32Z",
+              "image_tag": "careamics_care_2d_zerocostdl4mic-b1.0.0-d2.3.1-amd64-candidate",
+              "last_attempted_at": "2026-12-14T20:41:08Z",
+              "lock_sha256": "c62dc19431d6f3e5f7662a4aba2e747a677f6b0f15a0106be658ed40501d7972",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "skipped",
+              "image_tag": "careamics_care_2d_zerocostdl4mic-b1.0.0-d2.3.1-arm64-candidate",
+              "last_attempted_at": "2026-12-14T20:41:08Z",
+              "smoke_status": "skipped"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-14T14:39:08Z",
+              "image_tag": "careamics_care_2d_zerocostdl4mic-b1.0.0-d2.3.1-gpu-candidate",
+              "last_attempted_at": "2026-12-14T20:41:08Z",
+              "lock_sha256": "c62dc19431d6f3e5f7662a4aba2e747a677f6b0f15a0106be658ed40501d7972",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "afc58717f66235c8e5ad7b4ea11eadb570f80272",
+          "docker_tag": "careamics_care_2d_zerocostdl4mic-b1.0.0-d2.3.1",
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-14T20:41:08Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64"
+          ],
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49237452494"
         }
       }
     },
