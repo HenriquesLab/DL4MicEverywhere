@@ -10,7 +10,7 @@ on:
 jobs:
   update_configuration:
     name: Update configuration files with the manifest information from ZeroCostDL4Mic
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Clone DL4MicEverywhere repository
         uses: actions/checkout@v4

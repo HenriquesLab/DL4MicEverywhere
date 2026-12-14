@@ -4,7 +4,7 @@ Each workflow in SOURCES is copied to `.github/workflows/gh_hosted_<name>.yml`
 with these changes:
 
 * every self-hosted runner is replaced by a GitHub-hosted one
-  (`ubuntu-latest` for x86-64, `ubuntu-24.04-arm` for ARM64);
+  (`ubuntu-24.04` for x86-64, `ubuntu-24.04-arm` for ARM64);
 * calls to other self-hosted workflows point to their gh_hosted_ copies;
 * automatic triggers (push, release, schedule) are removed, so a copy only
   runs when started by hand and never alongside the self-hosted original;
@@ -40,8 +40,11 @@ SOURCES = {
     "verify_published_arm64_locks.yml": True,
 }
 
+# A fixed Ubuntu release, not ubuntu-latest: several jobs set up Python 3.9,
+# which setup-python does not provide for Ubuntu 26.04 (ubuntu-latest since
+# late 2026). The ARM64 runner is pinned the same way.
 RUNNERS = {
-    r"\[self-hosted, Ubuntu, NotDocker\]": "ubuntu-latest",
+    r"\[self-hosted, Ubuntu, NotDocker\]": "ubuntu-24.04",
     r"\[self-hosted, macOS, ARM64\]": "ubuntu-24.04-arm",
 }
 

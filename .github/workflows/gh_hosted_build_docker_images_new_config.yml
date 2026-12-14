@@ -21,7 +21,7 @@ permissions:
 jobs:
   get_arguments:
     name: Extract arguments from configuration
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       notebook_url: ${{ steps.notebook_url.outputs.result }}
       requirements_url: ${{ steps.requirements_url.outputs.result }}
@@ -179,7 +179,7 @@ jobs:
 
   build_amd64:
     name: Build Docker image on AMD64
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: get_arguments
     # Skipped when the final tag for this target is already published.
     if: ${{ needs.get_arguments.outputs.release_exists != 'true' }}
@@ -342,7 +342,7 @@ jobs:
 
   build_gpu:
     name: Build GPU Docker image on AMD64
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: get_arguments
     # Skipped when the final tag for this target is already published.
     if: ${{ needs.get_arguments.outputs.gpu_exists != 'true' }}
@@ -679,7 +679,7 @@ jobs:
     # failed (or were not built) are left out, and nothing is published when
     # none passed.
     if: ${{ always() && needs.get_arguments.result == 'success' && (needs.build_amd64.outputs.amd64_digest != '' || needs.build_arm64.outputs.arm64_digest != '') }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # Publication lock shared by every build workflow (hosted and self-hosted,
     # aux and new-config). It is per notebook, because <name>-latest is shared
     # by all its versions; the tag is checked again inside the lock.
@@ -775,7 +775,7 @@ jobs:
     # release itself exists (published now or in an earlier run), so there is
     # never a GPU-only version that the versions menu cannot show.
     if: ${{ always() && needs.get_arguments.result == 'success' && needs.build_gpu.outputs.gpu_digest != '' && (needs.publish_release.result == 'success' || needs.get_arguments.outputs.release_exists == 'true') }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # Publication lock for this GPU tag, shared by every build workflow; the
     # tag is checked again inside the lock.
     concurrency:
@@ -832,7 +832,9 @@ jobs:
 
   update_config:
     name: Update the versions on configurations
-    runs-on: [ubuntu-latest]
+    # Python 3.9 (setup-python below) has no build for Ubuntu 26.04, which
+    # ubuntu-latest now is, so this job stays on 24.04.
+    runs-on: [ubuntu-24.04]
     # Only when validated images were published under the release tag.
     if: ${{ always() && needs.publish_release.result == 'success' }}
     needs:
