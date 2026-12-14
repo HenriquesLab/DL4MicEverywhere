@@ -11,16 +11,15 @@ cite:
   text: Ounkomol, C., Seshamani, S., Maleckar, M.M. et al. Label-free prediction of three-dimensional fluorescence images from transmitted-light microscopy. Nat Methods 15, 917–920 (2018). https://doi.org/10.1038/s41592-018-0111-2
 config:
   dl4miceverywhere:
+    architectures: amd64
     cuda_version: 11.8.0
     cudnn_version: 8.6.0.163
     description: fnet_3D_DL4Mic is the conversion of the 3D fnet from ZeroCostDL4Mic.
-    dl4miceverywhere_version: 2.3.0
-    docker_hub_image: fnet_3d_zerocostdl4mic-z1.13.2-d2.3.0
+    dl4miceverywhere_version: 2.3.1
+    docker_hub_image: fnet_3d_zerocostdl4mic-z1.13.2-d2.3.1
     notebook_url: https://raw.githubusercontent.com/HenriquesLab/DL4MicEverywhere/335211c4edc1d43fdce664267431109fec32f142/notebooks/ZeroCostDL4Mic_notebooks/fnet_3D_DL4Mic/fnet_3D_ZeroCostDL4Mic.ipynb
     notebook_version: 1.13.2
     python_version: '3.7'
-    # No linux/arm64 image: its TensorFlow (< 2.10) has no aarch64 wheels.
-    architectures: amd64
     requirements_url: https://raw.githubusercontent.com/HenriquesLab/DL4MicEverywhere/335211c4edc1d43fdce664267431109fec32f142/notebooks/ZeroCostDL4Mic_notebooks/fnet_3D_DL4Mic/requirements.txt
     sections_to_remove: 1.1. 1.2. 2. 6.3.
     ubuntu_version: '22.04'
