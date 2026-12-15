@@ -2648,32 +2648,37 @@
         "yolov2_zerocostdl4mic-z1.13-d2.3.1": {
           "architectures": {
             "amd64": {
-              "build_status": "not_run",
+              "build_status": "success",
+              "generated_at": "2026-12-15T20:40:46Z",
               "image_tag": "yolov2_zerocostdl4mic-z1.13-d2.3.1-amd64-candidate",
-              "last_attempted_at": "2026-12-15T20:49:33Z",
-              "smoke_status": "not_run"
+              "last_attempted_at": "2026-12-15T21:00:52Z",
+              "lock_sha256": "258a25d65b3e12e84398e2af404918e7ef5f6996de71708ed6b9267edc33950e",
+              "smoke_status": "success"
             },
             "arm64": {
               "build_status": "not_supported",
               "image_tag": "",
-              "last_attempted_at": "2026-12-15T20:49:33Z",
+              "last_attempted_at": "2026-12-15T21:00:52Z",
               "smoke_status": "not_supported"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-15T20:47:17Z",
+              "generated_at": "2026-12-15T20:58:13Z",
               "image_tag": "yolov2_zerocostdl4mic-z1.13-d2.3.1-gpu-candidate",
-              "last_attempted_at": "2026-12-15T20:49:33Z",
+              "last_attempted_at": "2026-12-15T21:00:52Z",
               "lock_sha256": "258a25d65b3e12e84398e2af404918e7ef5f6996de71708ed6b9267edc33950e",
               "smoke_status": "success"
             }
           },
-          "commit_sha": "2f25ab9b9abb47e87736b432e8dadc34ac02ef7a",
+          "commit_sha": "5ecb4325eb59a4d13b7eaaf23ac389f2379682f7",
           "docker_tag": "yolov2_zerocostdl4mic-z1.13-d2.3.1",
-          "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-15T20:49:33Z",
-          "manifest_status": "skipped",
-          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49240248317"
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-15T21:00:52Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64"
+          ],
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49600478363"
         }
       }
     },
