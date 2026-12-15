@@ -2150,7 +2150,7 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/U-Net_3D_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "u-net_3d_zerocostdl4mic-z3.1.2-d2.3.0",
+      "latest_recorded_tag": "u-net_3d_zerocostdl4mic-z3.1.2-d2.3.1",
       "name": "U-Net (3D) - ZeroCostDL4Mic",
       "notebook_version": "3.1.2",
       "releases": {
@@ -2185,6 +2185,40 @@
           "last_attempted_at": "2026-11-10T12:21:44Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
+        },
+        "u-net_3d_zerocostdl4mic-z3.1.2-d2.3.1": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:32:31Z",
+              "image_tag": "u-net_3d_zerocostdl4mic-z3.1.2-d2.3.1-amd64-candidate",
+              "last_attempted_at": "2026-12-15T20:53:20Z",
+              "lock_sha256": "640d7dcf05aeeaa00603e1b413ef4a1b3b197c5898c779543d0a584fdc93ebc5",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:22:37Z",
+              "image_tag": "u-net_3d_zerocostdl4mic-z3.1.2-d2.3.1-arm64-candidate",
+              "last_attempted_at": "2026-12-15T20:53:20Z",
+              "lock_sha256": "59abebee50a7ec31d693f6e9b9cda51382c216445233f2c58452da5294193802",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:25:51Z",
+              "image_tag": "u-net_3d_zerocostdl4mic-z3.1.2-d2.3.1-gpu-candidate",
+              "last_attempted_at": "2026-12-15T20:53:20Z",
+              "lock_sha256": "640d7dcf05aeeaa00603e1b413ef4a1b3b197c5898c779543d0a584fdc93ebc5",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "5ecb4325eb59a4d13b7eaaf23ac389f2379682f7",
+          "docker_tag": "u-net_3d_zerocostdl4mic-z3.1.2-d2.3.1",
+          "gpu_manifest_status": "skipped",
+          "last_attempted_at": "2026-12-15T20:53:20Z",
+          "manifest_status": "failure",
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49600478363"
         }
       }
     },
