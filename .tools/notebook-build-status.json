@@ -495,9 +495,9 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-12-15T17:31:35Z",
+              "generated_at": "2026-12-14T20:50:33Z",
               "image_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.1-amd64-candidate",
-              "last_attempted_at": "2026-12-15T20:50:18Z",
+              "last_attempted_at": "2026-12-15T20:58:10Z",
               "lock_sha256": "66cc6ef23ebde5d7f1aee5294a0b8b293290ca50a852e8c85561cfba995fb6fe",
               "smoke_status": "success"
             },
@@ -511,19 +511,22 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-15T17:37:24Z",
+              "generated_at": "2026-12-14T21:19:33Z",
               "image_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.1-gpu-candidate",
-              "last_attempted_at": "2026-12-15T20:50:18Z",
+              "last_attempted_at": "2026-12-15T20:58:10Z",
               "lock_sha256": "66cc6ef23ebde5d7f1aee5294a0b8b293290ca50a852e8c85561cfba995fb6fe",
               "smoke_status": "success"
             }
           },
-          "commit_sha": "5ecb4325eb59a4d13b7eaaf23ac389f2379682f7",
+          "commit_sha": "2f25ab9b9abb47e87736b432e8dadc34ac02ef7a",
           "docker_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.1",
-          "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-15T20:50:18Z",
-          "manifest_status": "failure",
-          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49600478363"
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-15T20:58:10Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64"
+          ],
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49240248317"
         }
       }
     },
