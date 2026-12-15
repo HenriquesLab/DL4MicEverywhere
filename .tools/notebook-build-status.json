@@ -2033,7 +2033,7 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/YOLOv2_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "yolov2_zerocostdl4mic-z1.13-d2.3.0",
+      "latest_recorded_tag": "yolov2_zerocostdl4mic-z1.13-d2.3.1",
       "name": "YOLOv2 - ZeroCostDL4Mic",
       "notebook_version": "1.13",
       "releases": {
@@ -2067,6 +2067,36 @@
           "last_attempted_at": "2026-11-12T11:37:56Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/43020362083"
+        },
+        "yolov2_zerocostdl4mic-z1.13-d2.3.1": {
+          "architectures": {
+            "amd64": {
+              "build_status": "not_run",
+              "image_tag": "yolov2_zerocostdl4mic-z1.13-d2.3.1-amd64-candidate",
+              "last_attempted_at": "2026-12-15T20:49:33Z",
+              "smoke_status": "not_run"
+            },
+            "arm64": {
+              "build_status": "not_supported",
+              "image_tag": "",
+              "last_attempted_at": "2026-12-15T20:49:33Z",
+              "smoke_status": "not_supported"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T20:47:17Z",
+              "image_tag": "yolov2_zerocostdl4mic-z1.13-d2.3.1-gpu-candidate",
+              "last_attempted_at": "2026-12-15T20:49:33Z",
+              "lock_sha256": "258a25d65b3e12e84398e2af404918e7ef5f6996de71708ed6b9267edc33950e",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "2f25ab9b9abb47e87736b432e8dadc34ac02ef7a",
+          "docker_tag": "yolov2_zerocostdl4mic-z1.13-d2.3.1",
+          "gpu_manifest_status": "skipped",
+          "last_attempted_at": "2026-12-15T20:49:33Z",
+          "manifest_status": "skipped",
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49240248317"
         }
       }
     },
