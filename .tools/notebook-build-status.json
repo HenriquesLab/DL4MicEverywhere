@@ -1359,9 +1359,9 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-12-15T17:40:08Z",
+              "generated_at": "2026-12-15T01:37:50Z",
               "image_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.1-amd64-candidate",
-              "last_attempted_at": "2026-12-15T20:52:28Z",
+              "last_attempted_at": "2026-12-15T21:00:10Z",
               "lock_sha256": "98dad67858baaa61c32527480cae3df7fdfbf647e3c8a9ac3fb08c1a43deeb86",
               "smoke_status": "success"
             },
@@ -1375,19 +1375,22 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-15T17:49:56Z",
+              "generated_at": "2026-12-15T01:00:17Z",
               "image_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.1-gpu-candidate",
-              "last_attempted_at": "2026-12-15T20:52:28Z",
+              "last_attempted_at": "2026-12-15T21:00:10Z",
               "lock_sha256": "98dad67858baaa61c32527480cae3df7fdfbf647e3c8a9ac3fb08c1a43deeb86",
               "smoke_status": "success"
             }
           },
-          "commit_sha": "5ecb4325eb59a4d13b7eaaf23ac389f2379682f7",
+          "commit_sha": "2f25ab9b9abb47e87736b432e8dadc34ac02ef7a",
           "docker_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.1",
-          "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-15T20:52:28Z",
-          "manifest_status": "failure",
-          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49600478363"
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-15T21:00:10Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64"
+          ],
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49240248317"
         }
       }
     },
