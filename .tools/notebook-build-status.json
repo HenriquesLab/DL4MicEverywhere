@@ -445,7 +445,7 @@
     },
     "notebooks/Bespoke_notebooks/bioimageio-tensorflow/configuration.yaml": {
       "category": "Bespoke_notebooks",
-      "latest_recorded_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.0",
+      "latest_recorded_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.1",
       "name": "General BioImageIO notebook - TensorFlow",
       "notebook_version": "1.0.0",
       "releases": {
@@ -480,6 +480,40 @@
           "last_attempted_at": "2026-11-10T12:08:40Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
+        },
+        "load_bioimageio_tensorflow-b1.0.0-d2.3.1": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:31:35Z",
+              "image_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.1-amd64-candidate",
+              "last_attempted_at": "2026-12-15T20:50:18Z",
+              "lock_sha256": "66cc6ef23ebde5d7f1aee5294a0b8b293290ca50a852e8c85561cfba995fb6fe",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:29:12Z",
+              "image_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.1-arm64-candidate",
+              "last_attempted_at": "2026-12-15T20:50:18Z",
+              "lock_sha256": "18313baa4d8909937dd979926d8fd1a48ae4bcb6329be07a96a1891240594e04",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:37:24Z",
+              "image_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.1-gpu-candidate",
+              "last_attempted_at": "2026-12-15T20:50:18Z",
+              "lock_sha256": "66cc6ef23ebde5d7f1aee5294a0b8b293290ca50a852e8c85561cfba995fb6fe",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "5ecb4325eb59a4d13b7eaaf23ac389f2379682f7",
+          "docker_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.1",
+          "gpu_manifest_status": "skipped",
+          "last_attempted_at": "2026-12-15T20:50:18Z",
+          "manifest_status": "failure",
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49600478363"
         }
       }
     },
