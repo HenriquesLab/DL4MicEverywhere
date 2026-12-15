@@ -1017,7 +1017,7 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/DFCAN_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "dfcan_zerocostdl4mic-z1.14.1-d2.3.0",
+      "latest_recorded_tag": "dfcan_zerocostdl4mic-z1.14.1-d2.3.1",
       "name": "DFCAN - ZeroCostDL4Mic",
       "notebook_version": "1.14.1",
       "releases": {
@@ -1052,6 +1052,40 @@
           "last_attempted_at": "2026-11-10T12:27:14Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
+        },
+        "dfcan_zerocostdl4mic-z1.14.1-d2.3.1": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:26:51Z",
+              "image_tag": "dfcan_zerocostdl4mic-z1.14.1-d2.3.1-amd64-candidate",
+              "last_attempted_at": "2026-12-15T20:53:48Z",
+              "lock_sha256": "e7da074d5069322ad55e7cf9b2ae39c89ca8aa18446e28ae29e9a4f11d8fff3c",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:22:56Z",
+              "image_tag": "dfcan_zerocostdl4mic-z1.14.1-d2.3.1-arm64-candidate",
+              "last_attempted_at": "2026-12-15T20:53:48Z",
+              "lock_sha256": "ff6a6fd6114c5cf579d6094b6ceda9f7be6d91ede97f21711a0293b0db098c05",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:34:53Z",
+              "image_tag": "dfcan_zerocostdl4mic-z1.14.1-d2.3.1-gpu-candidate",
+              "last_attempted_at": "2026-12-15T20:53:48Z",
+              "lock_sha256": "e7da074d5069322ad55e7cf9b2ae39c89ca8aa18446e28ae29e9a4f11d8fff3c",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "5ecb4325eb59a4d13b7eaaf23ac389f2379682f7",
+          "docker_tag": "dfcan_zerocostdl4mic-z1.14.1-d2.3.1",
+          "gpu_manifest_status": "skipped",
+          "last_attempted_at": "2026-12-15T20:53:48Z",
+          "manifest_status": "failure",
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49600478363"
         }
       }
     },
