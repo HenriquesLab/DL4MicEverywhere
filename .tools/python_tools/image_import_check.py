@@ -12,6 +12,11 @@
 #    importing it, so an ImportError raised INSIDE an installed framework (a
 #    broken dependency, a missing shared library) is a failure, never "not
 #    installed". An absent framework is skipped, unless the notebook imports it.
+#    They are imported in the order the notebook first imports them (then any
+#    other installed one), because one process holds both: on x86_64,
+#    TensorFlow 2.12 followed by PyTorch 2.0 crashes the interpreter, while
+#    PyTorch first, as the pix2pix, CycleGAN, WGAN, DecoNoising and Detectron2
+#    notebooks do, works. A fixed order would fail images that work.
 # 2. Every import statement of the notebook(s) in the image (default:
 #    /home/*.ipynb), in notebook order, each one on its own so one failure does
 #    not hide the next. Imports inside a try: block only warn. A module that
@@ -154,11 +159,27 @@ def notebook_imports(path):
 
 # --- Checks -------------------------------------------------------------------
 
-def check_frameworks(required):
+def framework_order(statements):
+    """FRAMEWORKS in the order the notebooks first import them, then the others.
+
+    statements: [(path, [(statement, optional)], commands)] in notebook order.
+    """
+    labels = dict(FRAMEWORKS)
+    order = []
+    for _, found, _ in statements:
+        for statement, _ in found:
+            module = top_module(statement)
+            if module in labels and module not in order:
+                order.append(module)
+    order.extend(module for module, _ in FRAMEWORKS if module not in order)
+    return [(module, labels[module]) for module in order]
+
+
+def check_frameworks(required, frameworks=FRAMEWORKS):
     """Returns {module: {status, label, version, detail, traceback, required}}."""
     results = {}
     say("Deep-learning frameworks (import on CPU):")
-    for module, label in FRAMEWORKS:
+    for module, label in frameworks:
         entry = {"label": label, "status": "SKIP", "version": "", "detail": "",
                  "traceback": "", "required": module in required}
         results[module] = entry
@@ -276,7 +297,7 @@ def main(argv):
             if module in FRAMEWORK_MODULES and not optional:
                 required.setdefault(module, []).append(statement)
 
-    report["frameworks"] = check_frameworks(required)
+    report["frameworks"] = check_frameworks(required, framework_order(statements))
 
     for path, found, commands in statements:
         results = check_statements(found, commands)

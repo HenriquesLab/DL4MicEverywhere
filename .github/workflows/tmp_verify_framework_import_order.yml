@@ -1,0 +1,45 @@
+# TEMPORARY: verifies on the real images that the import order explains the
+# AMD64 smoke-test crash. Removed before the pull request is opened.
+name: "TEMP verify framework import order"
+
+on:
+  push:
+    branches: [claude/framework-import-order]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        tag:
+          - pix2pix_zerocostdl4mic-z1.17.7-d2.3.1-amd64-candidate
+          - cyclegan_zerocostdl4mic-z1.13.5-d2.3.1-amd64-candidate
+          - wgan_zerocostdl4mic-z1.15.1-d2.3.1-amd64-candidate
+          - deconoising_2d_zerocostdl4mic-z1.14.1-d2.3.1-amd64-candidate
+          - detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.1-amd64-candidate
+          - pix2pix_zerocostdl4mic-z1.17.7-d2.3.0
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull the image
+        run: docker pull "henriqueslab/dl4miceverywhere:${{ matrix.tag }}"
+      - name: PyTorch first, then TensorFlow (the notebooks' order)
+        run: |
+          status=0
+          docker run --rm "henriqueslab/dl4miceverywhere:${{ matrix.tag }}" \
+            python -c "import torch, tensorflow; print('torch', torch.__version__, 'then tensorflow', tensorflow.__version__, 'OK')" || status=$?
+          echo "RESULT torch-first exit=$status" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: TensorFlow first, then PyTorch (the old check's order)
+        run: |
+          status=0
+          docker run --rm "henriqueslab/dl4miceverywhere:${{ matrix.tag }}" \
+            python -c "import tensorflow, torch; print('tensorflow then torch OK')" || status=$?
+          echo "RESULT tf-first exit=$status" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The full post-build test with this branch's checker
+        run: |
+          status=0
+          bash .tools/bash_tools/post_build_test.sh "henriqueslab/dl4miceverywhere:${{ matrix.tag }}" 0 0 || status=$?
+          echo "RESULT post_build_test exit=$status" | tee -a "$GITHUB_STEP_SUMMARY"

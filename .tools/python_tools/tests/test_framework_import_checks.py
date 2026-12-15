@@ -52,6 +52,13 @@ BROKEN_TF = "raise ImportError('libtensorflow_framework.so.2: undefined symbol: 
 LOADER_ERROR_TORCH = "raise OSError('libcudart.so.12: cannot open shared object file: No such file or directory')\n"
 # A real segmentation fault in native code, as a broken framework library causes.
 CRASHING_TF = "import ctypes\nctypes.string_at(0)\n"
+# As on x86_64 with TensorFlow 2.12 and PyTorch 2.0 in one process: PyTorch
+# works when imported first and fails after TensorFlow (there, a segfault).
+TORCH_FAILS_AFTER_TF = ("import sys\n"
+                        "if 'tensorflow' in sys.modules:\n"
+                        "    raise ImportError('dl4me: torch imported after tensorflow')\n"
+                        "__version__ = '2.0.1'\n")
+TF_AND_TORCH_THAT_CONFLICT = {"tensorflow": "__version__ = '2.12.0'\n", "torch": TORCH_FAILS_AFTER_TF}
 
 
 def notebook(*cells):
@@ -142,6 +149,42 @@ class ImageImportCheckTests(unittest.TestCase):
         self.assertEqual(report["frameworks"]["tensorflow"]["version"], "2.19.0")
         self.assertIn("[OK] PyTorch 2.5.1 imports correctly.", result.stdout)
         self.assertIn("DL4ME_FRAMEWORKS: tensorflow=ok torch=ok", result.stdout)
+
+    def test_frameworks_are_imported_in_the_notebook_order(self):
+        # pix2pix, CycleGAN, WGAN, DecoNoising and Detectron2 import PyTorch
+        # before TensorFlow; the check must not fail them by importing in a
+        # fixed TensorFlow-first order.
+        result, report = self.check(
+            notebook("import torch\n", "import numpy as np\nimport tensorflow as tf\n"),
+            TF_AND_TORCH_THAT_CONFLICT)
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(report["frameworks"]["torch"]["status"], "OK")
+        self.assertEqual(report["frameworks"]["tensorflow"]["status"], "OK")
+        self.assertLess(result.stdout.index("[OK] PyTorch"), result.stdout.index("[OK] TensorFlow"))
+        # The summary line keeps its fixed order for the tools that parse it.
+        self.assertIn("DL4ME_FRAMEWORKS: tensorflow=ok torch=ok", result.stdout)
+
+    def test_an_order_that_breaks_in_the_notebook_still_fails(self):
+        result, report = self.check(notebook("import tensorflow as tf\nimport torch\n"),
+                                    TF_AND_TORCH_THAT_CONFLICT)
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertEqual(report["frameworks"]["torch"]["status"], "FAIL")
+        self.assertIn("torch imported after tensorflow", report["frameworks"]["torch"]["detail"])
+
+    def test_framework_order(self):
+        def order(*statements):
+            found = [(statement, False) for statement in statements]
+            return [module for module, _ in checker.framework_order([("nb.ipynb", found, [])])]
+
+        self.assertEqual(order("import json"), ["tensorflow", "torch"])
+        self.assertEqual(order("import torch.nn", "from tensorflow.keras import layers"), ["torch", "tensorflow"])
+        self.assertEqual(order("from tensorflow import keras", "import torch"), ["tensorflow", "torch"])
+        self.assertEqual(order("import torch"), ["torch", "tensorflow"])
+        # Across notebooks: the first one's order wins.
+        self.assertEqual(
+            [m for m, _ in checker.framework_order([("a.ipynb", [("import torch", False)], []),
+                                                     ("b.ipynb", [("import tensorflow", False)], [])])],
+            ["torch", "tensorflow"])
 
     def test_broken_stardist_import_fails_on_cpu_with_traceback(self):
         packages = {
