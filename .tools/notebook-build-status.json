@@ -1263,30 +1263,40 @@
         "diffusion_model_smlm_zerocostdl4mic-z1.12-d2.3.1": {
           "architectures": {
             "amd64": {
-              "build_status": "not_run",
+              "build_status": "success",
+              "generated_at": "2026-12-15T20:45:39Z",
               "image_tag": "diffusion_model_smlm_zerocostdl4mic-z1.12-d2.3.1-amd64-candidate",
-              "last_attempted_at": "2026-12-15T20:35:13Z",
-              "smoke_status": "not_run"
+              "last_attempted_at": "2026-12-15T20:49:33Z",
+              "lock_sha256": "19a995f1fd2b54a979401b9936bbb29cef5598c0084f4a82ce1a084ac72eb78a",
+              "smoke_status": "success"
             },
             "arm64": {
-              "build_status": "skipped",
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:23:12Z",
               "image_tag": "diffusion_model_smlm_zerocostdl4mic-z1.12-d2.3.1-arm64-candidate",
-              "last_attempted_at": "2026-12-15T20:35:13Z",
-              "smoke_status": "skipped"
+              "last_attempted_at": "2026-12-15T20:49:33Z",
+              "lock_sha256": "7df096da090caa023fdadc4f2ed224faced6ce0005ea6d6a183a4744d63b6922",
+              "smoke_status": "success"
             },
             "gpu": {
-              "build_status": "not_run",
+              "build_status": "success",
+              "generated_at": "2026-12-15T20:46:57Z",
               "image_tag": "diffusion_model_smlm_zerocostdl4mic-z1.12-d2.3.1-gpu-candidate",
-              "last_attempted_at": "2026-12-15T20:35:13Z",
-              "smoke_status": "not_run"
+              "last_attempted_at": "2026-12-15T20:49:33Z",
+              "lock_sha256": "19a995f1fd2b54a979401b9936bbb29cef5598c0084f4a82ce1a084ac72eb78a",
+              "smoke_status": "success"
             }
           },
-          "commit_sha": "2f25ab9b9abb47e87736b432e8dadc34ac02ef7a",
+          "commit_sha": "5ecb4325eb59a4d13b7eaaf23ac389f2379682f7",
           "docker_tag": "diffusion_model_smlm_zerocostdl4mic-z1.12-d2.3.1",
-          "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-15T20:35:13Z",
-          "manifest_status": "skipped",
-          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49240248317"
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-15T20:49:33Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49600478363"
         }
       }
     },
