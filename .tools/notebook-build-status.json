@@ -1981,30 +1981,40 @@
         "stardist_2d_zerocostdl4mic-z1.20.8-d2.3.1": {
           "architectures": {
             "amd64": {
-              "build_status": "not_run",
+              "build_status": "success",
+              "generated_at": "2026-12-15T20:50:57Z",
               "image_tag": "stardist_2d_zerocostdl4mic-z1.20.8-d2.3.1-amd64-candidate",
-              "last_attempted_at": "2026-12-15T20:43:45Z",
-              "smoke_status": "not_run"
+              "last_attempted_at": "2026-12-15T20:54:40Z",
+              "lock_sha256": "3c2ac18a0d9e43928bf9837a3cf538f13cb5b7120e7b383cb82b6114fba3efaa",
+              "smoke_status": "success"
             },
             "arm64": {
-              "build_status": "skipped",
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:23:46Z",
               "image_tag": "stardist_2d_zerocostdl4mic-z1.20.8-d2.3.1-arm64-candidate",
-              "last_attempted_at": "2026-12-15T20:43:45Z",
-              "smoke_status": "skipped"
+              "last_attempted_at": "2026-12-15T20:54:40Z",
+              "lock_sha256": "f49c67ab4353c21458be73b0c0b5edf80d4ea0f2d249df90eae004ec0a215e51",
+              "smoke_status": "success"
             },
             "gpu": {
-              "build_status": "not_run",
+              "build_status": "success",
+              "generated_at": "2026-12-15T20:51:47Z",
               "image_tag": "stardist_2d_zerocostdl4mic-z1.20.8-d2.3.1-gpu-candidate",
-              "last_attempted_at": "2026-12-15T20:43:45Z",
-              "smoke_status": "not_run"
+              "last_attempted_at": "2026-12-15T20:54:40Z",
+              "lock_sha256": "3c2ac18a0d9e43928bf9837a3cf538f13cb5b7120e7b383cb82b6114fba3efaa",
+              "smoke_status": "success"
             }
           },
-          "commit_sha": "2f25ab9b9abb47e87736b432e8dadc34ac02ef7a",
+          "commit_sha": "5ecb4325eb59a4d13b7eaaf23ac389f2379682f7",
           "docker_tag": "stardist_2d_zerocostdl4mic-z1.20.8-d2.3.1",
-          "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-15T20:43:45Z",
-          "manifest_status": "skipped",
-          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49240248317"
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-15T20:54:40Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49600478363"
         }
       }
     },
