@@ -746,9 +746,9 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-12-15T17:37:13Z",
+              "generated_at": "2026-12-14T21:33:17Z",
               "image_tag": "3d_rcan_zerocostdl4mic-z1.14.2-d2.3.1-amd64-candidate",
-              "last_attempted_at": "2026-12-15T20:50:44Z",
+              "last_attempted_at": "2026-12-15T20:58:41Z",
               "lock_sha256": "2ec8fb4557c98596d0f43b8f328058487f6af065773e972de363368a82bee5e5",
               "smoke_status": "success"
             },
@@ -762,19 +762,22 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-15T17:38:43Z",
+              "generated_at": "2026-12-14T23:05:03Z",
               "image_tag": "3d_rcan_zerocostdl4mic-z1.14.2-d2.3.1-gpu-candidate",
-              "last_attempted_at": "2026-12-15T20:50:44Z",
+              "last_attempted_at": "2026-12-15T20:58:41Z",
               "lock_sha256": "2ec8fb4557c98596d0f43b8f328058487f6af065773e972de363368a82bee5e5",
               "smoke_status": "success"
             }
           },
-          "commit_sha": "5ecb4325eb59a4d13b7eaaf23ac389f2379682f7",
+          "commit_sha": "2f25ab9b9abb47e87736b432e8dadc34ac02ef7a",
           "docker_tag": "3d_rcan_zerocostdl4mic-z1.14.2-d2.3.1",
-          "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-15T20:50:44Z",
-          "manifest_status": "failure",
-          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49600478363"
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-15T20:58:41Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64"
+          ],
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49240248317"
         }
       }
     },
