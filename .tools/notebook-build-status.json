@@ -1586,7 +1586,7 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/MaskRCNN_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "maskrcnn_zerocostdl4mic-z1.14.2-d2.3.0",
+      "latest_recorded_tag": "maskrcnn_zerocostdl4mic-z1.14.2-d2.3.1",
       "name": "MaskRCNN - ZeroCostDL4Mic",
       "notebook_version": "1.14.2",
       "releases": {
@@ -1621,6 +1621,40 @@
           "last_attempted_at": "2026-11-10T12:34:03Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
+        },
+        "maskrcnn_zerocostdl4mic-z1.14.2-d2.3.1": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:48:46Z",
+              "image_tag": "maskrcnn_zerocostdl4mic-z1.14.2-d2.3.1-amd64-candidate",
+              "last_attempted_at": "2026-12-15T20:55:40Z",
+              "lock_sha256": "aee05e76dc236bbd5a0c904c5364a9795d83d4aea493c0ca4d45662ea0ec778b",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:46:27Z",
+              "image_tag": "maskrcnn_zerocostdl4mic-z1.14.2-d2.3.1-arm64-candidate",
+              "last_attempted_at": "2026-12-15T20:55:40Z",
+              "lock_sha256": "635561a4d7067915812d848c2684030201786eca63621e54f8c2d4bd4fcaeb8b",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:54:32Z",
+              "image_tag": "maskrcnn_zerocostdl4mic-z1.14.2-d2.3.1-gpu-candidate",
+              "last_attempted_at": "2026-12-15T20:55:40Z",
+              "lock_sha256": "aee05e76dc236bbd5a0c904c5364a9795d83d4aea493c0ca4d45662ea0ec778b",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "5ecb4325eb59a4d13b7eaaf23ac389f2379682f7",
+          "docker_tag": "maskrcnn_zerocostdl4mic-z1.14.2-d2.3.1",
+          "gpu_manifest_status": "skipped",
+          "last_attempted_at": "2026-12-15T20:55:40Z",
+          "manifest_status": "failure",
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49600478363"
         }
       }
     },
