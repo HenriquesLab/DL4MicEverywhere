@@ -1550,7 +1550,7 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/Noise2Void_3D_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "noise2void_3d_zerocostdl4mic-z1.16.2-d2.3.0",
+      "latest_recorded_tag": "noise2void_3d_zerocostdl4mic-z1.16.2-d2.3.1",
       "name": "Noise2VOID (3D) - ZeroCostDL4Mic",
       "notebook_version": "1.16.2",
       "releases": {
@@ -1585,6 +1585,40 @@
           "last_attempted_at": "2026-11-10T12:20:40Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
+        },
+        "noise2void_3d_zerocostdl4mic-z1.16.2-d2.3.1": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:27:53Z",
+              "image_tag": "noise2void_3d_zerocostdl4mic-z1.16.2-d2.3.1-amd64-candidate",
+              "last_attempted_at": "2026-12-15T20:51:32Z",
+              "lock_sha256": "f4e40eacfe8698367468e136508591ade59226bc31fee08eac38c6c93a0a5952",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:24:10Z",
+              "image_tag": "noise2void_3d_zerocostdl4mic-z1.16.2-d2.3.1-arm64-candidate",
+              "last_attempted_at": "2026-12-15T20:51:32Z",
+              "lock_sha256": "ef6c09dbaa74f131593247bdad24e244b1bdd811139e330ee1b17f384434387b",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:42:51Z",
+              "image_tag": "noise2void_3d_zerocostdl4mic-z1.16.2-d2.3.1-gpu-candidate",
+              "last_attempted_at": "2026-12-15T20:51:32Z",
+              "lock_sha256": "f4e40eacfe8698367468e136508591ade59226bc31fee08eac38c6c93a0a5952",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "5ecb4325eb59a4d13b7eaaf23ac389f2379682f7",
+          "docker_tag": "noise2void_3d_zerocostdl4mic-z1.16.2-d2.3.1",
+          "gpu_manifest_status": "skipped",
+          "last_attempted_at": "2026-12-15T20:51:32Z",
+          "manifest_status": "failure",
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49600478363"
         }
       }
     },
