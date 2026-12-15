@@ -199,10 +199,10 @@
               "smoke_status": "success"
             },
             "arm64": {
-              "build_status": "skipped",
+              "build_status": "not_run",
               "image_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.1-arm64-candidate",
-              "last_attempted_at": "2026-12-14T20:42:36Z",
-              "smoke_status": "skipped"
+              "last_attempted_at": "2026-12-15T20:41:25Z",
+              "smoke_status": "not_run"
             },
             "gpu": {
               "build_status": "success",
@@ -213,15 +213,15 @@
               "smoke_status": "success"
             }
           },
-          "commit_sha": "afc58717f66235c8e5ad7b4ea11eadb570f80272",
+          "commit_sha": "2f25ab9b9abb47e87736b432e8dadc34ac02ef7a",
           "docker_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.1",
           "gpu_manifest_status": "success",
-          "last_attempted_at": "2026-12-14T20:42:36Z",
+          "last_attempted_at": "2026-12-15T20:41:25Z",
           "manifest_status": "success",
           "published_architectures": [
             "amd64"
           ],
-          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49237452494"
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49240248317"
         }
       }
     },
