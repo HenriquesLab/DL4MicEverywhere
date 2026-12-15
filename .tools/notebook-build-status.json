@@ -675,9 +675,9 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-12-15T17:42:16Z",
+              "generated_at": "2026-12-15T09:22:34Z",
               "image_tag": "sisr_metrics_calculation-e0.0.2-d2.3.1-amd64-candidate",
-              "last_attempted_at": "2026-12-15T20:56:03Z",
+              "last_attempted_at": "2026-12-15T21:02:59Z",
               "lock_sha256": "765e711505b7f11ff3c162c1b55e3f73e1b4d895a66ca63aea50c79811e31853",
               "smoke_status": "success"
             },
@@ -691,19 +691,22 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-15T17:47:08Z",
+              "generated_at": "2026-12-15T09:05:29Z",
               "image_tag": "sisr_metrics_calculation-e0.0.2-d2.3.1-gpu-candidate",
-              "last_attempted_at": "2026-12-15T20:56:03Z",
+              "last_attempted_at": "2026-12-15T21:02:59Z",
               "lock_sha256": "765e711505b7f11ff3c162c1b55e3f73e1b4d895a66ca63aea50c79811e31853",
               "smoke_status": "success"
             }
           },
-          "commit_sha": "5ecb4325eb59a4d13b7eaaf23ac389f2379682f7",
+          "commit_sha": "2f25ab9b9abb47e87736b432e8dadc34ac02ef7a",
           "docker_tag": "sisr_metrics_calculation-e0.0.2-d2.3.1",
-          "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-15T20:56:03Z",
-          "manifest_status": "failure",
-          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49600478363"
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-15T21:02:59Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64"
+          ],
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49240248317"
         }
       }
     },
