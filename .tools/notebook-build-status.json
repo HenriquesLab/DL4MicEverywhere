@@ -590,7 +590,7 @@
     },
     "notebooks/External_notebooks/SISR_Metric_Calculation/configuration.yaml": {
       "category": "External_notebooks",
-      "latest_recorded_tag": "sisr_metrics_calculation-e0.0.2-d2.3.0",
+      "latest_recorded_tag": "sisr_metrics_calculation-e0.0.2-d2.3.1",
       "name": "SISR_Metric_Calculation",
       "notebook_version": "0.0.2",
       "releases": {
@@ -654,6 +654,40 @@
           "last_attempted_at": "2026-11-10T16:57:04Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42832055205"
+        },
+        "sisr_metrics_calculation-e0.0.2-d2.3.1": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:42:16Z",
+              "image_tag": "sisr_metrics_calculation-e0.0.2-d2.3.1-amd64-candidate",
+              "last_attempted_at": "2026-12-15T20:56:03Z",
+              "lock_sha256": "765e711505b7f11ff3c162c1b55e3f73e1b4d895a66ca63aea50c79811e31853",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:37:27Z",
+              "image_tag": "sisr_metrics_calculation-e0.0.2-d2.3.1-arm64-candidate",
+              "last_attempted_at": "2026-12-15T20:56:03Z",
+              "lock_sha256": "1d8f803a64794ee9fc17f2061b7785c286dbaefc1bc416f32807e84c2b248961",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:47:08Z",
+              "image_tag": "sisr_metrics_calculation-e0.0.2-d2.3.1-gpu-candidate",
+              "last_attempted_at": "2026-12-15T20:56:03Z",
+              "lock_sha256": "765e711505b7f11ff3c162c1b55e3f73e1b4d895a66ca63aea50c79811e31853",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "5ecb4325eb59a4d13b7eaaf23ac389f2379682f7",
+          "docker_tag": "sisr_metrics_calculation-e0.0.2-d2.3.1",
+          "gpu_manifest_status": "skipped",
+          "last_attempted_at": "2026-12-15T20:56:03Z",
+          "manifest_status": "failure",
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49600478363"
         }
       }
     },
