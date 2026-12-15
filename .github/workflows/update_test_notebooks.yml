@@ -87,12 +87,10 @@ on:
 permissions:
   contents: write
 
-# Many notebooks can finish building at the same time during a matrix run.
-# Serialize only the tiny report-writing job so concurrent builds never race
-# while editing the shared JSON/Markdown files.
-concurrency:
-  group: notebook-image-status-${{ github.repository }}-${{ github.ref }}
-  cancel-in-progress: false
+# No concurrency group: during a release every notebook records its result at
+# about the same time, and GitHub keeps only one pending job per group, so the
+# others were cancelled and their results lost. Instead, the commit step below
+# records again on top of the latest report whenever another job pushed first.
 
 jobs:
   update_status:
@@ -125,54 +123,45 @@ jobs:
       - name: Install report generator dependency
         run: python -m pip install 'pyyaml==6.0.1'
 
-      - name: Record this publishing run
-        shell: bash
-        run: |
-          python .tools/python_tools/notebook_status.py --repo-root . record \
-            --config '${{ inputs.config_file }}' \
-            --docker-tag '${{ inputs.docker_tag }}' \
-            --amd64-build '${{ inputs.amd64_build }}' \
-            --amd64-smoke '${{ inputs.amd64_smoke }}' \
-            --amd64-generated-at '${{ inputs.amd64_generated_at }}' \
-            --gpu-build '${{ inputs.gpu_build }}' \
-            --gpu-smoke '${{ inputs.gpu_smoke }}' \
-            --gpu-generated-at '${{ inputs.gpu_generated_at }}' \
-            --arm64-build '${{ inputs.arm64_build }}' \
-            --arm64-smoke '${{ inputs.arm64_smoke }}' \
-            --arm64-generated-at '${{ inputs.arm64_generated_at }}' \
-            --multi-manifest '${{ inputs.multi_manifest }}' \
-            --amd64-manifest '${{ inputs.amd64_manifest }}' \
-            --arm64-manifest '${{ inputs.arm64_manifest }}' \
-            --release-manifest '${{ inputs.release_manifest }}' \
-            --release-scope '${{ inputs.release_scope }}' \
-            --gpu-manifest '${{ inputs.gpu_manifest }}' \
-            --arm64-supported '${{ inputs.arm64_supported }}' \
-            --amd64-lock-sha256 '${{ inputs.amd64_lock_sha256 }}' \
-            --arm64-lock-sha256 '${{ inputs.arm64_lock_sha256 }}' \
-            --attempted-at "$(date -u +'%Y-%m-%dT%H:%M:%SZ')" \
-            --run-url '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}' \
-            --commit-sha '${{ github.sha }}'
-          python .tools/python_tools/notebook_status.py --repo-root . render
-
-      - name: Commit automated status report
+      - name: Record this publishing run and commit the report
         shell: bash
         env:
           TARGET_BRANCH: ${{ steps.target.outputs.branch }}
         run: |
+          set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add .tools/notebook-build-status.json .tools/test-notebooks.md
-          if git diff --cached --quiet; then
-            echo "Notebook image status is already up to date."
-            exit 0
-          fi
-          git commit -m "GitHub Action - Update notebook image status"
-
-          # Status writers are serialized, but another maintenance workflow may
-          # have committed unrelated files while the images were building.
-          # Rebase once before retrying rather than dropping the test evidence.
-          if git push origin "HEAD:$TARGET_BRANCH"; then
-            exit 0
-          fi
-          git pull --rebase origin "$TARGET_BRANCH"
-          git push origin "HEAD:$TARGET_BRANCH"
+          # The same time on every attempt.
+          export ATTEMPTED_AT="$(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+          record_status() {
+            python .tools/python_tools/notebook_status.py --repo-root . record \
+              --config '${{ inputs.config_file }}' \
+              --docker-tag '${{ inputs.docker_tag }}' \
+              --amd64-build '${{ inputs.amd64_build }}' \
+              --amd64-smoke '${{ inputs.amd64_smoke }}' \
+              --amd64-generated-at '${{ inputs.amd64_generated_at }}' \
+              --gpu-build '${{ inputs.gpu_build }}' \
+              --gpu-smoke '${{ inputs.gpu_smoke }}' \
+              --gpu-generated-at '${{ inputs.gpu_generated_at }}' \
+              --arm64-build '${{ inputs.arm64_build }}' \
+              --arm64-smoke '${{ inputs.arm64_smoke }}' \
+              --arm64-generated-at '${{ inputs.arm64_generated_at }}' \
+              --multi-manifest '${{ inputs.multi_manifest }}' \
+              --amd64-manifest '${{ inputs.amd64_manifest }}' \
+              --arm64-manifest '${{ inputs.arm64_manifest }}' \
+              --release-manifest '${{ inputs.release_manifest }}' \
+              --release-scope '${{ inputs.release_scope }}' \
+              --gpu-manifest '${{ inputs.gpu_manifest }}' \
+              --arm64-supported '${{ inputs.arm64_supported }}' \
+              --amd64-lock-sha256 '${{ inputs.amd64_lock_sha256 }}' \
+              --arm64-lock-sha256 '${{ inputs.arm64_lock_sha256 }}' \
+              --attempted-at "$ATTEMPTED_AT" \
+              --run-url '${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}' \
+              --commit-sha '${{ github.sha }}'
+            python .tools/python_tools/notebook_status.py --repo-root . render
+          }
+          export -f record_status
+          # Records on top of the latest report, commits and pushes; when another
+          # job pushed first, it starts again from the new report.
+          bash .tools/bash_tools/commit_status_report.sh "$TARGET_BRANCH" \
+            "GitHub Action - Update notebook image status" record_status

@@ -129,9 +129,12 @@ detecting images published outside the normal workflow.
 
 ## Concurrent builds
 
-`Build and push all Docker Images` can finish many notebook builds at almost the same time. The expensive builds remain
-parallel. Only the small final report-writing workflow is serialized using a repository/ref-specific GitHub Actions
-concurrency group. This prevents simultaneous jobs from racing while modifying the shared JSON and Markdown files.
+`Build and push all Docker Images` can finish many notebook builds at almost the same time, and each one records its
+result in the shared JSON and Markdown files. The report-writing jobs do not use a concurrency group: GitHub keeps only
+one pending job per group and cancels the others, which lost results. Instead,
+`.tools/bash_tools/commit_status_report.sh` records on top of the latest report, commits and pushes. When another
+job pushed first, it starts again from the new report, so every result is kept and nothing has to be merged. The
+weekly Docker Hub sync commits the same way.
 
 ## Manual commands
 
