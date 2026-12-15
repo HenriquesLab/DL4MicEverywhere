@@ -7,23 +7,26 @@
 # Used by .tools/bash_tools/post_build_test.sh (CI smoke tests and the launcher)
 # and by .tools/python_tools/build_and_test_images.py (local image testing).
 #
-# 1. Deep-learning frameworks (TensorFlow, PyTorch). Whether a framework is
-#    installed is decided with importlib.util.find_spec(), separately from
-#    importing it, so an ImportError raised INSIDE an installed framework (a
-#    broken dependency, a missing shared library) is a failure, never "not
-#    installed". An absent framework is skipped, unless the notebook imports it.
-#    They are imported in the order the notebook first imports them (then any
-#    other installed one), because one process holds both: on x86_64,
-#    TensorFlow 2.12 followed by PyTorch 2.0 crashes the interpreter, while
-#    PyTorch first, as the pix2pix, CycleGAN, WGAN, DecoNoising and Detectron2
-#    notebooks do, works. A fixed order would fail images that work.
-# 2. Every import statement of the notebook(s) in the image (default:
+# 1. Every import statement of the notebook(s) in the image (default:
 #    /home/*.ipynb), in notebook order, each one on its own so one failure does
 #    not hide the next. Imports inside a try: block only warn. A module that
 #    is not in the image only warns when the notebook still has its own
 #    install/download commands (!pip install, !git clone, !wget ...), which are
 #    expected to provide it at run time (this is not verified). Anything else
 #    that fails is an error, reported with its traceback.
+#    They run first, in one process, in the notebook's order, because the order
+#    in which libraries load can decide whether they work: on x86_64,
+#    TensorFlow 2.12 followed by PyTorch 2.0 crashes the interpreter, while
+#    PyTorch first works. The pix2pix, CycleGAN, WGAN, DecoNoising and
+#    Detectron2 notebooks load PyTorch first (directly, or through lpips or
+#    detectron2), and a check that imported TensorFlow first failed them.
+# 2. Deep-learning frameworks (TensorFlow, PyTorch). Whether a framework is
+#    installed is decided with importlib.util.find_spec(), separately from
+#    importing it, so an ImportError raised INSIDE an installed framework (a
+#    broken dependency, a missing shared library) is a failure, never "not
+#    installed". An absent framework is skipped, unless the notebook imports it.
+#    A framework the notebook loaded is already imported by then; any other
+#    installed one is imported now.
 #
 # Output: readable [OK]/[SKIP]/[WARN]/[FAIL] lines, a "DL4ME_FRAMEWORKS:" line
 # (name=ok|absent|failed) and a "DL4ME_IMPORT_REPORT:" JSON line.
@@ -159,27 +162,11 @@ def notebook_imports(path):
 
 # --- Checks -------------------------------------------------------------------
 
-def framework_order(statements):
-    """FRAMEWORKS in the order the notebooks first import them, then the others.
-
-    statements: [(path, [(statement, optional)], commands)] in notebook order.
-    """
-    labels = dict(FRAMEWORKS)
-    order = []
-    for _, found, _ in statements:
-        for statement, _ in found:
-            module = top_module(statement)
-            if module in labels and module not in order:
-                order.append(module)
-    order.extend(module for module, _ in FRAMEWORKS if module not in order)
-    return [(module, labels[module]) for module in order]
-
-
-def check_frameworks(required, frameworks=FRAMEWORKS):
+def check_frameworks(required):
     """Returns {module: {status, label, version, detail, traceback, required}}."""
     results = {}
     say("Deep-learning frameworks (import on CPU):")
-    for module, label in frameworks:
+    for module, label in FRAMEWORKS:
         entry = {"label": label, "status": "SKIP", "version": "", "detail": "",
                  "traceback": "", "required": module in required}
         results[module] = entry
@@ -246,7 +233,6 @@ def check_statements(statements, install_commands):
 def report_statements(path, results, install_commands):
     failed = [x for x in results if x["classification"] == "required_missing_or_broken"]
     warned = [x for x in results if not x["ok"] and x not in failed]
-    say("")
     say("Notebook imports (%s):" % path)
     say("  [OK] %d of %d import statements work." % (len(results) - len(failed) - len(warned), len(results)))
     for item in warned:
@@ -297,12 +283,15 @@ def main(argv):
             if module in FRAMEWORK_MODULES and not optional:
                 required.setdefault(module, []).append(statement)
 
-    report["frameworks"] = check_frameworks(required, framework_order(statements))
-
+    # The notebook's imports first, in its order (see 1. at the top), then the
+    # frameworks.
     for path, found, commands in statements:
         results = check_statements(found, commands)
         report["imports"].extend(results)
         report_statements(path, results, commands)
+        say("")
+
+    report["frameworks"] = check_frameworks(required)
 
     if not paths:
         report["errors"].append("No notebook (*.ipynb) was found in /home, so its imports cannot be checked.")
