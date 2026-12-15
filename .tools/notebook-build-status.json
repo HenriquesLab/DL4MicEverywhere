@@ -519,7 +519,7 @@
     },
     "notebooks/External_notebooks/FRUNet-Exosomes/configuration.yaml": {
       "category": "External_notebooks",
-      "latest_recorded_tag": "frunet_tem_exosomes_sev-e1.0.0-d2.3.0",
+      "latest_recorded_tag": "frunet_tem_exosomes_sev-e1.0.0-d2.3.1",
       "name": "FRUNet-Exosomes",
       "notebook_version": "1.0.0",
       "releases": {
@@ -553,6 +553,38 @@
           "last_attempted_at": "2026-11-10T12:28:24Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
+        },
+        "frunet_tem_exosomes_sev-e1.0.0-d2.3.1": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:30:57Z",
+              "image_tag": "frunet_tem_exosomes_sev-e1.0.0-d2.3.1-amd64-candidate",
+              "last_attempted_at": "2026-12-15T20:51:18Z",
+              "lock_sha256": "b83b03fca522fd244ea51b194d444fb0f4f375cc11fe103d0efdd6da51dabd64",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "not_supported",
+              "image_tag": "",
+              "last_attempted_at": "2026-12-15T20:51:18Z",
+              "smoke_status": "not_supported"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T17:33:14Z",
+              "image_tag": "frunet_tem_exosomes_sev-e1.0.0-d2.3.1-gpu-candidate",
+              "last_attempted_at": "2026-12-15T20:51:18Z",
+              "lock_sha256": "b83b03fca522fd244ea51b194d444fb0f4f375cc11fe103d0efdd6da51dabd64",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "5ecb4325eb59a4d13b7eaaf23ac389f2379682f7",
+          "docker_tag": "frunet_tem_exosomes_sev-e1.0.0-d2.3.1",
+          "gpu_manifest_status": "skipped",
+          "last_attempted_at": "2026-12-15T20:51:18Z",
+          "manifest_status": "failure",
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49600478363"
         }
       }
     },
