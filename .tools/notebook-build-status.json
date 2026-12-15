@@ -836,7 +836,7 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/DRMIME_2D_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.0",
+      "latest_recorded_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.1",
       "name": "DRMIME - ZeroCostDL4Mic",
       "notebook_version": "1.14.2",
       "releases": {
@@ -871,6 +871,34 @@
           "last_attempted_at": "2026-11-10T12:25:05Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
+        },
+        "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.1": {
+          "architectures": {
+            "amd64": {
+              "build_status": "not_run",
+              "image_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.1-amd64-candidate",
+              "last_attempted_at": "2026-12-15T20:38:33Z",
+              "smoke_status": "not_run"
+            },
+            "arm64": {
+              "build_status": "skipped",
+              "image_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.1-arm64-candidate",
+              "last_attempted_at": "2026-12-15T20:38:33Z",
+              "smoke_status": "skipped"
+            },
+            "gpu": {
+              "build_status": "not_run",
+              "image_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.1-gpu-candidate",
+              "last_attempted_at": "2026-12-15T20:38:33Z",
+              "smoke_status": "not_run"
+            }
+          },
+          "commit_sha": "2f25ab9b9abb47e87736b432e8dadc34ac02ef7a",
+          "docker_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.1",
+          "gpu_manifest_status": "skipped",
+          "last_attempted_at": "2026-12-15T20:38:33Z",
+          "manifest_status": "skipped",
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49240248317"
         }
       }
     },
