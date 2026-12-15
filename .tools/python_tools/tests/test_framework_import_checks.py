@@ -154,7 +154,7 @@ class ImageImportCheckTests(unittest.TestCase):
         # CycleGAN, WGAN and DecoNoising import PyTorch before TensorFlow; a
         # check that imported TensorFlow first failed their working images.
         result, report = self.check(
-            notebook("import torch\n", "import numpy as np\nimport tensorflow as tf\n"),
+            notebook("import torch\n", "import json\nimport tensorflow as tf\n"),
             TF_AND_TORCH_THAT_CONFLICT)
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertEqual(report["frameworks"]["torch"]["status"], "OK")
