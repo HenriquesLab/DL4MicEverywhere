@@ -2089,36 +2089,36 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-12-14T15:18:34Z",
+              "generated_at": "2026-12-15T08:10:03Z",
               "image_tag": "stardist_3d_zerocostdl4mic-z1.15.5-d2.3.1-amd64-candidate",
-              "last_attempted_at": "2026-12-14T20:42:10Z",
+              "last_attempted_at": "2026-12-15T20:54:59Z",
               "lock_sha256": "38652cd065041ec45280c35a0759532c493c7d704903806af18e765434a2d6b3",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "skipped",
               "image_tag": "stardist_3d_zerocostdl4mic-z1.15.5-d2.3.1-arm64-candidate",
-              "last_attempted_at": "2026-12-14T20:42:10Z",
+              "last_attempted_at": "2026-12-15T20:54:59Z",
               "smoke_status": "skipped"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-14T15:49:24Z",
+              "generated_at": "2026-12-15T12:39:38Z",
               "image_tag": "stardist_3d_zerocostdl4mic-z1.15.5-d2.3.1-gpu-candidate",
-              "last_attempted_at": "2026-12-14T20:42:10Z",
+              "last_attempted_at": "2026-12-15T20:54:59Z",
               "lock_sha256": "38652cd065041ec45280c35a0759532c493c7d704903806af18e765434a2d6b3",
               "smoke_status": "success"
             }
           },
-          "commit_sha": "afc58717f66235c8e5ad7b4ea11eadb570f80272",
+          "commit_sha": "2f25ab9b9abb47e87736b432e8dadc34ac02ef7a",
           "docker_tag": "stardist_3d_zerocostdl4mic-z1.15.5-d2.3.1",
           "gpu_manifest_status": "success",
-          "last_attempted_at": "2026-12-14T20:42:10Z",
-          "manifest_status": "success",
+          "last_attempted_at": "2026-12-15T20:54:59Z",
+          "manifest_status": "failure",
           "published_architectures": [
             "amd64"
           ],
-          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49237452494"
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49240248317"
         }
       }
     },
