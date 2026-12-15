@@ -1642,7 +1642,7 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/WGAN_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "wgan_zerocostdl4mic-z1.15.1-d2.3.0",
+      "latest_recorded_tag": "wgan_zerocostdl4mic-z1.15.1-d2.3.1",
       "name": "WGAN - ZeroCostDL4Mic",
       "notebook_version": "1.15.1",
       "releases": {
@@ -1677,6 +1677,38 @@
           "last_attempted_at": "2026-11-10T12:35:09Z",
           "manifest_status": "success",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/42623744029"
+        },
+        "wgan_zerocostdl4mic-z1.15.1-d2.3.1": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T03:49:36Z",
+              "image_tag": "wgan_zerocostdl4mic-z1.15.1-d2.3.1-amd64-candidate",
+              "last_attempted_at": "2026-12-15T03:54:12Z",
+              "lock_sha256": "fdd5c60f0ee66142dc516e3d1b90315592d30040f8a17b7197c15a9f981302db",
+              "smoke_status": "failure"
+            },
+            "arm64": {
+              "build_status": "skipped",
+              "image_tag": "wgan_zerocostdl4mic-z1.15.1-d2.3.1-arm64-candidate",
+              "last_attempted_at": "2026-12-15T03:54:12Z",
+              "smoke_status": "skipped"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-15T02:41:06Z",
+              "image_tag": "wgan_zerocostdl4mic-z1.15.1-d2.3.1-gpu-candidate",
+              "last_attempted_at": "2026-12-15T03:54:12Z",
+              "lock_sha256": "fdd5c60f0ee66142dc516e3d1b90315592d30040f8a17b7197c15a9f981302db",
+              "smoke_status": "failure"
+            }
+          },
+          "commit_sha": "2f25ab9b9abb47e87736b432e8dadc34ac02ef7a",
+          "docker_tag": "wgan_zerocostdl4mic-z1.15.1-d2.3.1",
+          "gpu_manifest_status": "skipped",
+          "last_attempted_at": "2026-12-15T03:54:12Z",
+          "manifest_status": "skipped",
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49240248317"
         }
       }
     },
