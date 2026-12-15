@@ -14,6 +14,16 @@ on:
 permissions:
   contents: write
 
+# One run of all the images at a time, self-hosted or GitHub-hosted (the
+# generated gh_hosted_ copy has the same group). Two runs at once build every
+# image twice and race to publish the same tags: on 2026-12-15 the
+# GitHub-hosted run was refused for 17 notebooks the self-hosted run had just
+# published. A run started while another runs waits for it, so cancel the
+# running one first to switch runners.
+concurrency:
+  group: dl4me-build-all-docker-images
+  cancel-in-progress: false
+
 jobs:
   list_configs:
     name: Get the list of configuration files on the repository

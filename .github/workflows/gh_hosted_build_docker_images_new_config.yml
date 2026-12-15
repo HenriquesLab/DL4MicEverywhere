@@ -214,6 +214,13 @@ jobs:
           docker image prune --all --force || true
           df -h /
 
+      - name: Make sure Docker is running
+        # On a self-hosted runner Docker can be down: the macOS ARM64 runner
+        # runs it inside Colima, which does not come back by itself after the
+        # Mac restarts. Start it, or stop here with a clear message.
+        shell: bash
+        run: bash .tools/bash_tools/ensure_docker_daemon.sh
+
       - name: Set up Python for dependency lock validation
         uses: actions/setup-python@v5
         with:
@@ -376,6 +383,13 @@ jobs:
             /usr/local/share/powershell /usr/local/share/chromium /opt/az /opt/microsoft || true
           docker image prune --all --force || true
           df -h /
+
+      - name: Make sure Docker is running
+        # On a self-hosted runner Docker can be down: the macOS ARM64 runner
+        # runs it inside Colima, which does not come back by itself after the
+        # Mac restarts. Start it, or stop here with a clear message.
+        shell: bash
+        run: bash .tools/bash_tools/ensure_docker_daemon.sh
 
       - name: Set up Python for dependency lock validation
         uses: actions/setup-python@v5
@@ -543,6 +557,13 @@ jobs:
           docker image prune --all --force || true
           df -h /
 
+      - name: Make sure Docker is running
+        # On a self-hosted runner Docker can be down: the macOS ARM64 runner
+        # runs it inside Colima, which does not come back by itself after the
+        # Mac restarts. Start it, or stop here with a clear message.
+        shell: bash
+        run: bash .tools/bash_tools/ensure_docker_daemon.sh
+
       - name: Set up Python for dependency lock validation
         uses: actions/setup-python@v5
         with:
@@ -675,10 +696,14 @@ jobs:
       - get_arguments
       - build_amd64
       - build_arm64
-    # Only digests whose smoke test passed are promoted: architectures that
-    # failed (or were not built) are left out, and nothing is published when
-    # none passed.
-    if: ${{ always() && needs.get_arguments.result == 'success' && (needs.build_amd64.outputs.amd64_digest != '' || needs.build_arm64.outputs.arm64_digest != '') }}
+    # Only a complete release is published: every architecture the
+    # configuration lists (amd64, and arm64 unless its `architectures` key
+    # leaves it out) needs a digest whose smoke test passed. A release that
+    # misses one would move <name>-latest away from a working image for those
+    # computers, and could never be completed, because a published version tag
+    # is never changed. When one is missing nothing is published and the
+    # previous release stays current.
+    if: ${{ always() && needs.get_arguments.result == 'success' && needs.build_amd64.outputs.amd64_digest != '' && (needs.get_arguments.outputs.arm64_supported != 'true' || needs.build_arm64.outputs.arm64_digest != '') }}
     runs-on: ubuntu-24.04
     # Publication lock shared by every build workflow (hosted and self-hosted,
     # aux and new-config). It is per notebook, because <name>-latest is shared
@@ -712,16 +737,26 @@ jobs:
           LATEST_TAG: ${{ needs.get_arguments.outputs.latest_tag }}
           AMD64_DIGEST: ${{ needs.build_amd64.outputs.amd64_digest }}
           ARM64_DIGEST: ${{ needs.build_arm64.outputs.arm64_digest }}
+          ARM64_SUPPORTED: ${{ needs.get_arguments.outputs.arm64_supported }}
         run: |
           set -euo pipefail
           digest_pattern='^sha256:[0-9a-f]{64}$'
+          # Every architecture of the release, checked again here (see the job's
+          # `if`): amd64 always, arm64 unless the configuration leaves it out.
+          required=(amd64)
+          if [ "$ARM64_SUPPORTED" = true ]; then required+=(arm64); fi
           sources=()
           digest_args=()
           published=()
-          for arch in amd64 arm64; do
-            var="${arch^^}_DIGEST"
-            digest="${!var}"
-            [ -n "$digest" ] || continue
+          for arch in "${required[@]}"; do
+            case "$arch" in
+              amd64) digest="$AMD64_DIGEST" ;;
+              arm64) digest="$ARM64_DIGEST" ;;
+            esac
+            if [ -z "$digest" ]; then
+              echo "::error::No validated $arch image, so the release would be incomplete. Nothing is published: the version tag and -latest stay as they are."
+              exit 1
+            fi
             if ! [[ "$digest" =~ $digest_pattern ]]; then
               echo "::error::Invalid $arch digest: '$digest'"
               exit 1
@@ -730,10 +765,6 @@ jobs:
             digest_args+=(--digest "$digest")
             published+=("$arch")
           done
-          if [ "${#sources[@]}" -eq 0 ]; then
-            echo "::error::No validated image to publish."
-            exit 1
-          fi
           # Final check, inside the publication lock: the release tag must be
           # free, or already hold exactly these images (a same-digest retry).
           # Different images, or a retired tag, stop here with nothing pushed.

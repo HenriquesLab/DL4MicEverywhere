@@ -63,8 +63,10 @@ scientific notebook execution is also outside the scope of this report.
 A candidate is published only if its smoke test passed:
 
 - a failed smoke test fails its build job, so that job never reports a validated digest;
-- `publish_release` creates `<tag>` and `<tag>-latest` from the validated AMD64/ARM64 digests only. Architectures
-  that failed are left out, and nothing is published when none passed;
+- `publish_release` creates `<tag>` and `<tag>-latest` only when the release is complete: a validated AMD64 digest,
+  and a validated ARM64 digest unless the configuration's `architectures` key leaves ARM64 out. When one is missing
+  nothing is published, so `<name>-latest` keeps pointing to the previous, complete release. (A version tag
+  published with one architecture could never be completed later, because published tags are never changed.);
 - `publish_gpu` creates `<tag>-gpu` from the validated GPU digest only, and only when the release tag exists;
 - `update_config` runs only after `publish_release` succeeded.
 
