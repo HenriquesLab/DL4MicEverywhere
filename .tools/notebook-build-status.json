@@ -941,7 +941,7 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/Cellpose_2D_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "cellpose_2d_zerocostdl4mic-z1.16.3-d2.3.1",
+      "latest_recorded_tag": "cellpose_2d_zerocostdl4mic-z1.16.3-d2.3.2",
       "name": "Cellpose (2D and 3D) - ZeroCostDL4Mic",
       "notebook_version": "1.16.3",
       "releases": {
@@ -1014,6 +1014,40 @@
             "arm64"
           ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49600478363"
+        },
+        "cellpose_2d_zerocostdl4mic-z1.16.3-d2.3.2": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-16T08:15:43Z",
+              "image_tag": "cellpose_2d_zerocostdl4mic-z1.16.3-d2.3.2-amd64-candidate",
+              "last_attempted_at": "2026-12-16T08:47:20Z",
+              "lock_sha256": "d4312b0b7c51a14fba00cd41d6decba17f2a60131d106d10f630ac7f6ec7a2fe",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-16T08:06:02Z",
+              "image_tag": "cellpose_2d_zerocostdl4mic-z1.16.3-d2.3.2-arm64-candidate",
+              "last_attempted_at": "2026-12-16T08:47:20Z",
+              "lock_sha256": "4c8def2e90011638a5e60244df9aa1bcd45c489197da7ebe582bda69ed4a3547",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-16T08:18:08Z",
+              "image_tag": "cellpose_2d_zerocostdl4mic-z1.16.3-d2.3.2-gpu-candidate",
+              "last_attempted_at": "2026-12-16T08:47:20Z",
+              "lock_sha256": "d4312b0b7c51a14fba00cd41d6decba17f2a60131d106d10f630ac7f6ec7a2fe",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
+          "docker_tag": "cellpose_2d_zerocostdl4mic-z1.16.3-d2.3.2",
+          "gpu_manifest_status": "skipped",
+          "last_attempted_at": "2026-12-16T08:47:20Z",
+          "manifest_status": "failure",
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
         }
       }
     },
