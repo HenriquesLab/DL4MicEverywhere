@@ -1784,32 +1784,39 @@
         "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.2": {
           "architectures": {
             "amd64": {
-              "build_status": "failure",
+              "build_status": "success",
+              "generated_at": "2026-12-16T17:40:34Z",
               "image_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-16T08:47:53Z",
+              "last_attempted_at": "2026-12-16T18:00:27Z",
               "lock_sha256": "05855bed9232df8f5e861959e739ebf1eecba3006e4b0b314f89b78a29784798",
-              "smoke_status": "skipped"
+              "smoke_status": "success"
             },
             "arm64": {
-              "build_status": "failure",
+              "build_status": "success",
+              "generated_at": "2026-12-16T17:34:49Z",
               "image_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.2-arm64-candidate",
-              "last_attempted_at": "2026-12-16T08:47:53Z",
+              "last_attempted_at": "2026-12-16T18:00:27Z",
               "lock_sha256": "02d464f96d7acee65a111546f56fd80a55074ba4e5980781c3b130dbf66277bf",
-              "smoke_status": "skipped"
+              "smoke_status": "success"
             },
             "gpu": {
-              "build_status": "failure",
+              "build_status": "success",
+              "generated_at": "2026-12-16T17:48:47Z",
               "image_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-16T08:47:53Z",
+              "last_attempted_at": "2026-12-16T18:00:27Z",
               "lock_sha256": "05855bed9232df8f5e861959e739ebf1eecba3006e4b0b314f89b78a29784798",
-              "smoke_status": "skipped"
+              "smoke_status": "success"
             }
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.2",
-          "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-16T08:47:53Z",
-          "manifest_status": "skipped",
+          "gpu_manifest_status": "failure",
+          "last_attempted_at": "2026-12-16T18:00:27Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64",
+            "arm64"
+          ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
         }
       }
