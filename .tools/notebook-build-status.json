@@ -630,7 +630,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:38:38Z",
               "image_tag": "load_bioimageio_pytorch-b1.6.0-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-16T08:47:57Z",
+              "last_attempted_at": "2026-12-16T17:59:42Z",
               "lock_sha256": "b5ef6fc17181bfcd312571a36ce3a7c27aeec3b244facd8ae539411f7a342438",
               "smoke_status": "success"
             },
@@ -638,7 +638,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:03:04Z",
               "image_tag": "load_bioimageio_pytorch-b1.6.0-d2.3.2-arm64-candidate",
-              "last_attempted_at": "2026-12-16T08:47:57Z",
+              "last_attempted_at": "2026-12-16T17:59:42Z",
               "lock_sha256": "222678c631b34f170d7a8e4fbb0148a218e35fbf7a6dc065389a99b647f122c5",
               "smoke_status": "success"
             },
@@ -646,16 +646,20 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:25:31Z",
               "image_tag": "load_bioimageio_pytorch-b1.6.0-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-16T08:47:57Z",
+              "last_attempted_at": "2026-12-16T17:59:42Z",
               "lock_sha256": "b5ef6fc17181bfcd312571a36ce3a7c27aeec3b244facd8ae539411f7a342438",
               "smoke_status": "success"
             }
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "load_bioimageio_pytorch-b1.6.0-d2.3.2",
-          "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-16T08:47:57Z",
-          "manifest_status": "failure",
+          "gpu_manifest_status": "failure",
+          "last_attempted_at": "2026-12-16T17:59:42Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64",
+            "arm64"
+          ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
         }
       }
