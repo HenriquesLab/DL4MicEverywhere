@@ -16,8 +16,8 @@ config:
     cuda_version: 12.2.2
     cudnn_version: 8.9.7.29
     description: CAREamics_Noise2Void_2D is a CAREamics-powered Noise2Void 2D notebook, using a PyTorch/Lightning implementation.
-    dl4miceverywhere_version: 2.3.1
-    docker_hub_image: careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.1
+    dl4miceverywhere_version: 2.3.2
+    docker_hub_image: careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.2
     notebook_url: https://raw.githubusercontent.com/HenriquesLab/DL4MicEverywhere/44eb37cd4b6090ec2576df365c1f635e422c4dc3/notebooks/Bespoke_notebooks/CAREamics_Noise2Void_2D/CAREamics_Noise2Void_2D_ZeroCostDL4Mic.ipynb
     notebook_version: 1.0.0
     python_version: '3.11'
