@@ -1528,7 +1528,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:41:03Z",
               "image_tag": "cyclegan_zerocostdl4mic-z1.13.5-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-16T08:47:56Z",
+              "last_attempted_at": "2026-12-16T17:57:10Z",
               "lock_sha256": "5f8ea40644c9bf7f0d893e19c6fed63a967f3d37c20a13070a809ddd55557eb4",
               "smoke_status": "success"
             },
@@ -1536,7 +1536,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:28:44Z",
               "image_tag": "cyclegan_zerocostdl4mic-z1.13.5-d2.3.2-arm64-candidate",
-              "last_attempted_at": "2026-12-16T08:47:56Z",
+              "last_attempted_at": "2026-12-16T17:57:10Z",
               "lock_sha256": "40d27a273e0f6c7f45a06f587489f3aae6ba109f47707ec83cb15458ec509eee",
               "smoke_status": "success"
             },
@@ -1544,16 +1544,20 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:40:30Z",
               "image_tag": "cyclegan_zerocostdl4mic-z1.13.5-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-16T08:47:56Z",
+              "last_attempted_at": "2026-12-16T17:57:10Z",
               "lock_sha256": "5f8ea40644c9bf7f0d893e19c6fed63a967f3d37c20a13070a809ddd55557eb4",
               "smoke_status": "success"
             }
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "cyclegan_zerocostdl4mic-z1.13.5-d2.3.2",
-          "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-16T08:47:56Z",
-          "manifest_status": "failure",
+          "gpu_manifest_status": "failure",
+          "last_attempted_at": "2026-12-16T17:57:10Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64",
+            "arm64"
+          ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
         }
       }
