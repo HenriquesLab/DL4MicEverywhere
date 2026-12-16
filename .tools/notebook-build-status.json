@@ -1394,7 +1394,7 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/Deep-STORM_2D_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.1",
+      "latest_recorded_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.2",
       "name": "Deep-STORM (2D) - ZeroCostDL4Mic",
       "notebook_version": "1.14.2",
       "releases": {
@@ -1466,6 +1466,40 @@
             "amd64"
           ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49240248317"
+        },
+        "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.2": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-16T08:21:35Z",
+              "image_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.2-amd64-candidate",
+              "last_attempted_at": "2026-12-16T08:47:37Z",
+              "lock_sha256": "98dad67858baaa61c32527480cae3df7fdfbf647e3c8a9ac3fb08c1a43deeb86",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-16T08:04:21Z",
+              "image_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.2-arm64-candidate",
+              "last_attempted_at": "2026-12-16T08:47:37Z",
+              "lock_sha256": "c17f2446b553cbe88f86269f047e6d3fc4a0b0cea8728f6fe918aafffda67efe",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-16T08:25:10Z",
+              "image_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.2-gpu-candidate",
+              "last_attempted_at": "2026-12-16T08:47:37Z",
+              "lock_sha256": "98dad67858baaa61c32527480cae3df7fdfbf647e3c8a9ac3fb08c1a43deeb86",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
+          "docker_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.2",
+          "gpu_manifest_status": "skipped",
+          "last_attempted_at": "2026-12-16T08:47:37Z",
+          "manifest_status": "failure",
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
         }
       }
     },
