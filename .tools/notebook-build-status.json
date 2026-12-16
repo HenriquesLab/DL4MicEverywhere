@@ -3660,7 +3660,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:11:02Z",
               "image_tag": "u-net_3d_zerocostdl4mic-z3.1.2-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-16T08:46:38Z",
+              "last_attempted_at": "2026-12-16T18:00:56Z",
               "lock_sha256": "640d7dcf05aeeaa00603e1b413ef4a1b3b197c5898c779543d0a584fdc93ebc5",
               "smoke_status": "success"
             },
@@ -3668,7 +3668,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:03:10Z",
               "image_tag": "u-net_3d_zerocostdl4mic-z3.1.2-d2.3.2-arm64-candidate",
-              "last_attempted_at": "2026-12-16T08:46:38Z",
+              "last_attempted_at": "2026-12-16T18:00:56Z",
               "lock_sha256": "59abebee50a7ec31d693f6e9b9cda51382c216445233f2c58452da5294193802",
               "smoke_status": "success"
             },
@@ -3676,16 +3676,20 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:16:01Z",
               "image_tag": "u-net_3d_zerocostdl4mic-z3.1.2-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-16T08:46:38Z",
+              "last_attempted_at": "2026-12-16T18:00:56Z",
               "lock_sha256": "640d7dcf05aeeaa00603e1b413ef4a1b3b197c5898c779543d0a584fdc93ebc5",
               "smoke_status": "success"
             }
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "u-net_3d_zerocostdl4mic-z3.1.2-d2.3.2",
-          "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-16T08:46:38Z",
-          "manifest_status": "failure",
+          "gpu_manifest_status": "failure",
+          "last_attempted_at": "2026-12-16T18:00:56Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64",
+            "arm64"
+          ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
         }
       }
