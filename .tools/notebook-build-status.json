@@ -1989,7 +1989,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:21:35Z",
               "image_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-16T08:47:37Z",
+              "last_attempted_at": "2026-12-16T17:59:33Z",
               "lock_sha256": "98dad67858baaa61c32527480cae3df7fdfbf647e3c8a9ac3fb08c1a43deeb86",
               "smoke_status": "success"
             },
@@ -1997,7 +1997,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:04:21Z",
               "image_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.2-arm64-candidate",
-              "last_attempted_at": "2026-12-16T08:47:37Z",
+              "last_attempted_at": "2026-12-16T17:59:33Z",
               "lock_sha256": "c17f2446b553cbe88f86269f047e6d3fc4a0b0cea8728f6fe918aafffda67efe",
               "smoke_status": "success"
             },
@@ -2005,16 +2005,20 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:25:10Z",
               "image_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-16T08:47:37Z",
+              "last_attempted_at": "2026-12-16T17:59:33Z",
               "lock_sha256": "98dad67858baaa61c32527480cae3df7fdfbf647e3c8a9ac3fb08c1a43deeb86",
               "smoke_status": "success"
             }
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.2",
-          "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-16T08:47:37Z",
-          "manifest_status": "failure",
+          "gpu_manifest_status": "failure",
+          "last_attempted_at": "2026-12-16T17:59:33Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64",
+            "arm64"
+          ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
         }
       }
