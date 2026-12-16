@@ -158,29 +158,24 @@ U_Net_2D_Multilabel_DL4Mic:
 	2_2_0: u-net_2d_multilabel_zerocostdl4mic-z2.2.0-d2.3.1
 
 U_Net_3D_DL4Mic:
-	version_list: '3.1.2(latest)'
-	tag_list: 'u-net_3d_zerocostdl4mic-z3.1.2-d2.3.1'
-	3_1_2: u-net_3d_zerocostdl4mic-z3.1.2-d2.3.1
+	version_list: ''
+	tag_list: ''
 
 WGAN_DL4Mic:
-	version_list: '1.15.1(latest)'
-	tag_list: 'wgan_zerocostdl4mic-z1.15.1-d2.3.1'
-	1_15_1: wgan_zerocostdl4mic-z1.15.1-d2.3.1
+	version_list: ''
+	tag_list: ''
 
 YOLOv2_DL4Mic:
 	version_list: ''
 	tag_list: ''
 
 fnet_2D_DL4Mic:
-	version_list: '1.14.3(latest) 1.14.2'
-	tag_list: 'fnet_2d_zerocostdl4mic-z1.14.3-d2.3.1 fnet_2d_zerocostdl4mic-z1.14.2-d2.3.0'
-	1_14_3: fnet_2d_zerocostdl4mic-z1.14.3-d2.3.1
-	1_14_2: fnet_2d_zerocostdl4mic-z1.14.2-d2.3.0
+	version_list: ''
+	tag_list: ''
 
 fnet_3D_DL4Mic:
-	version_list: '1.13.2(latest)'
-	tag_list: 'fnet_3d_zerocostdl4mic-z1.13.2-d2.3.1'
-	1_13_2: fnet_3d_zerocostdl4mic-z1.13.2-d2.3.1
+	version_list: ''
+	tag_list: ''
 
 pix2pix_DL4Mic:
 	version_list: ''
