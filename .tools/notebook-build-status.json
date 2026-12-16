@@ -324,7 +324,7 @@
     },
     "notebooks/Bespoke_notebooks/CAREamics_Noise2Void_2D/configuration.yaml": {
       "category": "Bespoke_notebooks",
-      "latest_recorded_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.1",
+      "latest_recorded_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.2",
       "name": "Noise2Void (2D) - CAREamics",
       "notebook_version": "1.0.0",
       "releases": {
@@ -394,6 +394,39 @@
             "amd64"
           ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49237452494"
+        },
+        "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.2": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-16T08:39:52Z",
+              "image_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.2-amd64-candidate",
+              "last_attempted_at": "2026-12-16T08:54:04Z",
+              "lock_sha256": "ab2d652c4af557c931c4766e90872f8bff052dac33b0b25a515683661ac3fdc9",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-16T08:31:59Z",
+              "image_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.2-arm64-candidate",
+              "last_attempted_at": "2026-12-16T08:54:04Z",
+              "lock_sha256": "e1e1eb45f340d38842bd32581bf2549e271f80d03d028292c5552ded79c7ee2a",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "failure",
+              "image_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.2-gpu-candidate",
+              "last_attempted_at": "2026-12-16T08:54:04Z",
+              "lock_sha256": "ab2d652c4af557c931c4766e90872f8bff052dac33b0b25a515683661ac3fdc9",
+              "smoke_status": "skipped"
+            }
+          },
+          "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
+          "docker_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.2",
+          "gpu_manifest_status": "skipped",
+          "last_attempted_at": "2026-12-16T08:54:04Z",
+          "manifest_status": "failure",
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
         }
       }
     },
