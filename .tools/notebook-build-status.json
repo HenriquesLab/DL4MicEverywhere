@@ -3748,7 +3748,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:23:34Z",
               "image_tag": "wgan_zerocostdl4mic-z1.15.1-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-16T08:47:47Z",
+              "last_attempted_at": "2026-12-16T17:59:44Z",
               "lock_sha256": "fdd5c60f0ee66142dc516e3d1b90315592d30040f8a17b7197c15a9f981302db",
               "smoke_status": "success"
             },
@@ -3756,7 +3756,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:04:02Z",
               "image_tag": "wgan_zerocostdl4mic-z1.15.1-d2.3.2-arm64-candidate",
-              "last_attempted_at": "2026-12-16T08:47:47Z",
+              "last_attempted_at": "2026-12-16T17:59:44Z",
               "lock_sha256": "b36eb1807ab45cde8735b2b843737330e1393e8a85a1627a008dd5ca84ad59a7",
               "smoke_status": "success"
             },
@@ -3764,16 +3764,20 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:30:27Z",
               "image_tag": "wgan_zerocostdl4mic-z1.15.1-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-16T08:47:47Z",
+              "last_attempted_at": "2026-12-16T17:59:44Z",
               "lock_sha256": "fdd5c60f0ee66142dc516e3d1b90315592d30040f8a17b7197c15a9f981302db",
               "smoke_status": "success"
             }
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "wgan_zerocostdl4mic-z1.15.1-d2.3.2",
-          "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-16T08:47:47Z",
-          "manifest_status": "failure",
+          "gpu_manifest_status": "failure",
+          "last_attempted_at": "2026-12-16T17:59:44Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64",
+            "arm64"
+          ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
         }
       }
