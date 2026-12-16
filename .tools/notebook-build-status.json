@@ -991,7 +991,7 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/CARE_2D_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "care_2d_zerocostdl4mic-z1.15.3-d2.3.1",
+      "latest_recorded_tag": "care_2d_zerocostdl4mic-z1.15.3-d2.3.2",
       "name": "CARE (2D) - ZeroCostDL4Mic",
       "notebook_version": "1.15.3",
       "releases": {
@@ -1064,6 +1064,37 @@
             "arm64"
           ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49600478363"
+        },
+        "care_2d_zerocostdl4mic-z1.15.3-d2.3.2": {
+          "architectures": {
+            "amd64": {
+              "build_status": "failure",
+              "image_tag": "care_2d_zerocostdl4mic-z1.15.3-d2.3.2-amd64-candidate",
+              "last_attempted_at": "2026-12-16T08:48:02Z",
+              "lock_sha256": "a85c1a84b248e5d79a552a0b3b28bfd580c8dd4e8e66eac2abec226a78a27943",
+              "smoke_status": "skipped"
+            },
+            "arm64": {
+              "build_status": "failure",
+              "image_tag": "care_2d_zerocostdl4mic-z1.15.3-d2.3.2-arm64-candidate",
+              "last_attempted_at": "2026-12-16T08:48:02Z",
+              "lock_sha256": "8a08fad91c2668693f5222a6fc62134bf2a9af08305008eb036bed18102d6271",
+              "smoke_status": "skipped"
+            },
+            "gpu": {
+              "build_status": "failure",
+              "image_tag": "care_2d_zerocostdl4mic-z1.15.3-d2.3.2-gpu-candidate",
+              "last_attempted_at": "2026-12-16T08:48:02Z",
+              "lock_sha256": "a85c1a84b248e5d79a552a0b3b28bfd580c8dd4e8e66eac2abec226a78a27943",
+              "smoke_status": "skipped"
+            }
+          },
+          "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
+          "docker_tag": "care_2d_zerocostdl4mic-z1.15.3-d2.3.2",
+          "gpu_manifest_status": "skipped",
+          "last_attempted_at": "2026-12-16T08:48:02Z",
+          "manifest_status": "skipped",
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
         }
       }
     },
