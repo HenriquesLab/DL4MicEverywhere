@@ -1,13 +1,15 @@
-"""A release is published only when it is complete, and Docker is checked first.
+"""Docker is checked before every build, and one all-images run happens at a time.
 
 Covers what went wrong in the 2.3.1 image release (2026-12-14/15):
-* the self-hosted ARM64 runner had no Docker (Colima was not running), every
-  ARM64 build failed, and 21 notebooks were published AMD64-only;
-* the AMD64 smoke test failed for 4 notebooks, which were published
-  ARM64-only;
-* in both cases <name>-latest moved to the incomplete image, and the version
-  tag could not be completed afterwards (published tags are never changed);
-* the self-hosted and GitHub-hosted "all images" workflows ran at once.
+* the self-hosted ARM64 runner had no Docker (Colima was not running), so every
+  ARM64 build failed at its first docker command;
+* the self-hosted and GitHub-hosted "all images" workflows ran at once and
+  raced to publish the same tags.
+
+The publication rule itself is unchanged and checked here as well: a release
+is promoted from whichever of AMD64/ARM64 passed its smoke test, and nothing
+is published when none passed (the maintainer's decision for the validation
+gating, PR #67).
 
 The promote step and the Docker check are run here for real, with fake
 `docker`, `python3` (the tag guard) and `colima` commands.
@@ -66,20 +68,13 @@ def run_bash(script, env, fake_bin):
     return subprocess.run(command, text=True, capture_output=True, env=full_env, cwd=str(REPO_ROOT), check=False)
 
 
-class CompleteReleaseWorkflowTests(unittest.TestCase):
-    def test_release_needs_every_listed_architecture(self):
+class ReleaseWorkflowTests(unittest.TestCase):
+    def test_release_is_promoted_from_whichever_architecture_passed(self):
         for name in BUILD_WORKFLOWS:
             release = load(name)["jobs"]["publish_release"]
             with self.subTest(workflow=name):
-                condition = release["if"]
-                self.assertIn("needs.build_amd64.outputs.amd64_digest != '' && ", condition)
-                self.assertIn("(needs.get_arguments.outputs.arm64_supported != 'true' || "
-                              "needs.build_arm64.outputs.arm64_digest != '')", condition)
-                # The old rule published whichever architecture passed.
-                self.assertNotIn("amd64_digest != '' || needs.build_arm64", condition)
-                promote = next(s for s in release["steps"] if s.get("id") == "promote")
-                self.assertEqual(promote["env"]["ARM64_SUPPORTED"],
-                                 "${{ needs.get_arguments.outputs.arm64_supported }}")
+                self.assertIn("(needs.build_amd64.outputs.amd64_digest != '' || "
+                              "needs.build_arm64.outputs.arm64_digest != '')", release["if"])
 
     def test_configuration_and_gpu_follow_only_a_published_release(self):
         for name in BUILD_WORKFLOWS:
@@ -138,7 +133,7 @@ class PromoteStepTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def promote(self, amd64="", arm64="", supported="true"):
+    def promote(self, amd64="", arm64=""):
         output = self.dir / "github_output"
         output.write_text("", encoding="utf-8")
         env = {
@@ -147,7 +142,6 @@ class PromoteStepTests(unittest.TestCase):
             "LATEST_TAG": "demo-latest",
             "AMD64_DIGEST": amd64,
             "ARM64_DIGEST": arm64,
-            "ARM64_SUPPORTED": supported,
             "GITHUB_OUTPUT": bash_path(output),
             "RUNNER_TEMP": bash_path(self.dir),
             "DOCKER_LOG": bash_path(self.docker_log),
@@ -156,7 +150,7 @@ class PromoteStepTests(unittest.TestCase):
         docker = self.docker_log.read_text(encoding="utf-8") if self.docker_log.exists() else ""
         return result, docker, output.read_text(encoding="utf-8")
 
-    def test_complete_release_is_published_with_latest(self):
+    def test_both_architectures_are_published_with_latest(self):
         result, docker, output = self.promote(AMD64, ARM64)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("-t henriqueslab/dl4miceverywhere:demo-z1.0.0-d2.3.2", docker)
@@ -165,26 +159,25 @@ class PromoteStepTests(unittest.TestCase):
         self.assertIn("henriqueslab/dl4miceverywhere@" + ARM64, docker)
         self.assertIn("scope=multi", output)
 
-    def test_missing_arm64_publishes_nothing(self):
-        # What the self-hosted run did for 21 notebooks when Colima was down.
-        result, docker, _ = self.promote(amd64=AMD64)
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("No validated arm64 image", result.stdout)
-        self.assertEqual(docker, "")
-
-    def test_missing_amd64_publishes_nothing(self):
-        # What the GitHub-hosted run did for pix2pix, CycleGAN, WGAN and DecoNoising.
-        result, docker, _ = self.promote(arm64=ARM64)
-        self.assertEqual(result.returncode, 1)
-        self.assertIn("No validated amd64 image", result.stdout)
-        self.assertEqual(docker, "")
-
-    def test_amd64_only_configuration_is_complete_with_amd64(self):
-        result, docker, output = self.promote(amd64=AMD64, supported="false")
+    def test_only_amd64_passed_publishes_amd64(self):
+        result, docker, output = self.promote(amd64=AMD64)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("henriqueslab/dl4miceverywhere@" + AMD64, docker)
         self.assertNotIn(ARM64, docker)
         self.assertIn("scope=amd64", output)
+
+    def test_only_arm64_passed_publishes_arm64(self):
+        result, docker, output = self.promote(arm64=ARM64)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("henriqueslab/dl4miceverywhere@" + ARM64, docker)
+        self.assertNotIn(AMD64, docker)
+        self.assertIn("scope=arm64", output)
+
+    def test_nothing_passed_publishes_nothing(self):
+        result, docker, _ = self.promote()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("No validated image to publish", result.stdout)
+        self.assertEqual(docker, "")
 
     def test_same_images_already_published_push_nothing(self):
         os.environ["FAKE_ACTION"] = "unchanged"
@@ -220,8 +213,9 @@ class EnsureDockerDaemonTests(unittest.TestCase):
         return run_bash("bash " + bash_path(ENSURE_DOCKER), values, self.bin)
 
     def add_colima(self, starts=True):
-        body = 'if [ "$1" = start ]; then touch "$COLIMA_MARKER"; fi\n' if starts else \
-               'if [ "$1" = start ]; then exit 1; fi\n'
+        # A started Colima records the RUNNER_TRACKING_ID it was given.
+        body = 'if [ "$1" = start ]; then printf "%s" "${RUNNER_TRACKING_ID-unset}" > "$COLIMA_MARKER"; fi\n' \
+            if starts else 'if [ "$1" = start ]; then exit 1; fi\n'
         write_command(self.bin, "colima", body)
 
     def test_running_docker_passes(self):
@@ -235,6 +229,13 @@ class EnsureDockerDaemonTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("Starting Colima", result.stdout)
         self.assertTrue(self.started.exists())
+
+    def test_colima_outlives_the_job_that_started_it(self):
+        # The runner stops processes carrying its tracking id when a job ends.
+        self.add_colima()
+        result = self.run_check(RUNNER_TRACKING_ID="github_1234")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(self.started.read_text(encoding="utf-8"), "")
 
     def test_docker_that_cannot_start_stops_the_job_with_an_explanation(self):
         self.add_colima(starts=False)

@@ -27,7 +27,10 @@ echo "Docker does not answer on this runner ($(uname -sm))."
 if command -v colima >/dev/null 2>&1; then
     echo "Starting Colima..."
     colima status 2>&1 || true
-    if ! colima start; then
+    # At the end of a job the Actions runner stops every process that carries
+    # its RUNNER_TRACKING_ID. Without clearing it, Colima's VM would be stopped
+    # again after this job, and every later job would have to restart it.
+    if ! RUNNER_TRACKING_ID="" colima start; then
         echo "colima start failed."
     fi
     wait_seconds="${DL4ME_DOCKER_WAIT_SECONDS:-120}"
