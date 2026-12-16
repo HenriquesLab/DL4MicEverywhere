@@ -4185,29 +4185,33 @@
               "build_status": "success",
               "generated_at": "2026-12-16T17:55:00Z",
               "image_tag": "fnet_3d_zerocostdl4mic-z1.13.2-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-16T17:59:59Z",
+              "last_attempted_at": "2026-12-16T22:50:18Z",
               "lock_sha256": "b5ccedff433f94d859a1c7c4d93a31dc5bf8b61cdfa4a3cb799f617711064942",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "not_supported",
               "image_tag": "",
-              "last_attempted_at": "2026-12-16T17:59:59Z",
+              "last_attempted_at": "2026-12-16T22:50:18Z",
               "smoke_status": "not_supported"
             },
             "gpu": {
-              "build_status": "failure",
+              "build_status": "success",
+              "generated_at": "2026-12-16T22:47:44Z",
               "image_tag": "fnet_3d_zerocostdl4mic-z1.13.2-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-16T17:59:59Z",
+              "last_attempted_at": "2026-12-16T22:50:18Z",
               "lock_sha256": "b5ccedff433f94d859a1c7c4d93a31dc5bf8b61cdfa4a3cb799f617711064942",
-              "smoke_status": "skipped"
+              "smoke_status": "success"
             }
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "fnet_3d_zerocostdl4mic-z1.13.2-d2.3.2",
-          "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-16T17:59:59Z",
-          "manifest_status": "failure",
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-16T22:50:18Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64"
+          ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
         }
       }
