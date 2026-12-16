@@ -2915,7 +2915,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:33:58Z",
               "image_tag": "retinanet_zerocostdl4mic-z1.14.1-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-16T18:00:04Z",
+              "last_attempted_at": "2026-12-16T22:41:35Z",
               "lock_sha256": "d5e2c21393d3f7919335af78e70152483fdfc9556f1d51f496ae3f7630890aeb",
               "smoke_status": "success"
             },
@@ -2923,7 +2923,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:30:03Z",
               "image_tag": "retinanet_zerocostdl4mic-z1.14.1-d2.3.2-arm64-candidate",
-              "last_attempted_at": "2026-12-16T18:00:04Z",
+              "last_attempted_at": "2026-12-16T22:41:35Z",
               "lock_sha256": "64f26b26fab634196f8fd36e70ea2210c61b04b360ce6442f9daa7a22871f788",
               "smoke_status": "success"
             },
@@ -2931,15 +2931,15 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:36:15Z",
               "image_tag": "retinanet_zerocostdl4mic-z1.14.1-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-16T18:00:04Z",
+              "last_attempted_at": "2026-12-16T22:41:35Z",
               "lock_sha256": "d5e2c21393d3f7919335af78e70152483fdfc9556f1d51f496ae3f7630890aeb",
               "smoke_status": "success"
             }
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "retinanet_zerocostdl4mic-z1.14.1-d2.3.2",
-          "gpu_manifest_status": "failure",
-          "last_attempted_at": "2026-12-16T18:00:04Z",
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-16T22:41:35Z",
           "manifest_status": "success",
           "published_architectures": [
             "amd64",
