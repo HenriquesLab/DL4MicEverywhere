@@ -2800,7 +2800,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:25:25Z",
               "image_tag": "noise2void_3d_zerocostdl4mic-z1.16.2-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-16T17:58:04Z",
+              "last_attempted_at": "2026-12-16T22:45:32Z",
               "lock_sha256": "f4e40eacfe8698367468e136508591ade59226bc31fee08eac38c6c93a0a5952",
               "smoke_status": "success"
             },
@@ -2808,7 +2808,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:07:51Z",
               "image_tag": "noise2void_3d_zerocostdl4mic-z1.16.2-d2.3.2-arm64-candidate",
-              "last_attempted_at": "2026-12-16T17:58:04Z",
+              "last_attempted_at": "2026-12-16T22:45:32Z",
               "lock_sha256": "ef6c09dbaa74f131593247bdad24e244b1bdd811139e330ee1b17f384434387b",
               "smoke_status": "success"
             },
@@ -2816,15 +2816,15 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:32:19Z",
               "image_tag": "noise2void_3d_zerocostdl4mic-z1.16.2-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-16T17:58:04Z",
+              "last_attempted_at": "2026-12-16T22:45:32Z",
               "lock_sha256": "f4e40eacfe8698367468e136508591ade59226bc31fee08eac38c6c93a0a5952",
               "smoke_status": "success"
             }
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "noise2void_3d_zerocostdl4mic-z1.16.2-d2.3.2",
-          "gpu_manifest_status": "failure",
-          "last_attempted_at": "2026-12-16T17:58:04Z",
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-16T22:45:32Z",
           "manifest_status": "success",
           "published_architectures": [
             "amd64",
