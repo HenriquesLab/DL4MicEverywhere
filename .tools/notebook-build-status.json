@@ -293,7 +293,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:33:20Z",
               "image_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-16T08:48:01Z",
+              "last_attempted_at": "2026-12-16T17:58:42Z",
               "lock_sha256": "a6de81e14bcb828cd4f5b7c7bf65e54d6eb0f8c2c8c0ab9c37f9ddac4d76a79b",
               "smoke_status": "success"
             },
@@ -301,7 +301,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:23:56Z",
               "image_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.2-arm64-candidate",
-              "last_attempted_at": "2026-12-16T08:48:01Z",
+              "last_attempted_at": "2026-12-16T17:58:42Z",
               "lock_sha256": "94ded98863074b826d1a32cbe6cba04092ee790572b599dff3a8eefd940fa649",
               "smoke_status": "success"
             },
@@ -309,16 +309,20 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:38:16Z",
               "image_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-16T08:48:01Z",
+              "last_attempted_at": "2026-12-16T17:58:42Z",
               "lock_sha256": "a6de81e14bcb828cd4f5b7c7bf65e54d6eb0f8c2c8c0ab9c37f9ddac4d76a79b",
               "smoke_status": "success"
             }
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.2",
-          "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-16T08:48:01Z",
-          "manifest_status": "failure",
+          "gpu_manifest_status": "failure",
+          "last_attempted_at": "2026-12-16T17:58:42Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64",
+            "arm64"
+          ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
         }
       }
