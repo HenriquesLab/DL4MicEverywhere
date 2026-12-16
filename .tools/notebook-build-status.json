@@ -3117,22 +3117,23 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:10:46Z",
               "image_tag": "stardist_2d_zerocostdl4mic-z1.20.8-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-16T08:46:59Z",
+              "last_attempted_at": "2026-12-16T17:57:15Z",
               "lock_sha256": "3c2ac18a0d9e43928bf9837a3cf538f13cb5b7120e7b383cb82b6114fba3efaa",
               "smoke_status": "success"
             },
             "arm64": {
-              "build_status": "failure",
+              "build_status": "success",
+              "generated_at": "2026-12-16T17:52:23Z",
               "image_tag": "stardist_2d_zerocostdl4mic-z1.20.8-d2.3.2-arm64-candidate",
-              "last_attempted_at": "2026-12-16T08:46:59Z",
+              "last_attempted_at": "2026-12-16T17:57:15Z",
               "lock_sha256": "f49c67ab4353c21458be73b0c0b5edf80d4ea0f2d249df90eae004ec0a215e51",
-              "smoke_status": "skipped"
+              "smoke_status": "success"
             },
             "gpu": {
               "build_status": "success",
               "generated_at": "2026-12-16T08:15:01Z",
               "image_tag": "stardist_2d_zerocostdl4mic-z1.20.8-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-16T08:46:59Z",
+              "last_attempted_at": "2026-12-16T17:57:15Z",
               "lock_sha256": "3c2ac18a0d9e43928bf9837a3cf538f13cb5b7120e7b383cb82b6114fba3efaa",
               "smoke_status": "success"
             }
@@ -3140,7 +3141,7 @@
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "stardist_2d_zerocostdl4mic-z1.20.8-d2.3.2",
           "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-16T08:46:59Z",
+          "last_attempted_at": "2026-12-16T17:57:15Z",
           "manifest_status": "failure",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
         }
