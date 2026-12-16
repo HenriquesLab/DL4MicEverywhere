@@ -698,8 +698,12 @@ jobs:
           digest_args=()
           published=()
           for arch in amd64 arm64; do
-            var="${arch^^}_DIGEST"
-            digest="${!var}"
+            # A case, not ${arch^^}: the tests also run this script with
+            # macOS's bash 3.2.
+            case "$arch" in
+              amd64) digest="$AMD64_DIGEST" ;;
+              arm64) digest="$ARM64_DIGEST" ;;
+            esac
             [ -n "$digest" ] || continue
             if ! [[ "$digest" =~ $digest_pattern ]]; then
               echo "::error::Invalid $arch digest: '$digest'"
