@@ -841,30 +841,33 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:17:03Z",
               "image_tag": "frunet_tem_exosomes_sev-e1.0.0-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-16T08:47:34Z",
+              "last_attempted_at": "2026-12-16T17:57:28Z",
               "lock_sha256": "b83b03fca522fd244ea51b194d444fb0f4f375cc11fe103d0efdd6da51dabd64",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "not_supported",
               "image_tag": "",
-              "last_attempted_at": "2026-12-16T08:47:34Z",
+              "last_attempted_at": "2026-12-16T17:57:28Z",
               "smoke_status": "not_supported"
             },
             "gpu": {
               "build_status": "success",
               "generated_at": "2026-12-16T08:19:59Z",
               "image_tag": "frunet_tem_exosomes_sev-e1.0.0-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-16T08:47:34Z",
+              "last_attempted_at": "2026-12-16T17:57:28Z",
               "lock_sha256": "b83b03fca522fd244ea51b194d444fb0f4f375cc11fe103d0efdd6da51dabd64",
               "smoke_status": "success"
             }
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "frunet_tem_exosomes_sev-e1.0.0-d2.3.2",
-          "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-16T08:47:34Z",
-          "manifest_status": "failure",
+          "gpu_manifest_status": "failure",
+          "last_attempted_at": "2026-12-16T17:57:28Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64"
+          ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
         }
       }
