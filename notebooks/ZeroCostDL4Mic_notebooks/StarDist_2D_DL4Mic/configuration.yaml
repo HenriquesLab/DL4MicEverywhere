@@ -14,8 +14,8 @@ config:
     cuda_version: 12.5.0
     cudnn_version: 9.3.0.75
     description: StarDist_2D_DL4Mic is the conversion of the 2D StarDist from ZeroCostDL4Mic.
-    dl4miceverywhere_version: 2.3.1
-    docker_hub_image: stardist_2d_zerocostdl4mic-z1.20.8-d2.3.1
+    dl4miceverywhere_version: 2.3.2
+    docker_hub_image: stardist_2d_zerocostdl4mic-z1.20.8-d2.3.2
     notebook_url: https://raw.githubusercontent.com/HenriquesLab/DL4MicEverywhere/e554d621e71e51fe4f877d45f9cbccb91ad3e9e7/notebooks/ZeroCostDL4Mic_notebooks/StarDist_2D_DL4Mic/StarDist_2D_ZeroCostDL4Mic.ipynb
     notebook_version: 1.20.8
     python_version: '3.12'
