@@ -152,7 +152,7 @@
     },
     "notebooks/Bespoke_notebooks/CAREamics_Noise2Noise_2D/configuration.yaml": {
       "category": "Bespoke_notebooks",
-      "latest_recorded_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.1",
+      "latest_recorded_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.2",
       "name": "Noise2Noise (2D) - CAREamics",
       "notebook_version": "1.0.0",
       "releases": {
@@ -222,6 +222,40 @@
             "amd64"
           ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49240248317"
+        },
+        "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.2": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-16T08:33:20Z",
+              "image_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.2-amd64-candidate",
+              "last_attempted_at": "2026-12-16T08:48:01Z",
+              "lock_sha256": "a6de81e14bcb828cd4f5b7c7bf65e54d6eb0f8c2c8c0ab9c37f9ddac4d76a79b",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-16T08:23:56Z",
+              "image_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.2-arm64-candidate",
+              "last_attempted_at": "2026-12-16T08:48:01Z",
+              "lock_sha256": "94ded98863074b826d1a32cbe6cba04092ee790572b599dff3a8eefd940fa649",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-16T08:38:16Z",
+              "image_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.2-gpu-candidate",
+              "last_attempted_at": "2026-12-16T08:48:01Z",
+              "lock_sha256": "a6de81e14bcb828cd4f5b7c7bf65e54d6eb0f8c2c8c0ab9c37f9ddac4d76a79b",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
+          "docker_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.2",
+          "gpu_manifest_status": "skipped",
+          "last_attempted_at": "2026-12-16T08:48:01Z",
+          "manifest_status": "failure",
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
         }
       }
     },
