@@ -184,32 +184,37 @@
         "careamics_care_3d_zerocostdl4mic-b1.0.0-d2.3.2": {
           "architectures": {
             "amd64": {
-              "build_status": "failure",
+              "build_status": "success",
+              "generated_at": "2026-12-16T18:01:33Z",
               "image_tag": "careamics_care_3d_zerocostdl4mic-b1.0.0-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-16T08:48:36Z",
+              "last_attempted_at": "2026-12-16T18:11:07Z",
               "lock_sha256": "94c4575003346bd60071cbe0e629078225daf8dbfb65642264e5a109a734cb1c",
-              "smoke_status": "skipped"
+              "smoke_status": "success"
             },
             "arm64": {
               "build_status": "failure",
               "image_tag": "careamics_care_3d_zerocostdl4mic-b1.0.0-d2.3.2-arm64-candidate",
-              "last_attempted_at": "2026-12-16T08:48:36Z",
+              "last_attempted_at": "2026-12-16T18:11:07Z",
               "lock_sha256": "db529d29a2bc6c1ca6c4d5447f40b0a1bd74a301beb852ece28e0f072017d7db",
               "smoke_status": "skipped"
             },
             "gpu": {
-              "build_status": "failure",
+              "build_status": "success",
+              "generated_at": "2026-12-16T18:07:52Z",
               "image_tag": "careamics_care_3d_zerocostdl4mic-b1.0.0-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-16T08:48:36Z",
+              "last_attempted_at": "2026-12-16T18:11:07Z",
               "lock_sha256": "94c4575003346bd60071cbe0e629078225daf8dbfb65642264e5a109a734cb1c",
-              "smoke_status": "skipped"
+              "smoke_status": "success"
             }
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "careamics_care_3d_zerocostdl4mic-b1.0.0-d2.3.2",
-          "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-16T08:48:36Z",
-          "manifest_status": "skipped",
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-16T18:11:07Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64"
+          ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
         }
       }
