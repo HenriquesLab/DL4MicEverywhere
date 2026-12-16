@@ -2907,7 +2907,7 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/fnet_3D_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "fnet_3d_zerocostdl4mic-z1.13.2-d2.3.1",
+      "latest_recorded_tag": "fnet_3d_zerocostdl4mic-z1.13.2-d2.3.2",
       "name": "Label-free Prediction - fnet - (3D) ZeroCostDL4Mic",
       "notebook_version": "1.13.2",
       "releases": {
@@ -2976,6 +2976,36 @@
             "amd64"
           ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49240248317"
+        },
+        "fnet_3d_zerocostdl4mic-z1.13.2-d2.3.2": {
+          "architectures": {
+            "amd64": {
+              "build_status": "failure",
+              "image_tag": "fnet_3d_zerocostdl4mic-z1.13.2-d2.3.2-amd64-candidate",
+              "last_attempted_at": "2026-12-16T08:45:52Z",
+              "lock_sha256": "b5ccedff433f94d859a1c7c4d93a31dc5bf8b61cdfa4a3cb799f617711064942",
+              "smoke_status": "skipped"
+            },
+            "arm64": {
+              "build_status": "not_supported",
+              "image_tag": "",
+              "last_attempted_at": "2026-12-16T08:45:52Z",
+              "smoke_status": "not_supported"
+            },
+            "gpu": {
+              "build_status": "failure",
+              "image_tag": "fnet_3d_zerocostdl4mic-z1.13.2-d2.3.2-gpu-candidate",
+              "last_attempted_at": "2026-12-16T08:45:52Z",
+              "lock_sha256": "b5ccedff433f94d859a1c7c4d93a31dc5bf8b61cdfa4a3cb799f617711064942",
+              "smoke_status": "skipped"
+            }
+          },
+          "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
+          "docker_tag": "fnet_3d_zerocostdl4mic-z1.13.2-d2.3.2",
+          "gpu_manifest_status": "skipped",
+          "last_attempted_at": "2026-12-16T08:45:52Z",
+          "manifest_status": "skipped",
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
         }
       }
     },
