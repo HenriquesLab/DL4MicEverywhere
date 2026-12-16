@@ -24,6 +24,13 @@ jobs:
       - name: Clone DL4MicEverywhere repository
         uses: actions/checkout@v4
 
+      - name: Make sure Docker is running
+        # On a self-hosted runner Docker can be down: the macOS ARM64 runner
+        # runs it inside Colima, which does not come back by itself after the
+        # Mac restarts. Start it, or stop here with a clear message.
+        shell: bash
+        run: bash .tools/bash_tools/ensure_docker_daemon.sh
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:

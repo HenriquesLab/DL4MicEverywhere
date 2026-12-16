@@ -75,6 +75,11 @@ recorded with their CI run.
 The pre-build tag guard checks `<tag>` and `<tag>-gpu` separately. A rerun builds only the targets whose final tag is
 still missing (for example only the GPU image) and never changes a published tag; it fails only when both exist.
 
+Every build job first runs `.tools/bash_tools/ensure_docker_daemon.sh`. When Docker does not answer, it starts Colima
+(the macOS ARM64 runner runs Docker inside Colima, which does not restart by itself after the Mac restarts), or stops
+the job with a message that says what to do. In the 2.3.1 release, every ARM64 build failed at its first `docker`
+command because Colima was not running, and those notebooks were published for AMD64 only.
+
 ## Published version tags are never replaced
 
 Every user-facing version tag (`<tag>` and `<tag>-gpu`) is published once and never changed. Only `<name>-latest` is
@@ -85,6 +90,11 @@ meant to move, and the `*-candidate` tags are working copies that nothing reads.
   because all its versions share `-latest`) and `publish_gpu` holds `dl4me-publish-<tag>-gpu`. GitHub concurrency
   groups are shared by all workflows of the repository, so a hosted and a self-hosted run wait for each other. If a
   third run queues for the same lock, GitHub cancels the one that was waiting; a cancelled publish job pushes nothing.
+- **One "Build and push all Docker Images" run at a time.** The self-hosted workflow and its GitHub-hosted copy share
+  the concurrency group `dl4me-build-all-docker-images`, so a second run waits for the first to finish instead of
+  building every image again and racing it to publish. In the 2.3.1 release both ran at once, and the GitHub-hosted
+  run was refused for the notebooks the self-hosted run had just published. To switch runners, cancel the running one
+  first.
 - **Final check inside the lock.** Just before `imagetools create`, `dockerhub_tag_guard.py --promote` compares the
   tag on Docker Hub with the validated digests of this run:
   - tag missing: it is created (and `-latest` moves with the release tag);

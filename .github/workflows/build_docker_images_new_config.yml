@@ -198,6 +198,13 @@ jobs:
       - name: Clone DL4MicEverywhere repository
         uses: actions/checkout@v4
 
+      - name: Make sure Docker is running
+        # On a self-hosted runner Docker can be down: the macOS ARM64 runner
+        # runs it inside Colima, which does not come back by itself after the
+        # Mac restarts. Start it, or stop here with a clear message.
+        shell: bash
+        run: bash .tools/bash_tools/ensure_docker_daemon.sh
+
       - name: Set up Python for dependency lock validation
         uses: actions/setup-python@v5
         with:
@@ -347,6 +354,13 @@ jobs:
     steps:
       - name: Clone DL4MicEverywhere repository
         uses: actions/checkout@v4
+
+      - name: Make sure Docker is running
+        # On a self-hosted runner Docker can be down: the macOS ARM64 runner
+        # runs it inside Colima, which does not come back by itself after the
+        # Mac restarts. Start it, or stop here with a clear message.
+        shell: bash
+        run: bash .tools/bash_tools/ensure_docker_daemon.sh
 
       - name: Set up Python for dependency lock validation
         uses: actions/setup-python@v5
@@ -500,6 +514,13 @@ jobs:
     steps:
       - name: Clone DL4MicEverywhere repository
         uses: actions/checkout@v4
+
+      - name: Make sure Docker is running
+        # On a self-hosted runner Docker can be down: the macOS ARM64 runner
+        # runs it inside Colima, which does not come back by itself after the
+        # Mac restarts. Start it, or stop here with a clear message.
+        shell: bash
+        run: bash .tools/bash_tools/ensure_docker_daemon.sh
 
       - name: Set up Python for dependency lock validation
         uses: actions/setup-python@v5
@@ -677,8 +698,12 @@ jobs:
           digest_args=()
           published=()
           for arch in amd64 arm64; do
-            var="${arch^^}_DIGEST"
-            digest="${!var}"
+            # A case, not ${arch^^}: the tests also run this script with
+            # macOS's bash 3.2.
+            case "$arch" in
+              amd64) digest="$AMD64_DIGEST" ;;
+              arm64) digest="$ARM64_DIGEST" ;;
+            esac
             [ -n "$digest" ] || continue
             if ! [[ "$digest" =~ $digest_pattern ]]; then
               echo "::error::Invalid $arch digest: '$digest'"
