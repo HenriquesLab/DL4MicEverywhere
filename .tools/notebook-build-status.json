@@ -2270,25 +2270,25 @@
           "architectures": {
             "amd64": {
               "build_status": "success",
-              "generated_at": "2026-12-17T07:27:43Z",
+              "generated_at": "2026-12-17T10:51:19Z",
               "image_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-17T07:36:05Z",
+              "last_attempted_at": "2026-12-17T10:59:29Z",
               "lock_sha256": "8b1cf2fccd0f88a3898f0995b1fb8e8270c4c9ce58e231dc1a343bfe81909c54",
               "smoke_status": "failure"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-12-17T07:17:42Z",
+              "generated_at": "2026-12-17T10:47:47Z",
               "image_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.2-arm64-candidate",
-              "last_attempted_at": "2026-12-17T07:36:05Z",
+              "last_attempted_at": "2026-12-17T10:59:29Z",
               "lock_sha256": "342b116797bf349ab09187e96cf00f573bd0fd5825dcd77638449aeb20c862aa",
               "smoke_status": "failure"
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-17T07:31:45Z",
+              "generated_at": "2026-12-17T10:54:54Z",
               "image_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-17T07:36:05Z",
+              "last_attempted_at": "2026-12-17T10:59:29Z",
               "lock_sha256": "8b1cf2fccd0f88a3898f0995b1fb8e8270c4c9ce58e231dc1a343bfe81909c54",
               "smoke_status": "failure"
             }
@@ -2296,7 +2296,7 @@
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.2",
           "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-17T07:36:05Z",
+          "last_attempted_at": "2026-12-17T10:59:29Z",
           "manifest_status": "skipped",
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
         }
