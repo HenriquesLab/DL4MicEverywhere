@@ -192,7 +192,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T18:01:33Z",
               "image_tag": "careamics_care_3d_zerocostdl4mic-b1.0.0-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-17T17:28:09Z",
+              "last_attempted_at": "2026-12-17T18:07:41Z",
               "lock_sha256": "94c4575003346bd60071cbe0e629078225daf8dbfb65642264e5a109a734cb1c",
               "smoke_status": "success"
             },
@@ -200,7 +200,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T22:42:06Z",
               "image_tag": "careamics_care_3d_zerocostdl4mic-b1.0.0-d2.3.2-arm64-candidate",
-              "last_attempted_at": "2026-12-17T17:28:09Z",
+              "last_attempted_at": "2026-12-17T18:07:41Z",
               "lock_sha256": "db529d29a2bc6c1ca6c4d5447f40b0a1bd74a301beb852ece28e0f072017d7db",
               "smoke_status": "success"
             },
@@ -208,7 +208,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T18:07:52Z",
               "image_tag": "careamics_care_3d_zerocostdl4mic-b1.0.0-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-17T17:28:09Z",
+              "last_attempted_at": "2026-12-17T18:07:41Z",
               "lock_sha256": "94c4575003346bd60071cbe0e629078225daf8dbfb65642264e5a109a734cb1c",
               "smoke_status": "success"
             }
@@ -216,7 +216,7 @@
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "careamics_care_3d_zerocostdl4mic-b1.0.0-d2.3.2",
           "gpu_manifest_status": "success",
-          "last_attempted_at": "2026-12-17T17:28:09Z",
+          "last_attempted_at": "2026-12-17T18:07:41Z",
           "manifest_status": "failure",
           "published_architectures": [
             "amd64"
