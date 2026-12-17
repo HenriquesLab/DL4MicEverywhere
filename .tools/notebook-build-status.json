@@ -3952,21 +3952,21 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:09:53Z",
               "image_tag": "yolov2_zerocostdl4mic-z1.13-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-17T10:44:50Z",
+              "last_attempted_at": "2026-12-17T11:23:17Z",
               "lock_sha256": "258a25d65b3e12e84398e2af404918e7ef5f6996de71708ed6b9267edc33950e",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "not_supported",
               "image_tag": "",
-              "last_attempted_at": "2026-12-17T10:44:50Z",
+              "last_attempted_at": "2026-12-17T11:23:17Z",
               "smoke_status": "not_supported"
             },
             "gpu": {
               "build_status": "success",
               "generated_at": "2026-12-16T08:11:11Z",
               "image_tag": "yolov2_zerocostdl4mic-z1.13-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-17T10:44:50Z",
+              "last_attempted_at": "2026-12-17T11:23:17Z",
               "lock_sha256": "258a25d65b3e12e84398e2af404918e7ef5f6996de71708ed6b9267edc33950e",
               "smoke_status": "success"
             }
@@ -3974,7 +3974,7 @@
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "yolov2_zerocostdl4mic-z1.13-d2.3.2",
           "gpu_manifest_status": "success",
-          "last_attempted_at": "2026-12-17T10:44:50Z",
+          "last_attempted_at": "2026-12-17T11:23:17Z",
           "manifest_status": "success",
           "published_architectures": [
             "amd64"
