@@ -14,8 +14,8 @@ config:
     cuda_version: 11.8.0
     cudnn_version: 8.6.0.163
     description: SplineDist2D_DL4Mic is the conversion of the SplineDist 2D notebook from ZeroCostDL4Mic.
-    dl4miceverywhere_version: 2.3.1
-    docker_hub_image: splinedist_2d_zerocostdl4mic-z1.14.2-d2.3.1
+    dl4miceverywhere_version: 2.3.2
+    docker_hub_image: splinedist_2d_zerocostdl4mic-z1.14.2-d2.3.2
     notebook_url: https://raw.githubusercontent.com/HenriquesLab/DL4MicEverywhere/c1a8808d967848b905b6a56827c8f053c75f731d/notebooks/ZeroCostDL4Mic_notebooks/SplineDist_2D_DL4Mic/SplineDist_2D_ZeroCostDL4Mic.ipynb
     notebook_version: 1.14.2
     python_version: '3.9'
