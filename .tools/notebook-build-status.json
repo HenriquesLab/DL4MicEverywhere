@@ -1357,21 +1357,21 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:19:17Z",
               "image_tag": "care_3d_zerocostdl4mic-z1.15.3-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-17T12:04:35Z",
+              "last_attempted_at": "2026-12-17T12:36:47Z",
               "lock_sha256": "eafee1bb119a941cd342fd42cad710438dcdad2f5a7c65092590eed68cea5360",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "not_supported",
               "image_tag": "",
-              "last_attempted_at": "2026-12-17T12:04:35Z",
+              "last_attempted_at": "2026-12-17T12:36:47Z",
               "smoke_status": "not_supported"
             },
             "gpu": {
               "build_status": "success",
               "generated_at": "2026-12-16T08:10:32Z",
               "image_tag": "care_3d_zerocostdl4mic-z1.15.3-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-17T12:04:35Z",
+              "last_attempted_at": "2026-12-17T12:36:47Z",
               "lock_sha256": "eafee1bb119a941cd342fd42cad710438dcdad2f5a7c65092590eed68cea5360",
               "smoke_status": "success"
             }
@@ -1379,7 +1379,7 @@
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "care_3d_zerocostdl4mic-z1.15.3-d2.3.2",
           "gpu_manifest_status": "success",
-          "last_attempted_at": "2026-12-17T12:04:35Z",
+          "last_attempted_at": "2026-12-17T12:36:47Z",
           "manifest_status": "success",
           "published_architectures": [
             "amd64"
