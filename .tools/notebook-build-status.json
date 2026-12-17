@@ -1014,7 +1014,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T17:41:29Z",
               "image_tag": "sisr_metrics_calculation-e0.0.2-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-17T07:15:05Z",
+              "last_attempted_at": "2026-12-17T10:43:41Z",
               "lock_sha256": "765e711505b7f11ff3c162c1b55e3f73e1b4d895a66ca63aea50c79811e31853",
               "smoke_status": "success"
             },
@@ -1022,7 +1022,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:35:45Z",
               "image_tag": "sisr_metrics_calculation-e0.0.2-d2.3.2-arm64-candidate",
-              "last_attempted_at": "2026-12-17T07:15:05Z",
+              "last_attempted_at": "2026-12-17T10:43:41Z",
               "lock_sha256": "1d8f803a64794ee9fc17f2061b7785c286dbaefc1bc416f32807e84c2b248961",
               "smoke_status": "success"
             },
@@ -1030,7 +1030,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T22:49:05Z",
               "image_tag": "sisr_metrics_calculation-e0.0.2-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-17T07:15:05Z",
+              "last_attempted_at": "2026-12-17T10:43:41Z",
               "lock_sha256": "765e711505b7f11ff3c162c1b55e3f73e1b4d895a66ca63aea50c79811e31853",
               "smoke_status": "success"
             }
@@ -1038,7 +1038,7 @@
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "sisr_metrics_calculation-e0.0.2-d2.3.2",
           "gpu_manifest_status": "success",
-          "last_attempted_at": "2026-12-17T07:15:05Z",
+          "last_attempted_at": "2026-12-17T10:43:41Z",
           "manifest_status": "success",
           "published_architectures": [
             "amd64",
