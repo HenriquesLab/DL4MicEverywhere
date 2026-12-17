@@ -4091,15 +4091,15 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:11:43Z",
               "image_tag": "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-17T11:07:22Z",
+              "last_attempted_at": "2026-12-17T11:45:56Z",
               "lock_sha256": "54d1a3ce9f2da9b9fbdd53febb5427e996b6beaab57d702c54532de5617559f7",
               "smoke_status": "success"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-12-17T11:04:40Z",
+              "generated_at": "2026-12-17T11:43:28Z",
               "image_tag": "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.2-arm64-candidate",
-              "last_attempted_at": "2026-12-17T11:07:22Z",
+              "last_attempted_at": "2026-12-17T11:45:56Z",
               "lock_sha256": "ca971eb09fee8f352ec9ac332e98e6ca3ea04800030f0dd2221e3cdb4ef59fb8",
               "smoke_status": "failure"
             },
@@ -4107,7 +4107,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:17:59Z",
               "image_tag": "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-17T11:07:22Z",
+              "last_attempted_at": "2026-12-17T11:45:56Z",
               "lock_sha256": "54d1a3ce9f2da9b9fbdd53febb5427e996b6beaab57d702c54532de5617559f7",
               "smoke_status": "success"
             }
@@ -4115,7 +4115,7 @@
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.2",
           "gpu_manifest_status": "success",
-          "last_attempted_at": "2026-12-17T11:07:22Z",
+          "last_attempted_at": "2026-12-17T11:45:56Z",
           "manifest_status": "success",
           "published_architectures": [
             "amd64"
