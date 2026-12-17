@@ -1470,7 +1470,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:15:43Z",
               "image_tag": "cellpose_2d_zerocostdl4mic-z1.16.3-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-17T18:09:10Z",
+              "last_attempted_at": "2026-12-17T18:48:08Z",
               "lock_sha256": "d4312b0b7c51a14fba00cd41d6decba17f2a60131d106d10f630ac7f6ec7a2fe",
               "smoke_status": "success"
             },
@@ -1478,7 +1478,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:06:02Z",
               "image_tag": "cellpose_2d_zerocostdl4mic-z1.16.3-d2.3.2-arm64-candidate",
-              "last_attempted_at": "2026-12-17T18:09:10Z",
+              "last_attempted_at": "2026-12-17T18:48:08Z",
               "lock_sha256": "4c8def2e90011638a5e60244df9aa1bcd45c489197da7ebe582bda69ed4a3547",
               "smoke_status": "success"
             },
@@ -1486,7 +1486,7 @@
               "build_status": "success",
               "generated_at": "2026-12-16T08:18:08Z",
               "image_tag": "cellpose_2d_zerocostdl4mic-z1.16.3-d2.3.2-gpu-candidate",
-              "last_attempted_at": "2026-12-17T18:09:10Z",
+              "last_attempted_at": "2026-12-17T18:48:08Z",
               "lock_sha256": "d4312b0b7c51a14fba00cd41d6decba17f2a60131d106d10f630ac7f6ec7a2fe",
               "smoke_status": "success"
             }
@@ -1494,7 +1494,7 @@
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "cellpose_2d_zerocostdl4mic-z1.16.3-d2.3.2",
           "gpu_manifest_status": "success",
-          "last_attempted_at": "2026-12-17T18:09:10Z",
+          "last_attempted_at": "2026-12-17T18:48:08Z",
           "manifest_status": "success",
           "published_architectures": [
             "amd64",
