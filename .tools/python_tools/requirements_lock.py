@@ -13,6 +13,17 @@ A configuration lists the architectures it is built for with the optional
 Release builds only *check* locks (``check-release``); locks are resolved only by
 an explicit lock-update operation (``ensure``/``ensure-all``/``generate``), which
 writes a lock only when it is missing or stale unless forced.
+
+A package that cannot be resolved like the others, because pip can only build
+it with packages from the lock already installed (detectron2's setup.py imports
+torch), is declared in the requirements input with a comment line::
+
+    # dl4me-build-from-source: detectron2 @ https://.../v0.6.tar.gz --hash=sha256:<64 hex digits>
+
+The resolver ignores comments, so the package's own dependencies must be listed
+as ordinary requirements. The line is copied to the end of the lock, where the
+Dockerfiles find it and compile the package after the lock is installed,
+without build isolation and without dependencies.
 """
 
 from __future__ import annotations
@@ -36,6 +47,13 @@ GITHUB_RAW_PIN = re.compile(
     r"^https://raw\.githubusercontent\.com/[^/]+/[^/]+/[0-9a-fA-F]{40}/.+$"
 )
 PACKAGE_RE = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9_.-]*)(?:\[[^\]]+\])?\s*(?:[<>=!~@;]|$)")
+# See the module docstring. The Dockerfiles read these lines from the lock with
+# sed -n 's/^# dl4me-build-from-source: //p', so keep the exact spelling.
+SOURCE_BUILD_PREFIX = "# dl4me-build-from-source:"
+SOURCE_BUILD_RE = re.compile(
+    r"^[A-Za-z0-9][A-Za-z0-9._-]* @ https://\S+ --hash=sha256:[0-9a-f]{64}$"
+)
+SOURCE_BUILD_HEADING = "# Compiled from source after the packages above, without build isolation:"
 
 # Docker builds images for the daemon's own architecture, and some packages
 # have architecture-specific dependencies (for example TensorFlow on aarch64
@@ -344,6 +362,35 @@ def requirement_name(line: str) -> str | None:
     return re.sub(r"[-_.]+", "-", match.group(1)).lower()
 
 
+def source_builds(source_text: str) -> list[str]:
+    """Return the ``# dl4me-build-from-source:`` entries of a requirements input.
+
+    Each entry must name the package, an https archive and its SHA-256, so the
+    Dockerfiles can install it with --require-hashes.
+    """
+    entries = []
+    for number, line in enumerate(source_text.splitlines(), 1):
+        stripped = line.strip()
+        if not stripped.startswith(SOURCE_BUILD_PREFIX):
+            continue
+        entry = stripped[len(SOURCE_BUILD_PREFIX):].strip()
+        if not SOURCE_BUILD_RE.match(entry):
+            raise ValueError(
+                f"Line {number} of the requirements input must read "
+                f"'{SOURCE_BUILD_PREFIX} <name> @ https://<archive> --hash=sha256:<64 hex digits>', "
+                f"not: {stripped}"
+            )
+        entries.append(entry)
+    return entries
+
+
+def append_source_builds(body: str, entries: list[str]) -> str:
+    if not entries:
+        return body
+    lines = [SOURCE_BUILD_HEADING] + [f"{SOURCE_BUILD_PREFIX} {entry}" for entry in entries]
+    return body.rstrip("\n") + "\n\n" + "\n".join(lines) + "\n"
+
+
 def merge_input_with_runtime(source_text: str, profile_text: str) -> str:
     present = {name for line in source_text.splitlines() if (name := requirement_name(line))}
     defaults = []
@@ -490,6 +537,9 @@ def generate_lock(
     except UnicodeDecodeError as exc:
         raise ValueError(f"Requirements input is not UTF-8 text: {resolved_source}") from exc
 
+    # Checked before resolving, so a malformed line fails at once.
+    builds_from_source = source_builds(source_text)
+
     ppath = profile_path(repo_root, python_version, profile)
     profile_text = ppath.read_text(encoding="utf-8") if ppath is not None else ""
     combined = merge_input_with_runtime(source_text, profile_text)
@@ -510,6 +560,7 @@ def generate_lock(
         else:
             body = resolve_with_uv(repo_root, source, combined_path, compiled_path,
                                    python_version, cutoff, platform)
+    body = append_source_builds(body, builds_from_source)
 
     metadata = expected_metadata(source, repo_root, config_dir, python_version, profile, platform)
     metadata["source-sha256"] = sha256_bytes(source_bytes)
