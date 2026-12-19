@@ -130,42 +130,32 @@ RetinaNet_DL4Mic:
 	1_14_1: retinanet_zerocostdl4mic-z1.14.1-d2.3.2
 
 SplineDist_2D_DL4Mic:
-	version_list: '1.14.2(latest) 1.14.1'
-	tag_list: 'splinedist_2d_zerocostdl4mic-z1.14.2-d2.3.2 splinedist_2d_zerocostdl4mic-z1.14.1-d2.3.0'
-	1_14_2: splinedist_2d_zerocostdl4mic-z1.14.2-d2.3.2
-	1_14_1: splinedist_2d_zerocostdl4mic-z1.14.1-d2.3.0
+	version_list: ''
+	tag_list: ''
 
 StarDist_2D_DL4Mic:
-	version_list: '1.20.8(latest) 1.20.5'
-	tag_list: 'stardist_2d_zerocostdl4mic-z1.20.8-d2.3.2 stardist_2d_zerocostdl4mic-z1.20.5-d2.3.0'
-	1_20_8: stardist_2d_zerocostdl4mic-z1.20.8-d2.3.2
-	1_20_5: stardist_2d_zerocostdl4mic-z1.20.5-d2.3.0
+	version_list: ''
+	tag_list: ''
 
 StarDist_3D_DL4Mic:
-	version_list: '1.15.5(latest) 1.15.4'
-	tag_list: 'stardist_3d_zerocostdl4mic-z1.15.5-d2.3.2 stardist_3d_zerocostdl4mic-z1.15.4-d2.3.0'
-	1_15_5: stardist_3d_zerocostdl4mic-z1.15.5-d2.3.2
-	1_15_4: stardist_3d_zerocostdl4mic-z1.15.4-d2.3.0
+	version_list: ''
+	tag_list: ''
 
 U_Net_2D_DL4Mic:
-	version_list: '2.2.2(latest)'
-	tag_list: 'u-net_2d_zerocostdl4mic-z2.2.2-d2.3.2'
-	2_2_2: u-net_2d_zerocostdl4mic-z2.2.2-d2.3.2
+	version_list: ''
+	tag_list: ''
 
 U_Net_2D_Multilabel_DL4Mic:
-	version_list: '2.2.0(latest)'
-	tag_list: 'u-net_2d_multilabel_zerocostdl4mic-z2.2.0-d2.3.2'
-	2_2_0: u-net_2d_multilabel_zerocostdl4mic-z2.2.0-d2.3.2
+	version_list: ''
+	tag_list: ''
 
 U_Net_3D_DL4Mic:
-	version_list: '3.1.2(latest)'
-	tag_list: 'u-net_3d_zerocostdl4mic-z3.1.2-d2.3.2'
-	3_1_2: u-net_3d_zerocostdl4mic-z3.1.2-d2.3.2
+	version_list: ''
+	tag_list: ''
 
 WGAN_DL4Mic:
-	version_list: '1.15.1(latest)'
-	tag_list: 'wgan_zerocostdl4mic-z1.15.1-d2.3.2'
-	1_15_1: wgan_zerocostdl4mic-z1.15.1-d2.3.2
+	version_list: ''
+	tag_list: ''
 
 YOLOv2_DL4Mic:
 	version_list: ''
