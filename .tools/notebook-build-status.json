@@ -2271,20 +2271,20 @@
         "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.2": {
           "architectures": {
             "amd64": {
-              "build_status": "success",
+              "build_status": "cancelled",
               "generated_at": "2026-12-18T08:57:44Z",
               "image_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.2-amd64-candidate",
-              "last_attempted_at": "2026-12-18T09:03:39Z",
-              "lock_sha256": "8b1cf2fccd0f88a3898f0995b1fb8e8270c4c9ce58e231dc1a343bfe81909c54",
-              "smoke_status": "failure"
+              "last_attempted_at": "2026-12-19T11:51:51Z",
+              "lock_sha256": "018f8af3161f4964c9d8318df4dd59f31d7deb5eb313f137e3c4ab174a083fb2",
+              "smoke_status": "skipped"
             },
             "arm64": {
               "build_status": "success",
-              "generated_at": "2026-12-18T08:50:10Z",
+              "generated_at": "2026-12-19T11:49:59Z",
               "image_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.2-arm64-candidate",
-              "last_attempted_at": "2026-12-18T09:03:39Z",
-              "lock_sha256": "342b116797bf349ab09187e96cf00f573bd0fd5825dcd77638449aeb20c862aa",
-              "smoke_status": "failure"
+              "last_attempted_at": "2026-12-19T11:51:51Z",
+              "lock_sha256": "bb8dc861644eb37c1acff1b36396d47cf77e17a09acb050b9a2901ad1518c328",
+              "smoke_status": "cancelled"
             },
             "gpu": {
               "build_status": "success",
@@ -2295,12 +2295,12 @@
               "smoke_status": "failure"
             }
           },
-          "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
+          "commit_sha": "b012d34158377ec5478c3b751461679602b596e5",
           "docker_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.2",
-          "gpu_manifest_status": "skipped",
-          "last_attempted_at": "2026-12-18T09:03:39Z",
-          "manifest_status": "skipped",
-          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
+          "gpu_manifest_status": "cancelled",
+          "last_attempted_at": "2026-12-19T11:51:51Z",
+          "manifest_status": "cancelled",
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/50482828936"
         }
       }
     },
