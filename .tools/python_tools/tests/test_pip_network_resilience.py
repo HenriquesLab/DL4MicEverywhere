@@ -34,7 +34,7 @@ class PipNetworkResilienceTests(unittest.TestCase):
         for dockerfile in DOCKERFILES:
             with self.subTest(dockerfile=dockerfile.name):
                 text = dockerfile.read_text(encoding="utf-8")
-                install_run = re.search(r"^RUN --mount=type=cache,id=dl4me-pip,target=/root/\.cache/pip \\\n"
+                install_run = re.search(r"^RUN --mount=type=cache,id=dl4me-pip,target=/root/\.cache/pip,sharing=private \\\n"
                                         r"(?:    [^\n]*\\\n)*?"
                                         r"    for attempt in 1 2 3; do \\\n", text, re.MULTILINE)
                 self.assertIsNotNone(install_run)

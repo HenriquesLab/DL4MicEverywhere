@@ -18,3 +18,30 @@ torch==2.0.0
 torchvision==0.15.1
 wget==3.2
 PyYAML==6.0
+
+# DL4MicEverywhere addition:
+# The notebook installs detectron2 itself in section 1.1
+# (pip install 'git+https://github.com/facebookresearch/detectron2.git@v0.6'),
+# but the converter removes pip install commands, so the image must contain it.
+# Its setup.py imports torch, so it cannot be resolved and built like the
+# packages above: the line below makes the image compile it from source after
+# the lock is installed. These are its dependencies, as declared in its
+# setup.py, so that the lock pins them like everything else.
+# detectron2 0.6 uses PIL.Image.LINEAR, which Pillow 10 removed, so Pillow
+# stays on 9.5.0 (detectron2's own setup.py only asks for >=7.1).
+Pillow==9.5.0
+pycocotools>=2.0.2
+termcolor>=1.1
+yacs>=0.1.8
+tabulate
+cloudpickle
+tqdm>4.29.0
+tensorboard
+fvcore>=0.1.5,<0.1.6
+iopath>=0.1.7,<0.1.10
+future
+pydot
+omegaconf>=2.1
+hydra-core>=1.1
+black==21.4b2
+# dl4me-build-from-source: detectron2 @ https://github.com/facebookresearch/detectron2/archive/refs/tags/v0.6.tar.gz --hash=sha256:9757fed05fa32acc2116ea038185f08409d5e854573e70f41909a358b70d1004

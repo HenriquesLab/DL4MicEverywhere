@@ -51,7 +51,7 @@ On this file three dictionaries are defined:
 
 ## [requirements_lock.py](../../../../.tools/python_tools/requirements_lock.py) <a name="requirements_lock.py"></a>
 
-Generates and validates the sibling `requirements.lock.txt` files used by deterministic Docker builds. It combines a notebook's local `requirements.txt` with the runtime profile for the configured Python version, resolves with a pinned `uv` version, and writes exact transitive dependencies with hashes. See [Dependency Locks](../../../DEPENDENCY_LOCKS.md).
+Generates and validates the sibling `requirements.lock.txt` files used by deterministic Docker builds. It combines a notebook's local `requirements.txt` with the runtime profile for the configured Python version, resolves with a pinned `uv` version, and writes exact transitive dependencies with hashes. Lines `# dl4me-build-from-source: <name> @ <https archive> --hash=sha256:<hash>` in `requirements.txt` are copied to the end of the lock, for packages the image compiles after the lock (detectron2). See [Dependency Locks](../../../DEPENDENCY_LOCKS.md).
 
 ## [notebook_status.py](../../../../.tools/python_tools/notebook_status.py) <a name="notebook_status.py"></a>
 

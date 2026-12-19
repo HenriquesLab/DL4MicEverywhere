@@ -63,6 +63,20 @@ python -m pip install --require-hashes -r requirements.lock.txt
 
 The human-edited `requirements.txt` is never installed directly into the image.
 
+The lock's own NumPy entry (same version, same hashes) is installed just before the rest of the lock. Packages that pip compiles with an old-style `setup.py` are built against whatever NumPy is installed at that moment, and pip compiles every package before it installs any. Without this step, astropy 3.2.3 on ARM64 (fnet 2D, which has no ARM64 wheel for it) was compiled against a newer NumPy than the locked 1.19.5 and failed at import with `numpy.ndarray size changed`. For the same reason, wheels that pip compiled in an earlier build are deleted from the build's pip cache before installing: pip does not record which NumPy such a wheel was compiled against, so it is never reused in another image. Downloaded files stay cached.
+
+### Packages compiled after the lock
+
+A few packages cannot be resolved and built like the others, because their `setup.py` imports packages from the lock: detectron2 needs torch. A notebook declares such a package in `requirements.txt` with a comment line, which the resolver ignores:
+
+```text
+# dl4me-build-from-source: detectron2 @ https://github.com/facebookresearch/detectron2/archive/refs/tags/v0.6.tar.gz --hash=sha256:9757fed0…
+```
+
+The line must give the package name, an `https` archive and its SHA-256. The lock tool copies it to the end of both locks, and the Dockerfiles compile the package once the lock is installed, with `--no-build-isolation --no-deps --require-hashes`. Because of `--no-deps`, the package's own dependencies must be listed in `requirements.txt` as ordinary requirements, so the lock pins them like everything else. Detectron2's `requirements.txt` copies them from detectron2's `setup.py`.
+
+The GPU images compile these packages without their CUDA kernels, because no GPU is visible during the build. detectron2 still runs its usual models (Faster R-CNN, RetinaNet, Mask R-CNN) on the GPU, through torchvision's GPU operators. Only its rotated-box and deformable-convolution layers need its own CUDA kernels.
+
 Using an existing local image or pulling an existing image from Docker Hub does not generate, resolve, or update dependency locks.
 
 ### Local builds in the launcher
