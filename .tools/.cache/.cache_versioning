@@ -97,8 +97,8 @@ DenoiSeg_DL4Mic:
 
 Detectron2_2D_DL4Mic:
 	version_list: '1.15.2(latest)'
-	tag_list: 'detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.0'
-	1_15_2: detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.0
+	tag_list: 'detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.2'
+	1_15_2: detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.2
 
 Diffusion_SMLM_DL4Mic:
 	version_list: ''
