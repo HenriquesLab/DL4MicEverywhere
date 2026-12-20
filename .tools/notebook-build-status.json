@@ -93,8 +93,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T22:51:03Z",
-              "image_tag": "careamics_care_2d_zerocostdl4mic-b1.0.0-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:53:48.135601Z",
+              "image_tag": "careamics_care_2d_zerocostdl4mic-b1.0.0-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T15:43:25Z",
               "lock_sha256": "c62dc19431d6f3e5f7662a4aba2e747a677f6b0f15a0106be658ed40501d7972",
               "smoke_status": "success"
@@ -102,6 +102,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "careamics_care_2d_zerocostdl4mic-b1.0.0-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T22:37:55.615654Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T15:43:25Z",
           "manifest_status": "success",
@@ -206,8 +207,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T18:07:52Z",
-              "image_tag": "careamics_care_3d_zerocostdl4mic-b1.0.0-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T18:10:45.462846Z",
+              "image_tag": "careamics_care_3d_zerocostdl4mic-b1.0.0-d2.3.2-gpu",
               "last_attempted_at": "2026-12-18T12:12:37Z",
               "lock_sha256": "94c4575003346bd60071cbe0e629078225daf8dbfb65642264e5a109a734cb1c",
               "smoke_status": "success"
@@ -215,6 +216,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "careamics_care_3d_zerocostdl4mic-b1.0.0-d2.3.2",
+          "dockerhub_last_updated": "2026-12-18T12:10:39.677141Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-18T12:12:37Z",
           "manifest_status": "success",
@@ -319,8 +321,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:38:16Z",
-              "image_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:43:24.11298Z",
+              "image_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T12:36:24Z",
               "lock_sha256": "a6de81e14bcb828cd4f5b7c7bf65e54d6eb0f8c2c8c0ab9c37f9ddac4d76a79b",
               "smoke_status": "success"
@@ -328,6 +330,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "careamics_noise2noise_2d_zerocostdl4mic-b1.0.0-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:54:16.460173Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T12:36:24Z",
           "manifest_status": "success",
@@ -432,8 +435,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T22:50:03Z",
-              "image_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:52:48.184654Z",
+              "image_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.2-gpu",
               "last_attempted_at": "2026-12-16T22:52:59Z",
               "lock_sha256": "ab2d652c4af557c931c4766e90872f8bff052dac33b0b25a515683661ac3fdc9",
               "smoke_status": "success"
@@ -441,6 +444,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "careamics_noise2void_2d_zerocostdl4mic-b1.0.0-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:54:52.824474Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-16T22:52:59Z",
           "manifest_status": "success",
@@ -545,8 +549,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:20:31Z",
-              "image_tag": "careamics_noise2void_3d_zerocostdl4mic-b1.0.0-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:42:31.969373Z",
+              "image_tag": "careamics_noise2void_3d_zerocostdl4mic-b1.0.0-d2.3.2-gpu",
               "last_attempted_at": "2026-12-16T22:43:16Z",
               "lock_sha256": "9d4d2dcb6e7d6c51d3d9ef05b863a2966bc1f36658774ffa463eb332365b2a61",
               "smoke_status": "success"
@@ -554,6 +558,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "careamics_noise2void_3d_zerocostdl4mic-b1.0.0-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:55:01.021097Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-16T22:43:16Z",
           "manifest_status": "success",
@@ -661,8 +666,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:25:31Z",
-              "image_tag": "load_bioimageio_pytorch-b1.6.0-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:43:08.950278Z",
+              "image_tag": "load_bioimageio_pytorch-b1.6.0-d2.3.2-gpu",
               "last_attempted_at": "2026-12-16T22:45:10Z",
               "lock_sha256": "b5ef6fc17181bfcd312571a36ce3a7c27aeec3b244facd8ae539411f7a342438",
               "smoke_status": "success"
@@ -670,6 +675,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "load_bioimageio_pytorch-b1.6.0-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:54:57.235751Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-16T22:45:10Z",
           "manifest_status": "success",
@@ -776,8 +782,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:24:27Z",
-              "image_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:42:35.712004Z",
+              "image_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.2-gpu",
               "last_attempted_at": "2026-12-16T22:43:29Z",
               "lock_sha256": "66cc6ef23ebde5d7f1aee5294a0b8b293290ca50a852e8c85561cfba995fb6fe",
               "smoke_status": "success"
@@ -785,6 +791,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:54:27.111139Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-16T22:43:29Z",
           "manifest_status": "success",
@@ -886,8 +893,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:19:59Z",
-              "image_tag": "frunet_tem_exosomes_sev-e1.0.0-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:43:36.181147Z",
+              "image_tag": "frunet_tem_exosomes_sev-e1.0.0-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T07:16:33Z",
               "lock_sha256": "b83b03fca522fd244ea51b194d444fb0f4f375cc11fe103d0efdd6da51dabd64",
               "smoke_status": "success"
@@ -895,6 +902,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "frunet_tem_exosomes_sev-e1.0.0-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:53:43.660615Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T07:16:33Z",
           "manifest_status": "success",
@@ -1029,8 +1037,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T22:49:05Z",
-              "image_tag": "sisr_metrics_calculation-e0.0.2-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:53:17.720993Z",
+              "image_tag": "sisr_metrics_calculation-e0.0.2-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T20:02:20Z",
               "lock_sha256": "765e711505b7f11ff3c162c1b55e3f73e1b4d895a66ca63aea50c79811e31853",
               "smoke_status": "success"
@@ -1038,6 +1046,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "sisr_metrics_calculation-e0.0.2-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:55:18.912894Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T20:02:20Z",
           "manifest_status": "success",
@@ -1144,8 +1153,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:25:46Z",
-              "image_tag": "3d_rcan_zerocostdl4mic-z1.14.2-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:43:04.202994Z",
+              "image_tag": "3d_rcan_zerocostdl4mic-z1.14.2-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T15:22:19Z",
               "lock_sha256": "2ec8fb4557c98596d0f43b8f328058487f6af065773e972de363368a82bee5e5",
               "smoke_status": "success"
@@ -1153,6 +1162,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "3d_rcan_zerocostdl4mic-z1.14.2-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:53:50.108229Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T15:22:19Z",
           "manifest_status": "success",
@@ -1260,8 +1270,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T22:47:33Z",
-              "image_tag": "care_2d_zerocostdl4mic-z1.15.3-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:50:47.667616Z",
+              "image_tag": "care_2d_zerocostdl4mic-z1.15.3-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T10:43:20Z",
               "lock_sha256": "a85c1a84b248e5d79a552a0b3b28bfd580c8dd4e8e66eac2abec226a78a27943",
               "smoke_status": "success"
@@ -1269,6 +1279,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "care_2d_zerocostdl4mic-z1.15.3-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T22:38:22.287702Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T10:43:20Z",
           "manifest_status": "success",
@@ -1370,8 +1381,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:10:32Z",
-              "image_tag": "care_3d_zerocostdl4mic-z1.15.3-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:43:33.765439Z",
+              "image_tag": "care_3d_zerocostdl4mic-z1.15.3-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T14:25:27Z",
               "lock_sha256": "eafee1bb119a941cd342fd42cad710438dcdad2f5a7c65092590eed68cea5360",
               "smoke_status": "success"
@@ -1379,6 +1390,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "care_3d_zerocostdl4mic-z1.15.3-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:53:53.173168Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T14:25:27Z",
           "manifest_status": "success",
@@ -1485,8 +1497,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:18:08Z",
-              "image_tag": "cellpose_2d_zerocostdl4mic-z1.16.3-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:42:11.122748Z",
+              "image_tag": "cellpose_2d_zerocostdl4mic-z1.16.3-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T19:20:40Z",
               "lock_sha256": "d4312b0b7c51a14fba00cd41d6decba17f2a60131d106d10f630ac7f6ec7a2fe",
               "smoke_status": "success"
@@ -1494,6 +1506,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "cellpose_2d_zerocostdl4mic-z1.16.3-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:53:59.285018Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T19:20:40Z",
           "manifest_status": "success",
@@ -1600,8 +1613,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:40:30Z",
-              "image_tag": "cyclegan_zerocostdl4mic-z1.13.5-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:43:43.846133Z",
+              "image_tag": "cyclegan_zerocostdl4mic-z1.13.5-d2.3.2-gpu",
               "last_attempted_at": "2026-12-16T22:45:45Z",
               "lock_sha256": "5f8ea40644c9bf7f0d893e19c6fed63a967f3d37c20a13070a809ddd55557eb4",
               "smoke_status": "success"
@@ -1609,6 +1622,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "cyclegan_zerocostdl4mic-z1.13.5-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:52:56.252009Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-16T22:45:45Z",
           "manifest_status": "success",
@@ -1715,8 +1729,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T18:02:04Z",
-              "image_tag": "dfcan_zerocostdl4mic-z1.14.1-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T18:04:40.686514Z",
+              "image_tag": "dfcan_zerocostdl4mic-z1.14.1-d2.3.2-gpu",
               "last_attempted_at": "2026-12-18T11:46:06Z",
               "lock_sha256": "e7da074d5069322ad55e7cf9b2ae39c89ca8aa18446e28ae29e9a4f11d8fff3c",
               "smoke_status": "success"
@@ -1724,6 +1738,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "dfcan_zerocostdl4mic-z1.14.1-d2.3.2",
+          "dockerhub_last_updated": "2026-12-18T11:44:11.184954Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-18T11:46:06Z",
           "manifest_status": "success",
@@ -1831,8 +1846,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T17:48:47Z",
-              "image_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:42:41.43367Z",
+              "image_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.2-gpu",
               "last_attempted_at": "2026-12-18T06:48:10Z",
               "lock_sha256": "05855bed9232df8f5e861959e739ebf1eecba3006e4b0b314f89b78a29784798",
               "smoke_status": "success"
@@ -1840,6 +1855,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:55:16.329373Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-18T06:48:10Z",
           "manifest_status": "success",
@@ -1946,8 +1962,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T18:08:03Z",
-              "image_tag": "deconoising_2d_zerocostdl4mic-z1.14.1-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T18:10:57.482022Z",
+              "image_tag": "deconoising_2d_zerocostdl4mic-z1.14.1-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T12:37:49Z",
               "lock_sha256": "b132882f6a3d54fdf1c42f6a6094ce24d6c04f7e5dd2a975ae3c9b25f6513718",
               "smoke_status": "success"
@@ -1955,6 +1971,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "deconoising_2d_zerocostdl4mic-z1.14.1-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T18:09:44.1776Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T12:37:49Z",
           "manifest_status": "success",
@@ -2061,8 +2078,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:25:10Z",
-              "image_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:42:57.120411Z",
+              "image_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.2-gpu",
               "last_attempted_at": "2026-12-16T22:43:53Z",
               "lock_sha256": "98dad67858baaa61c32527480cae3df7fdfbf647e3c8a9ac3fb08c1a43deeb86",
               "smoke_status": "success"
@@ -2070,6 +2087,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:54:27.379003Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-16T22:43:53Z",
           "manifest_status": "success",
@@ -2176,8 +2194,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T17:53:30Z",
-              "image_tag": "denoiseg_zerocostdl4mic-z1.14.1-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:45:11.560471Z",
+              "image_tag": "denoiseg_zerocostdl4mic-z1.14.1-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T11:21:51Z",
               "lock_sha256": "0a8fcc210f41510e28fd870686b06eb2074533b7a5549d01af57d80c01a90521",
               "smoke_status": "success"
@@ -2185,6 +2203,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "denoiseg_zerocostdl4mic-z1.14.1-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T22:38:17.39915Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T11:21:51Z",
           "manifest_status": "success",
@@ -2288,8 +2307,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-19T12:34:08Z",
-              "image_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-19T12:40:10.071145Z",
+              "image_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.2-gpu",
               "last_attempted_at": "2026-12-19T12:41:31Z",
               "lock_sha256": "018f8af3161f4964c9d8318df4dd59f31d7deb5eb313f137e3c4ab174a083fb2",
               "smoke_status": "success"
@@ -2297,6 +2316,7 @@
           },
           "commit_sha": "b012d34158377ec5478c3b751461679602b596e5",
           "docker_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.2",
+          "dockerhub_last_updated": "2026-12-19T12:39:41.259096Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-19T12:41:31Z",
           "manifest_status": "success",
@@ -2404,8 +2424,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T17:43:22Z",
-              "image_tag": "diffusion_model_smlm_zerocostdl4mic-z1.12-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:44:25.116335Z",
+              "image_tag": "diffusion_model_smlm_zerocostdl4mic-z1.12-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T17:06:50Z",
               "lock_sha256": "19a995f1fd2b54a979401b9936bbb29cef5598c0084f4a82ce1a084ac72eb78a",
               "smoke_status": "success"
@@ -2413,6 +2433,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "diffusion_model_smlm_zerocostdl4mic-z1.12-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T22:38:02.775631Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T17:06:50Z",
           "manifest_status": "success",
@@ -2519,8 +2540,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T18:02:26Z",
-              "image_tag": "embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:45:34.071145Z",
+              "image_tag": "embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T10:44:49Z",
               "lock_sha256": "b7f8ae73efdb8a81900a8bdf609752ff3a5535173a1386f765f9030d5b95c39c",
               "smoke_status": "success"
@@ -2528,6 +2549,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T22:39:02.273845Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T10:44:49Z",
           "manifest_status": "success",
@@ -2634,8 +2656,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T17:51:28Z",
-              "image_tag": "maskrcnn_zerocostdl4mic-z1.14.2-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:44:09.287738Z",
+              "image_tag": "maskrcnn_zerocostdl4mic-z1.14.2-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T11:23:22Z",
               "lock_sha256": "aee05e76dc236bbd5a0c904c5364a9795d83d4aea493c0ca4d45662ea0ec778b",
               "smoke_status": "success"
@@ -2643,6 +2665,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "maskrcnn_zerocostdl4mic-z1.14.2-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T22:37:55.231985Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T11:23:22Z",
           "manifest_status": "success",
@@ -2740,8 +2763,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T22:47:37Z",
-              "image_tag": "noise2void_2d_zerocostdl4mic-z1.16.2-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:50:30.041946Z",
+              "image_tag": "noise2void_2d_zerocostdl4mic-z1.16.2-d2.3.2-gpu",
               "last_attempted_at": "2026-12-18T08:22:44Z",
               "lock_sha256": "19ce17262ec78bd5f613d755907ac9e61b33d86c0f64c199a2473ee303d6595c",
               "smoke_status": "success"
@@ -2749,6 +2772,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "noise2void_2d_zerocostdl4mic-z1.16.2-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T22:37:54.281962Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-18T08:22:44Z",
           "manifest_status": "success",
@@ -2855,8 +2879,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:32:19Z",
-              "image_tag": "noise2void_3d_zerocostdl4mic-z1.16.2-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:43:17.670776Z",
+              "image_tag": "noise2void_3d_zerocostdl4mic-z1.16.2-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T13:26:14Z",
               "lock_sha256": "f4e40eacfe8698367468e136508591ade59226bc31fee08eac38c6c93a0a5952",
               "smoke_status": "success"
@@ -2864,6 +2888,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "noise2void_3d_zerocostdl4mic-z1.16.2-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:54:08.342591Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T13:26:14Z",
           "manifest_status": "success",
@@ -2970,8 +2995,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:36:15Z",
-              "image_tag": "retinanet_zerocostdl4mic-z1.14.1-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:41:11.817759Z",
+              "image_tag": "retinanet_zerocostdl4mic-z1.14.1-d2.3.2-gpu",
               "last_attempted_at": "2026-12-16T22:41:35Z",
               "lock_sha256": "d5e2c21393d3f7919335af78e70152483fdfc9556f1d51f496ae3f7630890aeb",
               "smoke_status": "success"
@@ -2979,6 +3004,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "retinanet_zerocostdl4mic-z1.14.1-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:55:08.438965Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-16T22:41:35Z",
           "manifest_status": "success",
@@ -3112,8 +3138,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T22:45:36Z",
-              "image_tag": "splinedist_2d_zerocostdl4mic-z1.14.2-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:47:46.17711Z",
+              "image_tag": "splinedist_2d_zerocostdl4mic-z1.14.2-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T21:35:25Z",
               "lock_sha256": "1dd1285f94032f6ed8caf7261c0fb61e5c4bb222a63239064bf9329c95ebeeef",
               "smoke_status": "success"
@@ -3121,6 +3147,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "splinedist_2d_zerocostdl4mic-z1.14.2-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T22:37:52.217992Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T21:35:25Z",
           "manifest_status": "success",
@@ -3258,8 +3285,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:15:01Z",
-              "image_tag": "stardist_2d_zerocostdl4mic-z1.20.8-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:43:40.948466Z",
+              "image_tag": "stardist_2d_zerocostdl4mic-z1.20.8-d2.3.2-gpu",
               "last_attempted_at": "2026-12-16T22:45:48Z",
               "lock_sha256": "3c2ac18a0d9e43928bf9837a3cf538f13cb5b7120e7b383cb82b6114fba3efaa",
               "smoke_status": "success"
@@ -3267,6 +3294,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "stardist_2d_zerocostdl4mic-z1.20.8-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T22:37:51.098585Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-16T22:45:48Z",
           "manifest_status": "success",
@@ -3400,8 +3428,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:06:53Z",
-              "image_tag": "stardist_3d_zerocostdl4mic-z1.15.5-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:42:38.973977Z",
+              "image_tag": "stardist_3d_zerocostdl4mic-z1.15.5-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T17:29:13Z",
               "lock_sha256": "38652cd065041ec45280c35a0759532c493c7d704903806af18e765434a2d6b3",
               "smoke_status": "success"
@@ -3409,6 +3437,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "stardist_3d_zerocostdl4mic-z1.15.5-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:54:24.023732Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T17:29:13Z",
           "manifest_status": "success",
@@ -3515,8 +3544,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:09:26Z",
-              "image_tag": "u-net_2d_zerocostdl4mic-z2.2.2-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:41:34.528422Z",
+              "image_tag": "u-net_2d_zerocostdl4mic-z2.2.2-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T18:08:48Z",
               "lock_sha256": "2ba8b5f41f1f69fc82c57ba93da48ffc2fc83a471770a9ef6c01ef582c4fdf43",
               "smoke_status": "success"
@@ -3524,6 +3553,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "u-net_2d_zerocostdl4mic-z2.2.2-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:53:24.9891Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T18:08:48Z",
           "manifest_status": "success",
@@ -3630,8 +3660,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T17:53:02Z",
-              "image_tag": "u-net_2d_multilabel_zerocostdl4mic-z2.2.0-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:45:20.795792Z",
+              "image_tag": "u-net_2d_multilabel_zerocostdl4mic-z2.2.0-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T12:04:35Z",
               "lock_sha256": "6559d83ae2c25ee5ec63816628b6943402712d2bd97c6053aee7976263eee533",
               "smoke_status": "success"
@@ -3639,6 +3669,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "u-net_2d_multilabel_zerocostdl4mic-z2.2.0-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T22:38:35.650861Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T12:04:35Z",
           "manifest_status": "success",
@@ -3745,8 +3776,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:16:01Z",
-              "image_tag": "u-net_3d_zerocostdl4mic-z3.1.2-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:41:22.584506Z",
+              "image_tag": "u-net_3d_zerocostdl4mic-z3.1.2-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T22:19:29Z",
               "lock_sha256": "640d7dcf05aeeaa00603e1b413ef4a1b3b197c5898c779543d0a584fdc93ebc5",
               "smoke_status": "success"
@@ -3754,6 +3785,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "u-net_3d_zerocostdl4mic-z3.1.2-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:55:08.972219Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T22:19:29Z",
           "manifest_status": "success",
@@ -3860,8 +3892,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:30:27Z",
-              "image_tag": "wgan_zerocostdl4mic-z1.15.1-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:42:58.843766Z",
+              "image_tag": "wgan_zerocostdl4mic-z1.15.1-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T12:06:09Z",
               "lock_sha256": "fdd5c60f0ee66142dc516e3d1b90315592d30040f8a17b7197c15a9f981302db",
               "smoke_status": "success"
@@ -3869,6 +3901,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "wgan_zerocostdl4mic-z1.15.1-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:55:09.345913Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T12:06:09Z",
           "manifest_status": "success",
@@ -3970,8 +4003,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:11:11Z",
-              "image_tag": "yolov2_zerocostdl4mic-z1.13-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:43:18.576889Z",
+              "image_tag": "yolov2_zerocostdl4mic-z1.13-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T14:03:40Z",
               "lock_sha256": "258a25d65b3e12e84398e2af404918e7ef5f6996de71708ed6b9267edc33950e",
               "smoke_status": "success"
@@ -3979,6 +4012,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "yolov2_zerocostdl4mic-z1.13-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:54:43.500009Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T14:03:40Z",
           "manifest_status": "success",
@@ -4111,8 +4145,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:17:59Z",
-              "image_tag": "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T18:08:34.531177Z",
+              "image_tag": "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.2-gpu",
               "last_attempted_at": "2026-12-18T09:11:56Z",
               "lock_sha256": "54d1a3ce9f2da9b9fbdd53febb5427e996b6beaab57d702c54532de5617559f7",
               "smoke_status": "success"
@@ -4120,6 +4154,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T18:08:17.16143Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-18T09:11:56Z",
           "manifest_status": "success",
@@ -4220,8 +4255,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T22:47:44Z",
-              "image_tag": "fnet_3d_zerocostdl4mic-z1.13.2-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:50:05.72738Z",
+              "image_tag": "fnet_3d_zerocostdl4mic-z1.13.2-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T18:48:32Z",
               "lock_sha256": "b5ccedff433f94d859a1c7c4d93a31dc5bf8b61cdfa4a3cb799f617711064942",
               "smoke_status": "success"
@@ -4229,6 +4264,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "fnet_3d_zerocostdl4mic-z1.13.2-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T22:37:54.641777Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T18:48:32Z",
           "manifest_status": "success",
@@ -4334,8 +4370,8 @@
             },
             "gpu": {
               "build_status": "success",
-              "generated_at": "2026-12-16T08:34:12Z",
-              "image_tag": "pix2pix_zerocostdl4mic-z1.17.7-d2.3.2-gpu-candidate",
+              "generated_at": "2026-12-16T22:41:53.124327Z",
+              "image_tag": "pix2pix_zerocostdl4mic-z1.17.7-d2.3.2-gpu",
               "last_attempted_at": "2026-12-17T07:15:04Z",
               "lock_sha256": "6d59dea4a0d8e529911726c7cd81f614e7356cfc2b83bad0d8ffe5db6de5bae8",
               "smoke_status": "success"
@@ -4343,6 +4379,7 @@
           },
           "commit_sha": "3eb90814c01159fe3a5e120893e1c7bfebccb7dc",
           "docker_tag": "pix2pix_zerocostdl4mic-z1.17.7-d2.3.2",
+          "dockerhub_last_updated": "2026-12-16T17:54:46.872444Z",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-17T07:15:04Z",
           "manifest_status": "success",
