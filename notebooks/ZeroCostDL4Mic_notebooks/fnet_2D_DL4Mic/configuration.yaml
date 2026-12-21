@@ -14,8 +14,8 @@ config:
     cuda_version: 11.8.0
     cudnn_version: 8.6.0.163
     description: fnet_2D_DL4Mic is the conversion of the 2D fnet from ZeroCostDL4Mic.
-    dl4miceverywhere_version: 2.3.2
-    docker_hub_image: fnet_2d_zerocostdl4mic-z1.14.3-d2.3.2
+    dl4miceverywhere_version: 2.3.3
+    docker_hub_image: fnet_2d_zerocostdl4mic-z1.14.3-d2.3.3
     notebook_url: https://raw.githubusercontent.com/HenriquesLab/DL4MicEverywhere/057104357e8adf95c337b7d7ebacb82415bd2deb/notebooks/ZeroCostDL4Mic_notebooks/fnet_2D_DL4Mic/fnet_2D_ZeroCostDL4Mic.ipynb
     notebook_version: 1.14.3
     python_version: '3.7'
