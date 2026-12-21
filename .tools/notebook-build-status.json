@@ -4025,7 +4025,7 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/fnet_2D_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.2",
+      "latest_recorded_tag": "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.3",
       "name": "Label-free Prediction - fnet - (2D) ZeroCostDL4Mic",
       "notebook_version": "1.14.3",
       "releases": {
@@ -4162,6 +4162,44 @@
             "amd64"
           ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
+        },
+        "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.3": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-21T12:16:19Z",
+              "image_tag": "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.3-amd64-candidate",
+              "last_attempted_at": "2026-12-21T12:32:26Z",
+              "lock_sha256": "54d1a3ce9f2da9b9fbdd53febb5427e996b6beaab57d702c54532de5617559f7",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-21T12:29:26Z",
+              "image_tag": "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.3-arm64-candidate",
+              "last_attempted_at": "2026-12-21T12:32:26Z",
+              "lock_sha256": "ca971eb09fee8f352ec9ac332e98e6ca3ea04800030f0dd2221e3cdb4ef59fb8",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-21T12:19:43Z",
+              "image_tag": "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.3-gpu-candidate",
+              "last_attempted_at": "2026-12-21T12:32:26Z",
+              "lock_sha256": "54d1a3ce9f2da9b9fbdd53febb5427e996b6beaab57d702c54532de5617559f7",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "2e2bdccab4b2969dbe3a9bda942ea3221df978d1",
+          "docker_tag": "fnet_2d_zerocostdl4mic-z1.14.3-d2.3.3",
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-21T12:32:26Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/50796773352"
         }
       }
     },
