@@ -16,10 +16,10 @@ config:
     description: StarDist_2D_DL4Mic is the conversion of the 2D StarDist from ZeroCostDL4Mic.
     dl4miceverywhere_version: 2.3.2
     docker_hub_image: stardist_2d_zerocostdl4mic-z1.20.8-d2.3.2
-    notebook_url: https://raw.githubusercontent.com/HenriquesLab/DL4MicEverywhere/e554d621e71e51fe4f877d45f9cbccb91ad3e9e7/notebooks/ZeroCostDL4Mic_notebooks/StarDist_2D_DL4Mic/StarDist_2D_ZeroCostDL4Mic.ipynb
-    notebook_version: 1.20.8
+    notebook_url: https://raw.githubusercontent.com/HenriquesLab/DL4MicEverywhere/cc0475431b9aa05206393f36cccb62285a9d3ea5/notebooks/ZeroCostDL4Mic_notebooks/StarDist_2D_DL4Mic/StarDist_2D_ZeroCostDL4Mic.ipynb
+    notebook_version: 1.21.0
     python_version: '3.12'
-    requirements_url: https://raw.githubusercontent.com/HenriquesLab/DL4MicEverywhere/e554d621e71e51fe4f877d45f9cbccb91ad3e9e7/notebooks/ZeroCostDL4Mic_notebooks/StarDist_2D_DL4Mic/requirements.txt
+    requirements_url: https://raw.githubusercontent.com/HenriquesLab/DL4MicEverywhere/cc0475431b9aa05206393f36cccb62285a9d3ea5/notebooks/ZeroCostDL4Mic_notebooks/StarDist_2D_DL4Mic/requirements.txt
     sections_to_remove: 1.1. 1.2. 2. 6.3.
     ubuntu_version: '22.04'
 covers:
