@@ -2,15 +2,15 @@
 # Edit the requirements input instead; this file is a reproducible build artifact.
 # dl4me-lock-format: 1
 # dl4me-lock-source: notebooks/ZeroCostDL4Mic_notebooks/StarDist_2D_DL4Mic/requirements.txt
-# dl4me-lock-source-sha256: 55c83f290cf8ebf24a84d3724270d10e47cc97424b309082104565dadac1e481
+# dl4me-lock-source-sha256: 48e551732b7434216c18ed84d46808d8d4dacb5d83e77ae3d318184ea08f0ef6
 # dl4me-lock-python-version: 3.12
 # dl4me-lock-python-platform: aarch64-unknown-linux-gnu
 # dl4me-lock-runtime-profile: .tools/lock_profiles/python3.8plus.in
 # dl4me-lock-runtime-profile-sha256: 89cf3b451cdb602aa5f459f649fd1fcc3a4e9974fc202de7eff760895ded9239
 # dl4me-lock-resolver: uv==0.10.0
 # dl4me-lock-exclude-newer: 2026-11-11T14:21:53Z
-# dl4me-lock-combined-input-sha256: 4f793aad6fb5234c14a14c5702d4afd345c2b3416eb060b888887ae680ccfb0e
-# dl4me-lock-body-sha256: 4cdd83182db836e8a7ada5a3c2ec4f22eb7ca6c9a853617c973d891beb929617
+# dl4me-lock-combined-input-sha256: e8484428066281d98af1ef91ae8b1ef95d29835bea76c0b8a95827245afd6b90
+# dl4me-lock-body-sha256: 6c68e148b19a96115496792f21108de60ba067c8b21f3a65f1b5dfca9f15dde0
 
 absl-py==2.5.1 \
     --hash=sha256:286e71c82c1a38e75bbcf185f9b37d0305ad7786535107cb49bf4df9ff2e1f95 \
@@ -754,6 +754,9 @@ idna==3.20 \
 imageio==2.38.1 \
     --hash=sha256:36d23eb7423d2fb63f637098758edb3d2df3687f7125e0a5ce8596572022dcf9 \
     --hash=sha256:6769f1f01c4dd46448307863a787c9a22fa4dbe11c0c88f525c6e410fdfd7983
+importlib-metadata==10.1.0 \
+    --hash=sha256:82b04047fa09792c1a8cfeddfe08bec79e4b13c29c8469b0d3949860f61017e8 \
+    --hash=sha256:cf45ce66a929c64e994185a809c04840d0501db17e663810d993d0f4829265c7
 ipykernel==6.29.5 \
     --hash=sha256:afdb66ba5aa354b09b91379bac28ae4afebbb30e8b39510c9690afb7a10421b5 \
     --hash=sha256:f093a22c4a40f8828f8e330a9c297cb93dcab13bd9678ded6de8e5cf81c56215
@@ -2857,3 +2860,6 @@ ypy-websocket==0.8.4 \
 zarr==3.4.0 \
     --hash=sha256:0a5e6c9b5c4139759e612556c7fb32c8ee4e4877a46b3556244093413eb72395 \
     --hash=sha256:b68676576a6fc42683dfcc0daeb3c0e994f71e1680696990bde056bd3acf3542
+zipp==4.1.2 \
+    --hash=sha256:b30cb6cd253122169c47de245ca24a86bac2a5d3802ba15bf7ba6414eb9e144d \
+    --hash=sha256:cf474b90b07ea932637e17c6b9479de2b2882900b0d311bdaf4f5c000a15a97f
