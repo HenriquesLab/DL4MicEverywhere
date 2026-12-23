@@ -3161,7 +3161,7 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/StarDist_2D_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "stardist_2d_zerocostdl4mic-z1.21.0-d2.3.3",
+      "latest_recorded_tag": "stardist_2d_zerocostdl4mic-z1.21.0-d2.3.4",
       "name": "StarDist (2D) - ZeroCostDL4Mic",
       "notebook_version": "1.21.0",
       "releases": {
@@ -3341,6 +3341,44 @@
             "arm64"
           ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/51064522821"
+        },
+        "stardist_2d_zerocostdl4mic-z1.21.0-d2.3.4": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-23T15:36:03Z",
+              "image_tag": "stardist_2d_zerocostdl4mic-z1.21.0-d2.3.4-amd64-candidate",
+              "last_attempted_at": "2026-12-23T15:41:58Z",
+              "lock_sha256": "20957085ee5031951a1c75390bd8bda212b403b0e87ebf699722fdd1a11bfdfa",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-23T15:33:40Z",
+              "image_tag": "stardist_2d_zerocostdl4mic-z1.21.0-d2.3.4-arm64-candidate",
+              "last_attempted_at": "2026-12-23T15:41:58Z",
+              "lock_sha256": "dabc808a9174f330ce82b4f399a7ab9b8e55d8d8fa56b44f719c411598caf0d5",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-23T15:39:08Z",
+              "image_tag": "stardist_2d_zerocostdl4mic-z1.21.0-d2.3.4-gpu-candidate",
+              "last_attempted_at": "2026-12-23T15:41:58Z",
+              "lock_sha256": "20957085ee5031951a1c75390bd8bda212b403b0e87ebf699722fdd1a11bfdfa",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "e7d25b50dff15ea2beec517774b7210a20b909a6",
+          "docker_tag": "stardist_2d_zerocostdl4mic-z1.21.0-d2.3.4",
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-23T15:41:58Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/51369138107"
         }
       }
     },
