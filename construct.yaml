@@ -1,5 +1,5 @@
 name: "dl4miceverywhere"
-version: "2.3.3"
+version: "2.3.4"
 channels:
   - "http://repo.continuum.io/pkgs/main/"
 environment: base
