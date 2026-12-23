@@ -193,6 +193,15 @@ class DockerVersionListTests(unittest.TestCase):
 
         self.assert_lists_not_changed()
 
+    def test_a_tag_that_is_not_counted_yet_is_accepted(self):
+        # Docker Hub lists a new tag some minutes before its count includes it.
+        self.add_notebook("Notebook", "Notebook")
+        self.publish(["notebook-z1.1.0-d2.3.2", "notebook-z1.0.0-d2.3.1"], count=1)
+
+        self.update()
+
+        self.assertEqual(self.versions("Notebook"), ["1.1.0(latest)", "1.0.0"])
+
     def test_a_tag_repeated_on_the_next_page_is_accepted(self):
         # A tag published during the download moves the last one of a page.
         self.add_notebook("Notebook", "Notebook")
