@@ -57,7 +57,9 @@ function download_tags {
 
     expected=$(grep -o '"count": *[0-9]*' "$response_file" | head -n 1 | sed 's/.*[^0-9]//')
     received=$(printf '%s\n' "$all_tags" | wc -l | tr -d '[:space:]')
-    if [ "$received" != "$expected" ]; then
+    # More tags than the count is not a problem: for some minutes after a tag is
+    # published, Docker Hub lists it but does not count it yet.
+    if [ -z "$expected" ] || [ "$received" -lt "$expected" ]; then
         echo "Docker Hub has ${expected:-an unknown number of} tags, but $received were downloaded." >&2
         return 1
     fi
