@@ -138,8 +138,8 @@ SplineDist_2D_DL4Mic:
 
 StarDist_2D_DL4Mic:
 	version_list: '1.21.0(latest) 1.20.8 1.20.5'
-	tag_list: 'stardist_2d_zerocostdl4mic-z1.21.0-d2.3.3 stardist_2d_zerocostdl4mic-z1.20.8-d2.3.2 stardist_2d_zerocostdl4mic-z1.20.5-d2.3.0'
-	1_21_0: stardist_2d_zerocostdl4mic-z1.21.0-d2.3.3
+	tag_list: 'stardist_2d_zerocostdl4mic-z1.21.0-d2.3.4 stardist_2d_zerocostdl4mic-z1.20.8-d2.3.2 stardist_2d_zerocostdl4mic-z1.20.5-d2.3.0'
+	1_21_0: stardist_2d_zerocostdl4mic-z1.21.0-d2.3.4
 	1_20_8: stardist_2d_zerocostdl4mic-z1.20.8-d2.3.2
 	1_20_5: stardist_2d_zerocostdl4mic-z1.20.5-d2.3.0
 
