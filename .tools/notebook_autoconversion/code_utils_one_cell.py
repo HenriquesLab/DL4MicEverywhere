@@ -40,6 +40,10 @@ ipywidget_imported_code = ("import ipywidgets as widgets\n"
                         "        return value\n"
                         "    else:\n"
                         "        return ''\n"
+                        "\n"
+                        "def ipywidgets_number(value):\n"
+                        "    # Like Colab's number fields: 2 is an integer (batch_size) and 0.325 a decimal (PixelSize)\n"
+                        "    return int(value) if float(value).is_integer() else value\n"
                         "\n")    
 
 def param_to_widget(code):
@@ -51,9 +55,10 @@ def param_to_widget(code):
     Returns:
         str: The generated widget code.
         str: The name of the variable associated with the widget.
+        str: The function that turns the widget's value into the variable's value ('' if none is needed).
     """
-    # Flag to check if the value needs to be evaluated
-    needs_to_be_evaluated = False
+    # Function applied to the value of the widget (e.g. 'eval' for raw parameters)
+    value_function = ''
 
     # Extract the components from a line with @param component
     match_param = re.search(param_regex, code)
@@ -77,7 +82,7 @@ def param_to_widget(code):
                 result = f'widget_{var_name} = widgets.Text(value="""{default_value}""", style={ipywidget_style}, description="{var_name}:")\n'
 
         # As it is a raw parameter, the value needs to be evaluated
-        needs_to_be_evaluated = True
+        value_function = 'eval'
 
     else:
         # Extract the type of the @param
@@ -116,7 +121,7 @@ def param_to_widget(code):
                             result = f'widget_{var_name} = widgets.Dropdown(options={possible_values}, value="""{default_value}""", style={ipywidget_style}, description="{var_name}:")\n'
 
                      # As it is a raw parameter, the value needs to be evaluated
-                    needs_to_be_evaluated = True
+                    value_function = 'eval'
                     
                 else:
                     result = f'widget_{var_name} = widgets.Dropdown(options={possible_values}, value={default_value}, style={ipywidget_style}, description="{var_name}:")\n'
@@ -135,11 +140,11 @@ def param_to_widget(code):
             if param_type == "integer":
                 result = f'widget_{var_name} = widgets.IntText(value={default_value}, style={ipywidget_style}, description="{var_name}:")\n'
             elif param_type == "number":
-                
-                if '.' in default_value:
-                    result = f'widget_{var_name} = widgets.FloatText(value={default_value}, style={ipywidget_style}, description="{var_name}:")\n'
-                else:
-                    result = f'widget_{var_name} = widgets.IntText(value={default_value}, style={ipywidget_style}, description="{var_name}:")\n'
+                # Colab's "number" fields accept decimals whatever the default value is ("integer" ones do not)
+                result = f'widget_{var_name} = widgets.FloatText(value={default_value}, style={ipywidget_style}, description="{var_name}:")\n'
+                if '.' not in default_value:
+                    # FloatText returns 2 as 2.0, which is not valid as, for example, a batch size
+                    value_function = 'ipywidgets_number'
             
             elif param_type == "boolean":
                 result = f'widget_{var_name} = widgets.Checkbox(value={default_value}, style={ipywidget_style}, description="{var_name}:")\n'
@@ -147,7 +152,7 @@ def param_to_widget(code):
 
                 if param_type == "raw":
                     # If it is raw type, needs to be evaluated
-                    needs_to_be_evaluated = True
+                    value_function = 'eval'
 
                 if default_value[0] in ['\"', '\''] and default_value[0] == default_value[-1]:
                     result = f'widget_{var_name} = widgets.Text(value={default_value}, style={ipywidget_style}, description="{var_name}:")\n'
@@ -157,7 +162,7 @@ def param_to_widget(code):
                         result = f'widget_{var_name} = widgets.Text(value="""({default_value})""", style={ipywidget_style}, description="{var_name}:")\n'
                     else:
                         result = f'widget_{var_name} = widgets.Text(value="""{default_value}""", style={ipywidget_style}, description="{var_name}:")\n'
-                    needs_to_be_evaluated = True
+                    value_function = 'eval'
                 
             elif param_type == "date":
                 result = ('from datetime import datetime\n'
@@ -166,11 +171,11 @@ def param_to_widget(code):
                 
         else:
             # Even if it has #@param, it does not follow colab param format
-            return code, '', needs_to_be_evaluated
+            return code, '', value_function
             
     # In case it has colab param format 
     result += f'display(widget_{var_name})'
-    return result, var_name, needs_to_be_evaluated
+    return result, var_name, value_function
 
 def extract_values_from_variables(variable_list):
     """
@@ -287,18 +292,14 @@ def code_to_cell(code, time_imported, ipywidget_imported, function_name):
 
         elif re.search(param_regex, line):
             # The lines with #@param are replaced with ipywidgets based on the parameters
-            new_line, var_name, needs_to_be_evaluated = param_to_widget(line)
+            new_line, var_name, value_function = param_to_widget(line)
             if var_name != "" and var_name not in widget_var_list:
                 widget_var_list.append(var_name)
             widget_code += new_line + '\n'
 
-            if needs_to_be_evaluated:
-                # It needs to be evaluated
-                non_widget_code += ' ' * count_spaces(line) + f"{var_name} = eval(widget_{var_name}.value)\n"
-                non_widget_code += ' '*count_spaces(line) + f"ipywidgets_edit_yaml(ipywidgets_edit_yaml_config_path, '{function_name}_{var_name}', eval(widget_{var_name}.value))\n" 
-            else:
-                non_widget_code += ' '*count_spaces(line) + f"{var_name} = widget_{var_name}.value\n"
-                non_widget_code += ' '*count_spaces(line) + f"ipywidgets_edit_yaml(ipywidgets_edit_yaml_config_path, '{function_name}_{var_name}', widget_{var_name}.value)\n" 
+            value = f"{value_function}(widget_{var_name}.value)" if value_function else f"widget_{var_name}.value"
+            non_widget_code += ' '*count_spaces(line) + f"{var_name} = {value}\n"
+            non_widget_code += ' '*count_spaces(line) + f"ipywidgets_edit_yaml(ipywidgets_edit_yaml_config_path, '{function_name}_{var_name}', {value})\n" 
 
             cache_code += f"cache_{var_name} = ipywidgets_read_yaml(ipywidgets_edit_yaml_config_path, '{function_name}_{var_name}')\n"
             cache_code += f"if cache_{var_name} != '':\n"
