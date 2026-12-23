@@ -8,11 +8,14 @@ on:
       - 'launcher.py'
       - 'launcher.spec'
       - '.tools/bash_tools/**'
-      - '.tools/python_tools/tests/**'
+      - '.tools/python_tools/**'
       - '.tools/tests/**'
       - '.tools/windows_tools/**'
       - 'Windows_launch.bat'
       - '.tools/notebook_autoconversion/**'
+      # The converter tests convert every bundled notebook with its configuration.
+      - 'notebooks/**/*.ipynb'
+      - 'notebooks/**/configuration.yaml'
       - '.github/workflows/macos_launcher_tests.yml'
   push:
     branches:
@@ -24,11 +27,14 @@ on:
       - 'launcher.py'
       - 'launcher.spec'
       - '.tools/bash_tools/**'
-      - '.tools/python_tools/tests/**'
+      - '.tools/python_tools/**'
       - '.tools/tests/**'
       - '.tools/windows_tools/**'
       - 'Windows_launch.bat'
       - '.tools/notebook_autoconversion/**'
+      # The converter tests convert every bundled notebook with its configuration.
+      - 'notebooks/**/*.ipynb'
+      - 'notebooks/**/configuration.yaml'
       - '.github/workflows/macos_launcher_tests.yml'
   workflow_dispatch:
 

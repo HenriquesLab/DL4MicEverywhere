@@ -41,7 +41,11 @@ The automated smoke test verifies:
   - TensorFlow and PyTorch are imported when they are installed. Whether a framework is installed is decided
     separately from importing it, so an `ImportError` or a library loading error raised *inside* an installed
     framework fails the check with its traceback; it is never reported as "not installed". A framework that is
-    not installed is skipped, unless the notebook imports it, which fails the check;
+    not installed is skipped, unless the notebook imports it or the image's dependency lock lists it, which fails
+    the check;
+  - every package of the dependency lock stored in the image (`/opt/dl4miceverywhere/requirements.lock.txt`) is
+    installed. The imports alone cannot tell: fnet, for example, uses PyTorch only through a script. Images
+    published before locks were stored in them skip this comparison;
   - every import statement of the notebook in the image runs (for StarDist, for example,
     `from stardist.models import Config2D, StarDist2D` and `import tensorflow`), each one separately so all
     failures are reported. Imports inside a `try:` block only warn. A module that is not in the image only warns
@@ -102,7 +106,8 @@ meant to move, and the `*-candidate` tags are working copies that nothing reads.
     retry, for example "Re-run failed jobs" after the push succeeded but the job failed later;
   - tag holds different images: the job fails and nothing is pushed.
   Runnable images are compared by digest; provenance attestations are ignored.
-- **A correction needs a new version.** `.tools/notebook-build-status.json` records every tag that was published.
+- **A correction needs a new version.** `.tools/notebook-build-status.json` records every tag that was published,
+  and keeps the record when a later run of the same tag is skipped, fails or is refused.
   A recorded tag that is missing from Docker Hub was deleted on purpose (for example with **Delete Docker Hub tags**)
   and is *retired*: both the pre-build guard and the final check refuse it. To replace a broken image, bump the
   notebook or DL4MicEverywhere version so `configuration.yaml` generates a new tag.
