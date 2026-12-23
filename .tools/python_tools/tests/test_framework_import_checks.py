@@ -65,14 +65,25 @@ def notebook(*cells):
     return {"cells": [{"cell_type": "code", "source": source} for source in cells], "nbformat": 4}
 
 
-def run_code(code, args=(), packages=None):
-    """Runs in-image code with fake packages {dotted.name: source}; returns (result, report)."""
+def run_code(code, args=(), packages=None, lock=None, installed=()):
+    """Runs in-image code with fake packages {dotted.name: source}; returns (result, report).
+
+    `lock` is the text of the image's dependency lock (None: an image without
+    one) and `installed` lists the names of the installed distributions.
+    """
     with tempfile.TemporaryDirectory() as tmp:
+        lock_file = Path(tmp) / "requirements.lock.txt"
+        if lock is not None:
+            lock_file.write_text(lock, encoding="utf-8")
+        for name in installed:
+            folder = Path(tmp) / (name.replace("-", "_") + "-1.0.dist-info")
+            folder.mkdir()
+            (folder / "METADATA").write_text("Metadata-Version: 2.1\nName: %s\nVersion: 1.0\n" % name, encoding="utf-8")
         for name, source in (packages or {}).items():
             folder = Path(tmp).joinpath(*name.split("."))
             folder.mkdir(parents=True, exist_ok=True)
             (folder / "__init__.py").write_text(source, encoding="utf-8")
-        env = dict(os.environ, PYTHONPATH=tmp)
+        env = dict(os.environ, PYTHONPATH=tmp, DL4ME_LOCK_FILE=str(lock_file))
         result = subprocess.run([sys.executable, "-c", code, *args], text=True,
                                 capture_output=True, check=False, env=env)
     report = None
@@ -84,11 +95,11 @@ def run_code(code, args=(), packages=None):
 
 
 class ImageImportCheckTests(unittest.TestCase):
-    def check(self, nb, packages=None):
+    def check(self, nb, packages=None, **lock):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "notebook.ipynb"
             path.write_text(json.dumps(nb), encoding="utf-8")
-            result, report = run_code(CHECKER.read_text(encoding="utf-8"), [str(path)], packages)
+            result, report = run_code(CHECKER.read_text(encoding="utf-8"), [str(path)], packages, **lock)
         self.assertIsNotNone(report, result.stdout + result.stderr)
         return result, report
 
@@ -205,6 +216,51 @@ class ImageImportCheckTests(unittest.TestCase):
     def test_missing_module_without_install_commands_fails(self):
         result, _ = self.check(notebook("import dl4me_package_left_out_of_requirements\n"))
         self.assertEqual(result.returncode, 1, result.stdout)
+
+    @unittest.skipIf(HOST_HAS_FRAMEWORK["torch"], "PyTorch installed on the test host")
+    def test_missing_framework_that_only_the_lock_mentions_fails(self):
+        # fnet runs PyTorch through "!python train_model.py", so its notebook
+        # never imports it.
+        result, report = self.check(notebook("!python train_model.py\n", "import json\n"),
+                                    lock="dl4me-fake-numpy==1.0 \\\n    --hash=sha256:00\ntorch==1.0 \\\n    --hash=sha256:11\n",
+                                    installed=["dl4me-fake-numpy"])
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertEqual(report["missing_packages"], ["torch==1.0"])
+        self.assertEqual(report["frameworks"]["torch"]["status"], "FAIL")
+        self.assertIn("the dependency lock of this image lists it (torch==1.0)", result.stdout)
+        self.assertIn("torch=missing", result.stdout)
+
+    def test_missing_locked_package_fails_even_with_install_commands(self):
+        # DFCAN keeps a "!git clone", so a missing scikit-image only warned.
+        result, report = self.check(
+            notebook("!git clone https://example.org/x\n", "import dl4me_fake_skimage\n"),
+            lock="Dl4me_Fake.Scikit-Image==0.22.0 \\\n    --hash=sha256:00\ndl4me-other[array]==2.0\n",
+            installed=["dl4me-other"])
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertEqual(report["missing_packages"], ["Dl4me_Fake.Scikit-Image==0.22.0"])
+        self.assertIn("[FAIL] 1 of 2 locked packages are not installed: Dl4me_Fake.Scikit-Image==0.22.0", result.stdout)
+
+    def test_complete_images_and_images_without_a_lock_pass(self):
+        lock = "# comment==1\nDl4me_Fake.One==1.0 \\\n    --hash=sha256:00\n"
+        result, _ = self.check(notebook("import json\n"), lock=lock, installed=["dl4me-fake-one"])
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("[OK] All 1 locked packages are installed.", result.stdout)
+        result, report = self.check(notebook("import json\n"))
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("[SKIP] This image has no stored dependency lock", result.stdout)
+        self.assertEqual(report["missing_packages"], [])
+
+    def test_the_checker_reads_the_lock_where_the_images_store_it(self):
+        for dockerfile in sorted((REPO_ROOT / "docker").glob("Dockerfile*")):
+            self.assertRegex(dockerfile.read_text(encoding="utf-8"),
+                             r"COPY --from=\S+ \S+ /opt/dl4miceverywhere/requirements\.lock\.txt", dockerfile.name)
+        self.assertIn('"/opt/dl4miceverywhere/requirements.lock.txt"', CHECKER.read_text(encoding="utf-8"))
+
+    def test_every_lock_line_is_understood(self):
+        for path in sorted(REPO_ROOT.glob("notebooks/*/*/requirements*.lock.txt")):
+            lines = [line for line in path.read_text(encoding="utf-8").splitlines() if re.match(r"[^\s#]", line)]
+            self.assertTrue(lines, path)
+            self.assertEqual(len(checker.locked_packages(str(path))), len(lines), path)
 
     def test_all_failures_are_reported_not_only_the_first(self):
         result, report = self.check(notebook("import dl4me_missing_one\nimport dl4me_missing_two\nimport json\n"))

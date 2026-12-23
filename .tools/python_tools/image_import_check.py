@@ -24,9 +24,15 @@
 #    installed is decided with importlib.util.find_spec(), separately from
 #    importing it, so an ImportError raised INSIDE an installed framework (a
 #    broken dependency, a missing shared library) is a failure, never "not
-#    installed". An absent framework is skipped, unless the notebook imports it.
+#    installed". An absent framework is skipped, unless the notebook imports it
+#    or the image's dependency lock lists it.
 #    A framework the notebook loaded is already imported by then; any other
 #    installed one is imported now.
+# 3. Every package of the dependency lock stored in the image must be installed.
+#    The imports alone cannot tell: fnet and MaskRCNN use their framework only
+#    through scripts or downloaded code, and a missing package only warns in a
+#    notebook with install commands. Images without a stored lock (older
+#    releases) skip this.
 #
 # Output: readable [OK]/[SKIP]/[WARN]/[FAIL] lines, a "DL4ME_FRAMEWORKS:" line
 # (name=ok|absent|failed) and a "DL4ME_IMPORT_REPORT:" JSON line.
@@ -64,7 +70,13 @@ os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 
 MARKER = "DL4ME_IMPORT_REPORT:"
 CHECKING_MARKER = "DL4ME_CHECKING:"
+LOCK_FILE = os.environ.get("DL4ME_LOCK_FILE") or "/opt/dl4miceverywhere/requirements.lock.txt"
 FRAMEWORKS = (("tensorflow", "TensorFlow"), ("torch", "PyTorch"))
+# Distributions that provide each framework module.
+FRAMEWORK_PACKAGES = {
+    "tensorflow": ("tensorflow", "tensorflow-cpu", "tensorflow-cpu-aws", "tensorflow-gpu", "tensorflow-aarch64"),
+    "torch": ("torch",),
+}
 FRAMEWORK_MODULES = set(module for module, _ in FRAMEWORKS)
 TIME_LIMIT_SECONDS = 1200
 
@@ -72,6 +84,7 @@ install_re = re.compile(
     r"(?:pip3?|conda|mamba)\s+install|git\s+clone|setup\.py\s+(?:install|develop)|\b(?:wget|curl)\s",
     re.I)
 line_re = re.compile(r"^\s*((?:import|from)\s+[A-Za-z_][\w.]*.*)$")
+locked_re = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^\]]*\])?==([^\s;\\]+)")
 
 
 def say(text=""):
@@ -160,21 +173,81 @@ def notebook_imports(path):
     return found, install_commands
 
 
+# --- Packages of the image's dependency lock ----------------------------------
+
+def normalized(name):
+    """Distribution name as in PEP 503: Scikit_Image and scikit-image are the same."""
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def locked_packages(path):
+    """Returns {normalized name: "name==version"}, or None when the image has no lock."""
+    if not os.path.isfile(path):
+        return None
+    packages = {}
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            match = locked_re.match(line)
+            if match:
+                packages[normalized(match.group(1))] = "%s==%s" % match.groups()
+    return packages
+
+
+def installed_packages():
+    """Normalized names of the installed distributions (None if they cannot be listed)."""
+    try:
+        try:
+            from importlib import metadata
+        except ImportError:  # Python < 3.8
+            import pkg_resources
+            return set(normalized(item.project_name) for item in pkg_resources.working_set)
+        return set(normalized(item.metadata["Name"]) for item in metadata.distributions()
+                   if item.metadata["Name"])
+    except Exception:
+        return None
+
+
+def check_locked_packages(path):
+    """Prints the result and returns (locked packages, missing packages)."""
+    say("Packages of the dependency lock:")
+    locked = locked_packages(path)
+    if locked is None:
+        say("  [SKIP] This image has no stored dependency lock (%s)." % path)
+        return {}, []
+    installed = installed_packages()
+    if installed is None:
+        say("  [WARN] The installed packages could not be listed, so they were not compared with the lock.")
+        return locked, []
+    missing = [locked[name] for name in sorted(locked) if name not in installed]
+    if missing:
+        say("  [FAIL] %d of %d locked packages are not installed: %s" % (
+            len(missing), len(locked), ", ".join(missing)))
+    else:
+        say("  [OK] All %d locked packages are installed." % len(locked))
+    return locked, missing
+
+
 # --- Checks -------------------------------------------------------------------
 
-def check_frameworks(required):
+def check_frameworks(required, locked=()):
     """Returns {module: {status, label, version, detail, traceback, required}}."""
     results = {}
     say("Deep-learning frameworks (import on CPU):")
     for module, label in FRAMEWORKS:
+        in_lock = [locked[name] for name in FRAMEWORK_PACKAGES[module] if name in locked]
         entry = {"label": label, "status": "SKIP", "version": "", "detail": "",
-                 "traceback": "", "required": module in required}
+                 "traceback": "", "required": module in required or bool(in_lock)}
         results[module] = entry
         if not is_installed(module):
             if module in required:
                 entry["status"] = "FAIL"
                 entry["detail"] = "%s is not installed, but the notebook imports it (%s)." % (
                     label, "; ".join(required[module]))
+                say("  [FAIL] " + entry["detail"])
+            elif in_lock:
+                entry["status"] = "FAIL"
+                entry["detail"] = "%s is not installed, but the dependency lock of this image lists it (%s)." % (
+                    label, ", ".join(in_lock))
                 say("  [FAIL] " + entry["detail"])
             else:
                 entry["detail"] = "%s is not installed and the notebook does not import it." % label
@@ -263,7 +336,8 @@ def main(argv):
         signal.alarm(TIME_LIMIT_SECONDS)
 
     paths = argv or sorted(glob.glob("/home/*.ipynb"))
-    report = {"frameworks": {}, "imports": [], "install_commands": [], "notebooks": [], "errors": []}
+    report = {"frameworks": {}, "imports": [], "install_commands": [], "notebooks": [], "errors": [],
+              "missing_packages": []}
 
     statements = []
     for path in paths:
@@ -291,7 +365,9 @@ def main(argv):
         report_statements(path, results, commands)
         say("")
 
-    report["frameworks"] = check_frameworks(required)
+    locked, report["missing_packages"] = check_locked_packages(LOCK_FILE)
+    say("")
+    report["frameworks"] = check_frameworks(required, locked)
 
     if not paths:
         report["errors"].append("No notebook (*.ipynb) was found in /home, so its imports cannot be checked.")
@@ -300,7 +376,7 @@ def main(argv):
         say("  [FAIL] " + error)
 
     # ok = imports; absent = not installed (skipped); missing = not installed but
-    # the notebook needs it; failed = installed but cannot be imported.
+    # the notebook or the lock needs it; failed = installed but cannot be imported.
     states = []
     for module, _ in FRAMEWORKS:
         entry = report["frameworks"][module]
@@ -315,7 +391,7 @@ def main(argv):
     say("DL4ME_FRAMEWORKS: " + " ".join(states))
     say("\n" + MARKER + json.dumps(report))
 
-    failed = (report["errors"] or
+    failed = (report["errors"] or report["missing_packages"] or
               any(x["status"] == "FAIL" for x in report["frameworks"].values()) or
               any(x["classification"] == "required_missing_or_broken" for x in report["imports"]))
     return 1 if failed else 0
