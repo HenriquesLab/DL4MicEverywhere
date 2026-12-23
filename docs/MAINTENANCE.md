@@ -14,6 +14,9 @@ Run the following GitHub action by clicking on **Run workflow** and adding the p
 
 Published versioned tags are treated as immutable. The workflow performs a Docker Hub pre-build check before any image build starts. If the exact `docker_hub_image` tag already exists, the workflow stops immediately rather than overwriting it. Update the notebook version or DL4MicEverywhere version first so `configuration.yaml` produces a new tag, then run the publishing workflow again. The `*-latest` alias is intentionally allowed to move to the newest published version.
 
+## Update the list of published versions
+The **Version** list of the GUI is read from `.tools/.cache/.cache_versioning`. An action updates this file from Docker Hub once a day, so a newly published version appears on `main` the next day. To update it sooner, for example before a release, run the [Update cache file action](https://github.com/HenriquesLab/DL4MicEverywhere/actions/workflows/update_cache_versioning.yml). If Docker Hub does not return every tag, the action fails and the file is not changed.
+
 ## Keep ZeroCostDL4Mic synchronised with DL4MicEverywhere
 When updating a notebook in ZeroCostDL4Mic one should ensure that the version is updated in the following files: 
 - Notebook itself (in load dependencies and desirably, in the change log at the end of the notebook)
