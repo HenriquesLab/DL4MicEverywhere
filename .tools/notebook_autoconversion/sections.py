@@ -65,6 +65,11 @@ def update_cell_sections(cells, section_localizer, section_to_rmv, next_section)
     since_section = next_section.replace(matching_section, '', 1)
     since_section_part = since_section.split('.')
     for section in section_localizer:
+        # Only headings after the removed section are renumbered. The cell index
+        # of an earlier one is not shifted, so subtracting the removed cells
+        # would point to an unrelated cell (counted from the end if negative).
+        if section_localizer[section] < section_localizer[next_section]:
+            continue
         if section.startswith(matching_section):
             acual_section = section.replace(matching_section, '', 1)
             acual_section_part = acual_section.split('.')

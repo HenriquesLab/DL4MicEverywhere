@@ -22,6 +22,8 @@ Goes through the given `code` string and applies the following changes:
 1. Extracts the components from the lines that contain `@param` (Google Colab's way of indicating a form/widget).
 2. Using the information from the extracted components, replaces them with `ipywidgets` with the same functionality.
 
+As in Colab, a `number` field accepts decimals even when its default value is a whole number (`PixelSize = 1`), and an `integer` field does not. The generated function `ipywidgets_number` turns whole numbers back into integers, because values such as `batch_size` must be one.
+
 ### extract_values_from_variables(`variable_list`) <a name="extract_values_from_variables"></a>
 Goes trough each `{variable}` on the given `valriable_list` and creates a string where the values of their widgets are extracted and stored on the variables.
 
@@ -64,7 +66,7 @@ Main function on this `code_utils_one_cell.py` file.
 
 ### markdown_to_cell(`text`, `section_localizer`, `cell_idx`) <a name="markdown_to_cell"></a>
 
-Takes the text from a markdown cell and updates the section localizer if necessary. 
+Takes the text from a markdown cell and updates the section localizer if necessary. A heading is a section when it starts with a number that is not followed by a letter, so the title `# **3D-RCAN**` is not section 3. The pattern is shared with [section_references.py](#section_references.py).
 
 ## [sections.py](../../../../.tools/notebook_autoconversion/sections.py) <a name="sections.py"></a>
 

@@ -12,6 +12,7 @@ Covers:
 
 from argparse import Namespace
 from pathlib import Path
+import importlib.util
 import json
 import os
 import re
@@ -428,6 +429,23 @@ class StatusRecordingTests(unittest.TestCase):
         self.assertEqual(release["architectures"]["amd64"]["smoke_status"], "success")
         self.assertEqual(release["architectures"]["gpu"]["smoke_status"], "success")
         self.assertEqual(release["gpu_manifest_status"], "success")
+
+    def test_a_refused_rerun_does_not_forget_the_published_release(self):
+        # The tag guard refuses a second publication with other content, so the
+        # publish jobs of a re-run report "failure". Without the earlier
+        # success, the guard would let the tag be reused after its deletion.
+        self.record(gpu_smoke="success", gpu_manifest="success")
+        for outcome in ("failure", "cancelled", "skipped"):
+            release = self.record(release_manifest=outcome, release_scope="", gpu_manifest=outcome,
+                                  attempted_at="2026-12-11T09:00:00Z")
+            self.assertEqual(release["manifest_status"], "success", outcome)
+            self.assertEqual(release["gpu_manifest_status"], "success", outcome)
+            self.assertEqual(release["published_architectures"], ["amd64", "arm64"], outcome)
+        spec = importlib.util.spec_from_file_location("dockerhub_tag_guard", REPO_ROOT / ".tools/python_tools/dockerhub_tag_guard.py")
+        guard = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(guard)
+        self.assertEqual(guard.published_tags_from_status(self.root / ".tools/notebook-build-status.json"),
+                         {"demo-z1.2.3-d2.3.0", "demo-z1.2.3-d2.3.0-gpu"})
 
     def test_nothing_published_when_every_smoke_test_failed(self):
         release = self.record(

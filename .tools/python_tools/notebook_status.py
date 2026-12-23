@@ -146,11 +146,15 @@ NOT_ATTEMPTED = {"skipped", "not_run"}
 
 
 def keep_previous_success(previous: Optional[str], new: str) -> str:
-    """A target skipped in this run (its tag was already published) keeps its earlier success."""
-    new = normalize_status(new)
-    if new in NOT_ATTEMPTED and normalize_status(previous) == "success":
+    """A tag that was published once stays recorded as published.
+
+    A later run that skips it, fails or is refused by the tag guard does not
+    unpublish it. dockerhub_tag_guard.py reads this record to refuse a published
+    tag that was deleted from Docker Hub.
+    """
+    if normalize_status(previous) == "success":
         return "success"
-    return new
+    return normalize_status(new)
 
 
 def compute_manifest_status(statuses: Iterable[str]) -> str:

@@ -1,8 +1,5 @@
-import re 
-
-# Usefull regular expressions 
-heading_regex = r'^(#+)(.*)$'
-section_regex = r'^#+\s*\**([\d.]+)'
+# The same heading rules as for the section references.
+from section_references import HEADING_REGEX, SECTION_REGEX
 
 def markdown_to_cell(text, section_localizer, cell_idx):
     """
@@ -19,9 +16,9 @@ def markdown_to_cell(text, section_localizer, cell_idx):
     lines = text.split('\n')
     new_text = ''
     for line in lines:
-        heading_match = re.match(heading_regex, line)
+        heading_match = HEADING_REGEX.match(line)
         if heading_match:
-            section_match = re.match(section_regex, line)
+            section_match = SECTION_REGEX.match(line)
             if section_match:
                 section_localizer[section_match.group(1)] = cell_idx
         new_text += line + '\n'

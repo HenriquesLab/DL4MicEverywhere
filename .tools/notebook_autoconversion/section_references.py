@@ -27,8 +27,8 @@ import io
 import re
 import tokenize
 
-# Heading rules as in markdown_utils.markdown_to_cell, except that a number
-# directly followed by a letter ("# 3D-RCAN") is a title, not section 3.
+# Heading rules, also used by markdown_utils.markdown_to_cell. A number directly
+# followed by a letter ("# 3D-RCAN") is a title, not section 3.
 HEADING_REGEX = re.compile(r'^(#+)(.*)$')
 SECTION_REGEX = re.compile(r'^#+\s*\**(\d[\d.]*)(?![\w])')
 

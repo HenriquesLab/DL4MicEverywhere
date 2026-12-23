@@ -382,6 +382,38 @@ class RenumberingTests(unittest.TestCase):
         self.assertIn("Use the patches from section 2.1.", remaining[-1].source)
 
 
+class NumberedTitleTests(unittest.TestCase):
+    """The title "# **3D-RCAN**" is not section 3.
+
+    It was read as section "3" and "renumbered" when section 2 was removed, at
+    a cell index before the start of the notebook, so counted from its end.
+    That rewrote "3D-RCAN/apply.py" as "2D-RCAN/apply.py" in quality control.
+    """
+
+    def test_a_title_starting_with_a_digit_is_not_a_section(self):
+        for title in ("# **3D-RCAN**", "# 2D U-Net", "## **3D_stack**"):
+            self.assertEqual(markdown_to_cell(title, {}, 0)[1], {}, title)
+        for title, number in (("# **3. Train**", "3."), ("## **3.1. Data**", "3.1."), ("# 3 Train", "3"), ("## **3.1** Data", "3.1")):
+            self.assertEqual(markdown_to_cell(title, {}, 7)[1], {number: 7}, title)
+
+    def test_code_is_unchanged_whatever_section_is_removed(self):
+        command = "!python 3D-RCAN/apply.py -o 3\nprint(3, '3D-RCAN')\n"
+        for sections in (["1.1."], ["2."], ["1.1.", "2."]):
+            cells = [md("# **3D-RCAN**"), md("# **1. Install**"), md("## **1.1. Packages**"), code("a = 3\n"),
+                     md("## **1.2. Imports**"), md("# **2. Colab**"), code("b = 3\n"), code("c = 3\n"),
+                     md("# **3. Train**"), code(command), md("# **4. Quality control**"), code(command)]
+            remaining, _, _, _ = convert(cells, sections)
+            self.assertEqual([c.source for c in remaining if "RCAN/" in c.source], [command, command], sections)
+            self.assertEqual(remaining[0].source, "# **3D-RCAN**")
+
+    def test_a_heading_before_the_removed_section_is_never_renumbered(self):
+        cells = [md("# **5. Overview**"), md("# **1. Install**"), md("# **2. Colab**"), code("x = 5.\n"), code("y = 5.\n"),
+                 md("# **3. Train**"), code("z = 5.\n"), code("v = 5.\n"), code("w = 5.\n")]
+        remaining, _, _, _ = convert(cells, ["2."])
+        self.assertEqual([c.source for c in remaining],
+                         ["# **5. Overview**", "# **1. Install**", "# **2. Train**", "z = 5.\n", "v = 5.\n", "w = 5.\n"])
+
+
 def heading_titles(cells):
     titles = {}
     pattern = re.compile(r"^#+\s*\**\s*(\d+(?:\.\d+)*\.?)(?![\w])\s*\**\s*(.*)$")
@@ -456,15 +488,16 @@ class RealNotebookTests(unittest.TestCase):
         _, notebook, sections = self.config("StarDist_2D_DL4Mic")
         cells, _, _, _, summary = self.convert_notebook(notebook, sections)
         code_text = self.code_text(cells)
-        # The original says 3.3 (Data augmentation) and 3.1 (Download a test
-        # dataset) but means 3.4 (pre-trained weights) and 3.2 (main training
-        # parameters), now 2.4 and 2.2.
+        # The original says 3.3 (Data augmentation) but means 3.4 (pre-trained
+        # weights), now 2.4.
         self.assertIn('load "+model_name+" in section 2.4"', code_text)
-        self.assertIn('check the parameters in Section 2.2"', code_text)
+        # The errors that stop a training whose preparation failed.
+        self.assertIn("The pretrained model chosen in section 2.4 could not be used (see the error in section 2.4)", code_text)
+        self.assertIn("n_rays and grid_parameter (section 2.2)", code_text)
+        self.assertIn("was not prepared by section 3.1, its preparation failed, or a cell of section 2 was run after it", code_text)
         self.assertIn("# Here we create a model according to section 4.3.", code_text)
         self.assertNotIn("in section 3.3", code_text)
-        self.assertNotIn("parameters in Section 3.1", code_text)
-        self.assertEqual([item[:2] for item in summary.corrected], [("3.3", "2.4"), ("3.1", "2.2")])
+        self.assertEqual([item[:2] for item in summary.corrected], [("3.3", "2.4")])
         markdown = "\n".join(cell.source for cell in cells if cell.cell_type == "markdown")
         self.assertIn("## **2.2. Setting main training parameters**", markdown)
         self.assertIn("## **2.4. Using weights from a pre-trained model as initial weights**", markdown)
@@ -504,12 +537,14 @@ class RealNotebookTests(unittest.TestCase):
         kinds = {tokenize.STRING, tokenize.COMMENT}
         if hasattr(tokenize, "FSTRING_MIDDLE"):
             kinds.add(tokenize.FSTRING_MIDDLE)
-        for name in ("StarDist_2D_DL4Mic", "Noise2Void_2D_DL4Mic"):
-            _, notebook, sections = self.config(name)
+        shell_lines = lambda text: re.findall(r"(?m)^\s*[!%].*$", text)  # noqa: E731
+        for name, notebook, sections in notebook_configs():
             cells, originals, _, _, _ = self.convert_notebook(notebook, sections)
             for cell in cells:
                 if cell.cell_type != "code" or cell.source == originals[id(cell)]:
                     continue
+                # Commands such as "!python 3D-RCAN/apply.py" are never changed.
+                self.assertEqual(shell_lines(originals[id(cell)]), shell_lines(cell.source), name)
                 spans_before = refs.string_and_comment_spans(originals[id(cell)])
                 self.assertIsNotNone(spans_before)
                 masked_before = refs.string_and_comment_spans(cell.source)
@@ -527,7 +562,15 @@ class RealNotebookTests(unittest.TestCase):
             converted = nbformat.read(str(output), as_version=4)
         code_text = self.code_text(converted.cells)
         self.assertIn('load "+model_name+" in section 2.4"', code_text)
-        self.assertIn('check the parameters in Section 2.2"', code_text)
+        self.assertIn("n_rays and grid_parameter (section 2.2)", code_text)
+
+    def test_3d_rcan_quality_control_runs_the_script_it_downloads(self):
+        _, notebook, sections = self.config("3D-RCAN_DL4Mic")
+        with tempfile.TemporaryDirectory() as tempdir:
+            output = Path(tempdir) / "converted.ipynb"
+            transform_nb(str(notebook), str(output), remove_sections=sections)
+            code_text = self.code_text(nbformat.read(str(output), as_version=4).cells)
+        self.assertEqual(set(re.findall(r"\dD-RCAN/\w+\.py", code_text)), {"3D-RCAN/train.py", "3D-RCAN/apply.py"})
 
     def test_messages_that_name_their_target_point_to_a_heading_with_that_title(self):
         checked = {"heading": 0, "original numbering": 0}
@@ -551,9 +594,9 @@ class RealNotebookTests(unittest.TestCase):
                         self.assertRegex(converted_titles.get(refs.normalize(match.group(1)), ""), title, (name, match.group(0)))
                         checked["heading"] += 1
         # 3D-RCAN and DRMIME 2D have no section to load a model in; 12 resume
-        # messages and 3 parameter messages point to their heading.
+        # messages and 2 parameter messages point to their heading.
         self.assertEqual(checked["original numbering"], 2)
-        self.assertGreaterEqual(checked["heading"], 15)
+        self.assertGreaterEqual(checked["heading"], 14)
 
     def test_every_reference_in_every_notebook_points_to_the_same_heading(self):
         checked = 0
