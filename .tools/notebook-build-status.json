@@ -181,7 +181,7 @@
           "docker_tag": "careamics_care_3d_zerocostdl4mic-b1.0.0-d2.3.1",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-15T20:54:22Z",
-          "manifest_status": "failure",
+          "manifest_status": "success",
           "published_architectures": [
             "amd64"
           ],
@@ -523,7 +523,7 @@
           "docker_tag": "careamics_noise2void_3d_zerocostdl4mic-b1.0.0-d2.3.1",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-15T20:57:22Z",
-          "manifest_status": "failure",
+          "manifest_status": "success",
           "published_architectures": [
             "amd64"
           ],
@@ -3440,7 +3440,7 @@
           "docker_tag": "stardist_3d_zerocostdl4mic-z1.15.5-d2.3.1",
           "gpu_manifest_status": "success",
           "last_attempted_at": "2026-12-15T20:54:59Z",
-          "manifest_status": "failure",
+          "manifest_status": "success",
           "published_architectures": [
             "amd64"
           ],
