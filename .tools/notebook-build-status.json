@@ -1060,9 +1060,9 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/3D-RCAN_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "3d_rcan_zerocostdl4mic-z1.14.2-d2.3.2",
+      "latest_recorded_tag": "3d_rcan_zerocostdl4mic-z1.14.3-d2.3.5",
       "name": "RCAN (3D) - ZeroCostDL4Mic",
-      "notebook_version": "1.14.2",
+      "notebook_version": "1.14.3",
       "releases": {
         "3d_rcan_zerocostdl4mic-z1.14.2-d2.3.0": {
           "architectures": {
@@ -1171,6 +1171,44 @@
             "arm64"
           ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
+        },
+        "3d_rcan_zerocostdl4mic-z1.14.3-d2.3.5": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-29T15:31:49Z",
+              "image_tag": "3d_rcan_zerocostdl4mic-z1.14.3-d2.3.5-amd64-candidate",
+              "last_attempted_at": "2026-12-29T15:37:26Z",
+              "lock_sha256": "1f1e89ddd65c600eaf2fe86c5378d2d5ae1785b496c4632a62188d33355a4da1",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-29T15:29:14Z",
+              "image_tag": "3d_rcan_zerocostdl4mic-z1.14.3-d2.3.5-arm64-candidate",
+              "last_attempted_at": "2026-12-29T15:37:26Z",
+              "lock_sha256": "5c502de9396846fe493d84e5f2f56dd34b6cacff69ac0aab5c2d4bbdb42c2374",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-29T15:34:21Z",
+              "image_tag": "3d_rcan_zerocostdl4mic-z1.14.3-d2.3.5-gpu-candidate",
+              "last_attempted_at": "2026-12-29T15:37:26Z",
+              "lock_sha256": "1f1e89ddd65c600eaf2fe86c5378d2d5ae1785b496c4632a62188d33355a4da1",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "f5247b14a48a759273a54b04110711fec4265cfb",
+          "docker_tag": "3d_rcan_zerocostdl4mic-z1.14.3-d2.3.5",
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-29T15:37:26Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/52551934115"
         }
       }
     },
