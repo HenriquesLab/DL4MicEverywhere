@@ -46,6 +46,10 @@ Yes, any output generated from running the notebook will be saved to the output 
 
 The Docker images are automatically built from the repository contents and hosted on Docker Hub at: [henriqueslab/dl4miceverywhere](https://hub.docker.com/u/henriqueslab). 
 
+**Why is an image available for Intel/AMD computers but not for ARM computers, or the other way round?**
+
+The images for each type of computer are tested separately, and only those that pass are published. If one of them fails, the others are still published, so that the people who can use them do not have to wait. See [what you can do if there is no image for your computer](https://github.com/HenriquesLab/DL4MicEverywhere/blob/main/docs/USER_GUIDE.md#why-an-image-may-not-be-available-for-your-computer).
+
 **How do I switch between CPU and GPU processing?**
 
 The [GUI](https://github.com/HenriquesLab/DL4MicEverywhere/blob/main/docs/USER_GUIDE.md#activatedeactivate-the-gpu) has a option to choose between the use of CPU or GPU. The [CLI](https://github.com/HenriquesLab/DL4MicEverywhere/blob/main/docs/CLI_USER_GUIDE.md#optional-arguments), which is executed with the `Linux_launch.sh` script, includes a `-g` flag to enable GPU processing (if a configure Nvidia Graphic Card can be found on your device). If `-g` is set, the notebook will run on an Nvidia GPU-enabled Docker image. Otherwise, it will use a CPU image.

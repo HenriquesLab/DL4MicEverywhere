@@ -28,9 +28,11 @@ The modular Ubuntu/CUDA settings in `configuration.yaml` are resolved through th
 
 ## Published image tags
 
-Versioned Docker Hub tags are treated as immutable release identifiers. Before any AMD64, ARM64, or GPU build starts, the publishing workflows query Docker Hub for the exact `docker_hub_image` tag calculated from `configuration.yaml`. If that tag already exists, the workflow fails immediately with an informative error and asks the maintainer to update the notebook/DL4MicEverywhere version so a new tag is generated. This prevents an existing published version from being silently overwritten and avoids spending time rebuilding it.
+Versioned Docker Hub tags are treated as immutable release identifiers. Before any AMD64, ARM64, or GPU build starts, the publishing workflows query Docker Hub for the exact `docker_hub_image` tag calculated from `configuration.yaml` and for its `-gpu` tag. An image whose tag already exists is not built again. If both tags exist, the workflow fails immediately with an informative error and asks the maintainer to update the notebook/DL4MicEverywhere version so a new tag is generated. This prevents an existing published version from being silently overwritten and avoids spending time rebuilding it.
 
-The `*-latest` aliases remain intentionally mutable so they can continue to point to the newest published version. Architecture-specific `-amd64`, `-arm64`, and `-gpu` tags are build intermediates; the pre-build guard protects the final versioned release tag.
+The `*-latest` aliases remain intentionally mutable so they can continue to point to the newest published version. Builds push only `-amd64-candidate`, `-arm64-candidate` and `-gpu-candidate` tags; the versioned tag and its `-gpu` tag are created from the candidates that passed validation. Tags that end in `-amd64` or `-arm64` belong to releases published before candidates were introduced.
+
+A version can be published for only one architecture when the image for the other one failed validation. See the [publication policy](AUTOMATED_NOTEBOOK_STATUS.md#publication-policy).
 
 ## Image provenance
 

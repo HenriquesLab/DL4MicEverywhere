@@ -13,8 +13,8 @@ The machine-readable history is stored in:
 
 Each notebook configuration can contain multiple recorded release tags. For each release the status file keeps the
 AMD64, GPU-image and ARM64 build outcomes, the lightweight smoke-test outcomes, the successful image-generation
-timestamps, the final manifest publication status, the GitHub Actions run URL and the source commit SHA when those
-values are known.
+timestamps, the final manifest publication status, the architectures that went into the release tag
+(`published_architectures`), the GitHub Actions run URL and the source commit SHA when those values are known.
 
 `.tools/python_tools/notebook_status.py` renders that JSON together with the current `configuration.yaml` files into:
 
@@ -26,9 +26,10 @@ The old manually maintained compatibility table is preserved as `.tools/test-not
 
 ## What is recorded automatically after a build
 
-Both reusable Docker publishing workflows build each image (CPU on AMD64, GPU, and ARM64) in its own job and push it
-only under a **candidate** tag (`<tag>-amd64-candidate`, `<tag>-gpu-candidate`, `<tag>-arm64-candidate`). The
-candidate is then pulled back by the exact digest that was built and checked with
+The four workflows that build images (`build_docker_images_aux.yml`, `build_docker_images_new_config.yml` and their
+GitHub-hosted copies `gh_hosted_*`) follow the same steps. They build each image (CPU on AMD64, GPU, and ARM64) in its
+own job and push it only under a **candidate** tag (`<tag>-amd64-candidate`, `<tag>-gpu-candidate`,
+`<tag>-arm64-candidate`). The candidate is then pulled back by the exact digest that was built and checked with
 `.tools/bash_tools/post_build_test.sh`.
 
 The automated smoke test verifies:
@@ -62,12 +63,78 @@ because the image-building runner is not guaranteed to expose an NVIDIA GPU to D
 execution are checked when a user launches with GPU enabled, and only for frameworks whose import worked. Full
 scientific notebook execution is also outside the scope of this report.
 
+## Publication policy
+
+Each architecture is built, tested and published on its own merits. A release may therefore contain only one of its two
+CPU architectures; this is called a **partial release**, and it is intended:
+
+> A failed validation prevents promotion of the affected image candidate. Successfully validated candidates for other
+> architectures may still be published independently. No failed candidate may be included in a release manifest or
+> promoted to a user-facing version or latest tag.
+
+DL4MicEverywhere supports different kinds of computers, and a dependency can be missing or broken on one architecture
+while it works on the other. Holding back every image until all of them pass would keep a working, tested image from the
+people who can use it. The policy guarantees that each image these workflows have published since DL4MicEverywhere
+2.3.1 passed the smoke test in use when it was built. It does not guarantee that a release exists for every
+architecture.
+
+This table shows what is published for a new `<tag>`. ✅ means that the image was built and passed its smoke test. ❌
+means that it did not, for any reason: the build failed, the smoke test failed, or the job was cancelled.
+
+| AMD64 | ARM64 | `<tag>` and `<name>-latest` | `<tag>-gpu`, GPU image ✅ | `<tag>-gpu`, GPU image ❌ |
+| --- | --- | --- | --- | --- |
+| ✅ | ✅ | AMD64 and ARM64 | Published | Not published |
+| ✅ | ❌ | AMD64 only | Published | Not published |
+| ❌ | ✅ | ARM64 only | Published | Not published |
+| ❌ | ❌ | Not published, `<name>-latest` does not move | Not published | Not published |
+
+- The GPU image is always an AMD64 image, but it has its own smoke test. Its publication depends on that test and on
+  `<tag>` existing, not on the result of the AMD64 CPU image.
+- A partial release is a normal release for everything else: `<name>-latest` moves to it, so it also lacks the failed
+  architecture, and `configuration.yaml` names it as the current version.
+- A notebook whose `architectures` key leaves out ARM64 is published for AMD64 only. That is not a failure: the ARM64
+  job is skipped and reported as "Not supported" (see [DEPENDENCY_LOCKS.md](DEPENDENCY_LOCKS.md#architectures)).
+- The policy applies to images that were built. Two checks come before any build and stop the whole run, for all
+  architectures: the tag guard (see [below](#published-version-tags-are-never-replaced)) and the dependency lock check,
+  which needs a current lock for every architecture of the notebook.
+
+### Releasing an architecture that failed
+
+What can be done later depends on what was already published, because a published tag never changes:
+
+| Missing | How it is released |
+| --- | --- |
+| Everything (nothing was published) | `<tag>` is still free. Fix the problem and run the workflow again for the same version. |
+| Only `<tag>-gpu` | Run the workflow again for the same version. It builds only the GPU image and leaves `<tag>` and `<name>-latest` as they are. |
+| AMD64 or ARM64 in a published `<tag>` | A new version is needed. Fix the problem and bump the notebook or DL4MicEverywhere version. |
+
+An architecture cannot be added to a published `<tag>`, because the tag would then hold different images. A new run
+does not build the CPU images of an existing `<tag>`. "Re-run failed jobs" does build the failed architecture again,
+but if it passes, the [final check](#published-version-tags-are-never-replaced) refuses it and nothing is pushed. This
+also applies when the failure had nothing to do with the image, such as a build machine that was down.
+
+A new version builds and tests every architecture again, and publishes those that pass under the new tag. The previous
+tag stays as it was. For example, 2.3.2 brought new images for the notebooks whose 2.3.1 images had been published for
+only one architecture, and 2.3.3 added the ARM64 image that fnet 2D lacked in 2.3.2. Detectron2 2D shows the first case:
+no image passed in the 2.3.2 release, so the fixed images were published later under the same 2.3.2 tag.
+
+### Where failures are shown
+
+- **GitHub Actions:** the job of the failed architecture fails, and so does the run, even when the other architectures
+  were published. The job's log shows the error or the smoke test that failed.
+- **Status report:** the build and smoke-test columns of `.tools/test-notebooks.md` show the failure next to the
+  published tag, with a link to the run. These columns show the last attempt. If a failed architecture was built again
+  later, they can show it as passed although the published tag does not contain it: `published_architectures` in the
+  JSON file is the record of what the tag contains.
+- A run stopped before any build (by the tag guard or the lock check) is visible only in GitHub Actions. It is not
+  recorded in the report.
+
 ## Smoke tests gate publication
 
 A candidate is published only if its smoke test passed:
 
 - a failed smoke test fails its build job, so that job never reports a validated digest;
-- `publish_release` creates `<tag>` and `<tag>-latest` from the validated AMD64/ARM64 digests only. Architectures
+- `publish_release` creates `<tag>` and `<name>-latest` from the validated AMD64/ARM64 digests only. Architectures
   that failed are left out, and nothing is published when none passed;
 - `publish_gpu` creates `<tag>-gpu` from the validated GPU digest only, and only when the release tag exists;
 - `update_config` runs only after `publish_release` succeeded.
@@ -77,7 +144,8 @@ candidate can never be promoted. The status job still runs when something fails,
 recorded with their CI run.
 
 The pre-build tag guard checks `<tag>` and `<tag>-gpu` separately. A rerun builds only the targets whose final tag is
-still missing (for example only the GPU image) and never changes a published tag; it fails only when both exist.
+still missing (for example only the GPU image) and never changes a published tag; it fails when both exist, when either
+was retired (see below), or when Docker Hub cannot be checked.
 
 Every build job first runs `.tools/bash_tools/ensure_docker_daemon.sh`. When Docker does not answer, it starts Colima
 (the macOS ARM64 runner runs Docker inside Colima, which does not restart by itself after the Mac restarts), or stops
@@ -116,6 +184,25 @@ meant to move, and the `*-candidate` tags are working copies that nothing reads.
   CI. Protect only versioned tags, for example `.*-d[0-9]+\.[0-9]+\.[0-9]+$`,
   `.*-d[0-9]+\.[0-9]+\.[0-9]+-gpu$` and the legacy `.*-d[0-9]+\.[0-9]+\.[0-9]+-(amd64|arm64)$`. Never protect
   `-latest` or `-candidate`. Check the rules with Docker Hub's verify option before saving them.
+
+## Checks before a notebook is launched
+
+The launcher does not rely on the published result. `.tools/bash_tools/validate_image.sh` runs the same smoke test on
+the user's computer before every launch, whether the image was built there, downloaded or already present. When the
+GPU is enabled, it also runs the GPU checks.
+
+- **Current version:** if any check fails, the notebook is not launched, and there is no way to override it. An image
+  chosen with a custom tag is treated in the same way.
+- **Older version, selected in the Version list:** if only `pip check` or the import check fails, the launcher says so
+  and asks whether to launch it anyway. The default is to cancel. If the user accepts, the session is recorded as
+  `NOT VALIDATED`, with the reasons, in `docker_info.txt` in the results folder. Any other failure stops the launch.
+
+When the release has no image for the computer's architecture:
+
+- the current version is built on the computer from the committed lock, and checked as above. If the image was left out
+  because of a problem in its packages, the local build can fail in the same way;
+- an older version is reported as unavailable, because older versions are never built locally;
+- a notebook whose `architectures` key leaves out the architecture stops with a message, without building.
 
 ## Timestamps
 

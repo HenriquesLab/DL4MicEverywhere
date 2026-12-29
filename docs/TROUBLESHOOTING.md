@@ -37,6 +37,19 @@ Docker answered with `permission denied` on its socket: your user is not (yet) i
 - If Docker Desktop reports that the application is damaged or cannot start, reinstall it using Docker's current macOS installation guide rather than force-killing internal Docker processes.
 - DL4MicEverywhere waits up to two minutes for `docker info` to become responsive and reports a prerequisite error if the engine is still unavailable.
 
+### **DL4MicEverywhere builds the image instead of downloading it**
+
+- Check your internet connection. DL4MicEverywhere also builds the image when it cannot reach Docker Hub.
+- Docker Hub may have no image of the current version for your type of computer (Intel/AMD or ARM), or for the GPU, because that image did not pass its tests. See [why an image may not be available for your computer](USER_GUIDE.md#why-an-image-may-not-be-available-for-your-computer).
+
+### **"The Docker image did not pass validation" or "The Docker image failed its post-build checks"**
+
+DL4MicEverywhere checks every image before it opens the notebook, and this one failed. The terminal shows which check failed.
+
+- If the image was already on your computer, download it again or rebuild it.
+- If you enabled the GPU and the message is about the GPU, see [GPU check failed: which layer?](#gpu-check-failed-which-layer)
+- Otherwise, [raise an issue](https://github.com/HenriquesLab/DL4MicEverywhere/issues) with the output of the terminal. In the meantime, an older version from the **Version** list may work.
+
 ### **Docker cannot build image**
 - Your docker client might be out of space. [Read here how to clear space](https://github.com/HenriquesLab/DL4MicEverywhere/blob/main/docs/DOCKER_DESKTOP.md).
 
