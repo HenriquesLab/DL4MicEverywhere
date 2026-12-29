@@ -14,8 +14,8 @@ config:
     cuda_version: 11.8.0
     cudnn_version: 8.6.0.163
     description: 3D-RCAN_DL4Mic is the conversion of the 3D-RCAN notebook from ZeroCostDL4Mic.
-    dl4miceverywhere_version: 2.3.2
-    docker_hub_image: 3d_rcan_zerocostdl4mic-z1.14.2-d2.3.2
+    dl4miceverywhere_version: 2.3.5
+    docker_hub_image: 3d_rcan_zerocostdl4mic-z1.14.3-d2.3.5
     notebook_url: https://raw.githubusercontent.com/HenriquesLab/DL4MicEverywhere/cd5d95b3ce152e66c12fa1a3dbb65dc247d575fe/notebooks/ZeroCostDL4Mic_notebooks/3D-RCAN_DL4Mic/3D_RCAN_ZeroCostDL4Mic.ipynb
     notebook_version: 1.14.3
     python_version: '3.9'
