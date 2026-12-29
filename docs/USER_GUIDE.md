@@ -308,6 +308,22 @@ While building or pulling the **Docker image**, your terminal window will look l
 
 **Docker images** occupy some memory, so it is advisable to manage them periodically. Check how to do it [here](DOCKER_DESKTOP.md)
 
+### Why an image may not be available for your computer
+
+Each notebook has separate images for Intel/AMD computers (AMD64), for ARM computers such as Apple Silicon Macs (ARM64), and for NVIDIA GPUs (Intel/AMD only). Each image is tested on its own, and only the ones that pass are published. If the ARM64 image fails, for example, the Intel/AMD image is still published, so that the people who can use it do not have to wait. The [image status report](../.tools/test-notebooks.md) shows which images passed.
+
+If neither Docker Hub nor your computer has an image you can use, DL4MicEverywhere builds the current version on your computer without asking. If the image is missing because one of its packages does not work on your type of computer, this build can fail too. You can then:
+
+- select an older version in the **Version** list, if there is one. It may have an image for your computer;
+- run the notebook without the GPU, if only the GPU image is missing;
+- use a computer of the other type, or wait for a new version of the notebook.
+
+A few notebooks are only made for Intel/AMD computers. On an ARM computer, DL4MicEverywhere stops with a message that says so.
+
+### Image checks before the notebook opens
+
+DL4MicEverywhere checks every image before it opens the notebook, also when the image was downloaded or was already on your computer. If the image of the current version fails a check, the notebook does not open, and the terminal shows what failed. For older versions, see [Using older Docker image versions](#using-older-docker-image-versions).
+
 ## 4. Working with DL4MicEverywhere notebooks
 After building a **Docker image** and running a container to run the notebooks, DL4MicEverywhere will automatically run Jupyter Lab and open it in the default browser.
 The notebooks, inspired by ZeroCostDL4Mic, are designed to be user-friendly and do not require programming skills to run them. Follow their [Step-by-step "How to"](https://github.com/HenriquesLab/ZeroCostDL4Mic/wiki/Step-by-step-run-through) to get further details about parameters and data formats. 
@@ -410,5 +426,6 @@ When a specific older version is selected from the **Version** list, DL4MicEvery
 - If the exact image already exists locally, you can **Use Existing Image**, **Download from Docker Hub** to refresh/replace it, or **Cancel**.
 - If the image is not local, the only available action is **Download from Docker Hub** (or **Cancel**).
 - If Docker Hub does not provide that historical image for the current architecture, DL4MicEverywhere reports that the selected version is unavailable instead of attempting a local build.
+- If the image fails the check of its Python packages, DL4MicEverywhere tells you and asks whether to launch it anyway. The notebook may still work, but its environment has not been validated, and `docker_info.txt` in your output folder records the session as `NOT VALIDATED`. If any other check fails, the notebook does not open.
 
 The normal **Build Locally** option remains available only for the current/default notebook version.

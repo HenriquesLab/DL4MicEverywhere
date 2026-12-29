@@ -38,7 +38,7 @@ At the heart of DL4MicEverywhere are Docker images, each corresponding to a note
 
 The repository now stores four build definitions under [`docker/`](https://github.com/HenriquesLab/DL4MicEverywhere/tree/main/docker): [`Dockerfile.modern`](https://github.com/HenriquesLab/DL4MicEverywhere/blob/main/docker/Dockerfile.modern), [`Dockerfile.legacy`](https://github.com/HenriquesLab/DL4MicEverywhere/blob/main/docker/Dockerfile.legacy), [`Dockerfile.gpu.modern`](https://github.com/HenriquesLab/DL4MicEverywhere/blob/main/docker/Dockerfile.gpu.modern), and [`Dockerfile.gpu.legacy`](https://github.com/HenriquesLab/DL4MicEverywhere/blob/main/docker/Dockerfile.gpu.legacy). Together they define the base images, install dependencies, duplicate the notebook and requirements files, and set up commands to execute the notebook. Build arguments are used to populate dynamic values based on the notebook configuration.
 
-GitHub Actions are set up to automatically build and publish these containers to DockerHub whenever changes are made.
+GitHub Actions are set up to automatically build and publish these containers to DockerHub whenever changes are made. Each architecture is built and tested separately, and only the images that pass are published. See the [publication policy](AUTOMATED_NOTEBOOK_STATUS.md#publication-policy).
 
 ## Launch Script and GUI
 
