@@ -11,6 +11,9 @@ Covers:
 * post_build_test.sh: the import check runs for every image (gpu_flag=0 too),
   its failures are NOT VALIDATED (diagnose) or fatal (strict), and frameworks
   that import still reach the GPU device/execution checks;
+* matplotlib must draw a plot in a Jupyter kernel (tested here with a fake
+  jupyter_client): 11 images of 2.3.2 passed every other check, but could not
+  plot because their matplotlib-inline did not work with their matplotlib;
 * the GPU snippets: an installed framework that fails to import is an error;
 * an import that crashes the interpreter (segmentation fault, illegal
   instruction) still fails with the Python stack of the crash (faulthandler)
@@ -29,6 +32,7 @@ import sys
 import tempfile
 import textwrap
 import unittest
+import unittest.mock
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 PYTHON_TOOLS = REPO_ROOT / ".tools" / "python_tools"
@@ -59,6 +63,50 @@ TORCH_FAILS_AFTER_TF = ("import sys\n"
                         "    raise ImportError('dl4me: torch imported after tensorflow')\n"
                         "__version__ = '2.0.1'\n")
 TF_AND_TORCH_THAT_CONFLICT = {"tensorflow": "__version__ = '2.12.0'\n", "torch": TORCH_FAILS_AFTER_TF}
+
+
+# Stands in for jupyter_client: "runs" each cell by calling the test's cell(),
+# with the code and the environment the kernel would get.
+FAKE_JUPYTER_CLIENT = """\
+import json, os, sys
+
+CELLS = []
+
+def show(*mime_types):
+    return {"content": {"data": dict.fromkeys(mime_types, "")}}
+
+%s
+
+class Client:
+    def __init__(self, env):
+        self.env = env
+
+    def execute_interactive(self, code, allow_stdin, output_hook, timeout):
+        CELLS.append(code)
+        output_hook({"content": {"name": "stdout", "text": "stream output has no data"}})
+        return {"content": cell(code, self.env, output_hook)}
+
+    def stop_channels(self):
+        sys.stderr.write("CELLS RUN: " + json.dumps(CELLS) + "\\n")
+
+class Manager:
+    def shutdown_kernel(self, now):
+        sys.stderr.write("KERNEL STOPPED\\n")
+
+def start_new_kernel(startup_timeout, env):
+    return Manager(), Client(env)
+"""
+PLOT_WORKS = """\
+def cell(code, env, output_hook):
+    if "show()" in code:
+        output_hook(show("image/png", "text/plain"))
+    return {"status": "ok"}
+"""
+
+
+def kernel(cell):
+    return {"matplotlib": "", "matplotlib.pyplot": "", "jupyter_client": "",
+            "jupyter_client.manager": FAKE_JUPYTER_CLIENT % cell}
 
 
 def notebook(*cells):
@@ -329,6 +377,87 @@ class StarDistImportPathTests(unittest.TestCase):
                 self.assertIn("import tensorflow", statements)
                 self.assertTrue(any(s.startswith("from stardist.models import") and model in s
                                     for s in statements), statements)
+
+
+class JupyterPlotTests(unittest.TestCase):
+    """image_import_check.py draws a plot in a Jupyter kernel."""
+
+    def check(self, packages, **env):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "notebook.ipynb"
+            path.write_text(json.dumps(notebook("import json\n")), encoding="utf-8")
+            with unittest.mock.patch.dict(os.environ, env):
+                result, report = run_code(CHECKER.read_text(encoding="utf-8"), [str(path)], packages)
+        self.assertIsNotNone(report, result.stdout + result.stderr)
+        return result, report["plots"]
+
+    def test_plot_drawn_in_a_kernel_passes(self):
+        result, plots = self.check(kernel(PLOT_WORKS))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(plots["status"], "OK")
+        self.assertIn("KERNEL STOPPED", result.stderr)
+
+    def test_pyplot_is_imported_in_a_cell_before_the_plot(self):
+        # With matplotlib 2 and ipykernel 5 (FRUNet-Exosomes) the inline backend is
+        # ready only after the cell that imports pyplot, so one cell shows no image.
+        result, _ = self.check(kernel(PLOT_WORKS))
+        cells = json.loads(re.search(r"^CELLS RUN: (.*)$", result.stderr, re.M).group(1))
+        self.assertEqual(cells[0], "from matplotlib import pyplot as plt")
+        self.assertIn("plt.show()", cells[1])
+
+    def test_backend_that_does_not_work_with_matplotlib_fails(self):
+        result, plots = self.check(kernel("""\
+def cell(code, env, output_hook):
+    return {"status": "error", "ename": "AttributeError",
+            "evalue": "'RcParams' object has no attribute '_get'",
+            "traceback": ["\\x1b[0;31mAttributeError\\x1b[0m: raised in backend_inline.py"]}
+"""))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertEqual(plots["status"], "FAIL")
+        self.assertIn("[FAIL] matplotlib does not work in a Jupyter kernel: AttributeError: "
+                      "'RcParams' object has no attribute '_get'", result.stdout)
+        self.assertIn("AttributeError: raised in backend_inline.py", result.stdout)  # without colour codes
+        self.assertIn("KERNEL STOPPED", result.stderr)
+
+    def test_plot_that_shows_no_image_fails(self):
+        result, plots = self.check(kernel("""\
+def cell(code, env, output_hook):
+    output_hook(show("text/plain"))
+    return {"status": "ok"}
+"""))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("displayed no image", plots["detail"])
+
+    def test_kernel_that_does_not_answer_fails(self):
+        result, plots = self.check(kernel("""\
+def cell(code, env, output_hook):
+    raise TimeoutError("Timeout waiting for output")
+"""))
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("did not start or did not answer: TimeoutError", plots["detail"])
+        self.assertIn("KERNEL STOPPED", result.stderr)
+
+    def test_kernel_chooses_its_own_backend(self):
+        # The checker uses the Agg backend for its own imports. A kernel that got
+        # it too would never load the inline backend.
+        report_backend = """\
+def cell(code, env, output_hook):
+    return {"status": "error", "ename": "Backend", "evalue": env.get("MPLBACKEND", "not set")}
+"""
+        with unittest.mock.patch.dict(os.environ):
+            os.environ.pop("MPLBACKEND", None)
+            _, plots = self.check(kernel(report_backend))
+        self.assertIn("Backend: not set", plots["detail"])
+        # A backend set by the image itself is what its notebooks get.
+        _, plots = self.check(kernel(report_backend), MPLBACKEND="module://image_backend")
+        self.assertIn("Backend: module://image_backend", plots["detail"])
+
+    @unittest.skipIf(importlib.util.find_spec("matplotlib"), "matplotlib installed on the test host")
+    def test_images_without_matplotlib_are_skipped(self):
+        result, plots = self.check({})
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertEqual(plots["status"], "SKIP")
+        self.assertIn("[SKIP] matplotlib is not installed.", result.stdout)
 
 
 def gpu_snippet(variable):

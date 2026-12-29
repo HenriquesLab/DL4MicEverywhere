@@ -33,6 +33,10 @@
 #    through scripts or downloaded code, and a missing package only warns in a
 #    notebook with install commands. Images without a stored lock (older
 #    releases) skip this.
+# 4. A plot is drawn in a real Jupyter kernel (when matplotlib is installed).
+#    A kernel makes matplotlib use Jupyter's inline backend, which the imports
+#    above never load. With matplotlib-inline 0.2.2 they passed, but notebooks
+#    failed when importing pyplot (matplotlib 3.5.0) or at the first plot (3.5.3).
 #
 # Output: readable [OK]/[SKIP]/[WARN]/[FAIL] lines, a "DL4ME_FRAMEWORKS:" line
 # (name=ok|absent|failed) and a "DL4ME_IMPORT_REPORT:" JSON line.
@@ -65,6 +69,9 @@ try:
 except ImportError:  # pragma: no cover - every supported image has it
     importlib_util = None
 
+# The environment a notebook's kernel gets: without the settings below, which are
+# only for the imports of this process.
+IMAGE_ENVIRONMENT = dict(os.environ)
 os.environ.setdefault("MPLBACKEND", "Agg")
 os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
 
@@ -79,11 +86,16 @@ FRAMEWORK_PACKAGES = {
 }
 FRAMEWORK_MODULES = set(module for module, _ in FRAMEWORKS)
 TIME_LIMIT_SECONDS = 1200
+KERNEL_TIME_LIMIT_SECONDS = 300
+# Two cells, as in the notebooks: with matplotlib 2, Jupyter finishes setting up
+# plots only after the cell that imports pyplot.
+PLOT_CELLS = ("from matplotlib import pyplot as plt", "plt.plot([1, 2])\nplt.show()")
 
 install_re = re.compile(
     r"(?:pip3?|conda|mamba)\s+install|git\s+clone|setup\.py\s+(?:install|develop)|\b(?:wget|curl)\s",
     re.I)
 line_re = re.compile(r"^\s*((?:import|from)\s+[A-Za-z_][\w.]*.*)$")
+ansi_colour_re = re.compile(r"\x1b\[[0-9;]*m")
 locked_re = re.compile(r"^([A-Za-z0-9][A-Za-z0-9._-]*)(?:\[[^\]]*\])?==([^\s;\\]+)")
 
 
@@ -303,6 +315,61 @@ def check_statements(statements, install_commands):
     return results
 
 
+def run_in_kernel(cells):
+    """Runs cells in a new Jupyter kernel, up to the first error.
+
+    Returns (the last reply, the MIME types displayed).
+    """
+    from jupyter_client.manager import start_new_kernel
+    displayed = []
+
+    def on_output(message):
+        displayed.extend(message["content"].get("data", {}))
+
+    manager, client = start_new_kernel(startup_timeout=KERNEL_TIME_LIMIT_SECONDS, env=dict(IMAGE_ENVIRONMENT))
+    try:
+        for code in cells:
+            reply = client.execute_interactive(code, allow_stdin=False, output_hook=on_output,
+                                               timeout=KERNEL_TIME_LIMIT_SECONDS)["content"]
+            if reply["status"] != "ok":
+                break
+    finally:
+        client.stop_channels()
+        manager.shutdown_kernel(now=True)
+    return reply, displayed
+
+
+def check_plots():
+    """Draws a plot as a notebook does. Returns {status, detail, traceback}."""
+    entry = {"status": "SKIP", "detail": "matplotlib is not installed.", "traceback": ""}
+    say("Plots in a Jupyter kernel:")
+    if is_installed("matplotlib"):
+        announce("from matplotlib import pyplot as plt (in a Jupyter kernel)")
+        try:
+            reply, displayed = run_in_kernel(PLOT_CELLS)
+        except BaseException as exc:
+            entry["status"] = "FAIL"
+            entry["detail"] = "The Jupyter kernel did not start or did not answer: %s: %s" % (
+                exc.__class__.__name__, exc)
+            entry["traceback"] = traceback.format_exc()
+        else:
+            if reply["status"] != "ok":
+                entry["status"] = "FAIL"
+                entry["detail"] = "matplotlib does not work in a Jupyter kernel: %s: %s" % (
+                    reply.get("ename"), reply.get("evalue"))
+                entry["traceback"] = ansi_colour_re.sub("", "\n".join(reply.get("traceback") or []))
+            elif "image/png" not in displayed:
+                entry["status"] = "FAIL"
+                entry["detail"] = "matplotlib imports in a Jupyter kernel, but plt.show() displayed no image."
+            else:
+                entry["status"] = "OK"
+                entry["detail"] = "matplotlib draws a plot."
+    say("  [%s] %s" % (entry["status"], entry["detail"]))
+    if entry["traceback"]:
+        say(indented(entry["traceback"]))
+    return entry
+
+
 def report_statements(path, results, install_commands):
     failed = [x for x in results if x["classification"] == "required_missing_or_broken"]
     warned = [x for x in results if not x["ok"] and x not in failed]
@@ -337,7 +404,7 @@ def main(argv):
 
     paths = argv or sorted(glob.glob("/home/*.ipynb"))
     report = {"frameworks": {}, "imports": [], "install_commands": [], "notebooks": [], "errors": [],
-              "missing_packages": []}
+              "missing_packages": [], "plots": {}}
 
     statements = []
     for path in paths:
@@ -368,6 +435,8 @@ def main(argv):
     locked, report["missing_packages"] = check_locked_packages(LOCK_FILE)
     say("")
     report["frameworks"] = check_frameworks(required, locked)
+    say("")
+    report["plots"] = check_plots()
 
     if not paths:
         report["errors"].append("No notebook (*.ipynb) was found in /home, so its imports cannot be checked.")
@@ -391,7 +460,7 @@ def main(argv):
     say("DL4ME_FRAMEWORKS: " + " ".join(states))
     say("\n" + MARKER + json.dumps(report))
 
-    failed = (report["errors"] or report["missing_packages"] or
+    failed = (report["errors"] or report["missing_packages"] or report["plots"]["status"] == "FAIL" or
               any(x["status"] == "FAIL" for x in report["frameworks"].values()) or
               any(x["classification"] == "required_missing_or_broken" for x in report["imports"]))
     return 1 if failed else 0

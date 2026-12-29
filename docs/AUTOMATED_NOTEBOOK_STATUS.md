@@ -54,7 +54,10 @@ The automated smoke test verifies:
   - an import that crashes the Python interpreter itself (a segmentation fault in a broken library, or an
     "illegal instruction" when a framework needs CPU features the computer lacks) also fails the check. The
     report then names the statement that was running and the kind of crash, and shows the Python stack of the
-    crash (printed by Python's `faulthandler`).
+    crash (printed by Python's `faulthandler`);
+- matplotlib draws a plot in a real Jupyter kernel (same script). A kernel makes matplotlib use Jupyter's inline
+  backend, which the import check does not load, so versions of matplotlib and matplotlib-inline that do not work
+  together would otherwise pass. Images without matplotlib skip this check.
 
 The import check runs for every image, including GPU images on runners without a GPU, because importing does not
 need one. The GPU-image smoke test does **not** claim that CUDA, TensorFlow or PyTorch GPU execution worked,
