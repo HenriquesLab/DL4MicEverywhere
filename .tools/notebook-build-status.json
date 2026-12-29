@@ -1828,7 +1828,7 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/DRMIME_2D_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.2",
+      "latest_recorded_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.5",
       "name": "DRMIME - ZeroCostDL4Mic",
       "notebook_version": "1.14.2",
       "releases": {
@@ -1940,6 +1940,44 @@
             "arm64"
           ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
+        },
+        "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.5": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-29T15:34:56Z",
+              "image_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.5-amd64-candidate",
+              "last_attempted_at": "2026-12-29T15:39:21Z",
+              "lock_sha256": "883cab2e67d3afba8d3cfba232084d4b970997dfee1ea6cbba5720d82a80b509",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-29T15:28:40Z",
+              "image_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.5-arm64-candidate",
+              "last_attempted_at": "2026-12-29T15:39:21Z",
+              "lock_sha256": "d6a5f0e5dc554792ef177b79445d24a8789063421e2bc4e798aafa07a65d92c0",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-29T15:36:29Z",
+              "image_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.5-gpu-candidate",
+              "last_attempted_at": "2026-12-29T15:39:21Z",
+              "lock_sha256": "883cab2e67d3afba8d3cfba232084d4b970997dfee1ea6cbba5720d82a80b509",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "f5247b14a48a759273a54b04110711fec4265cfb",
+          "docker_tag": "drmime_2d_zerocostdl4mic-z1.14.2-d2.3.5",
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-29T15:39:21Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/52552019752"
         }
       }
     },
