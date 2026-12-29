@@ -11,6 +11,7 @@
 #     dependency lock lists it), then every import statement of the notebook in
 #     the image runs. An installed package that fails to import is an error,
 #     shown with its traceback. So is a package of the lock that is missing.
+#     The same script then draws a plot in a real Jupyter kernel.
 # GPU checks (device discovery and execution) run only when gpu_flag=1.
 #
 # strict_deps=1 (default) stops at the first failed check.
@@ -278,11 +279,11 @@ if [ "$import_status" -ne 0 ]; then
         printf '%s\n' "$import_stderr" | sed 's/^/         /'
     fi
     if [ "$strict_deps" -eq 1 ]; then
-        print_error "A deep-learning framework or a notebook import failed, or a package is missing (exit status $import_status). See the report above."
+        print_error "A deep-learning framework or a notebook import failed, a package is missing, or plots do not work in Jupyter (exit status $import_status). See the report above."
         exit 1
     fi
     import_check_failed=1
-    echo "  [FAIL] Framework or notebook imports failed, or a package is missing (exit status $import_status)."
+    echo "  [FAIL] Framework or notebook imports failed, a package is missing, or plots do not work in Jupyter (exit status $import_status)."
     echo "         The image is NOT validated. The remaining checks still run for diagnostics."
 else
     echo "  [OK] Framework and notebook imports work."

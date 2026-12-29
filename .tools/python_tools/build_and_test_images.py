@@ -246,7 +246,7 @@ class Plan:
 
 def empty_imports():
     return {"total": 0, "failed": [], "optional_failed": [], "runtime_failed": [], "install_commands": [],
-            "missing_packages": []}
+            "missing_packages": [], "plots": {}}
 
 
 def test_one(plan, logdir, args):
@@ -317,6 +317,7 @@ def test_one(plan, logdir, args):
             "runtime_failed": [x for x in entries if not x["ok"] and x["runtime"]],
             "install_commands": parsed.get("install_commands", []),
             "missing_packages": parsed.get("missing_packages", []),
+            "plots": parsed.get("plots", {}),
         }
     else:
         code = code or 1
@@ -376,6 +377,8 @@ def write_reports(folder, results, meta):
                 lines.append("- %s: `%s` — %s" % (title, item["statement"], item["error"]))
         if r["imports"].get("missing_packages"):
             lines.append("- Locked packages that are not installed: %s" % ", ".join(r["imports"]["missing_packages"]))
+        if r["imports"].get("plots", {}).get("status") == "FAIL":
+            lines.append("- Plots in a Jupyter kernel: %s" % r["imports"]["plots"]["detail"])
         for framework, check in r.get("gpu", {}).get("frameworks", {}).items():
             if check["status"] == "FAIL":
                 lines.append("- %s GPU: %s" % (framework, check["detail"]))

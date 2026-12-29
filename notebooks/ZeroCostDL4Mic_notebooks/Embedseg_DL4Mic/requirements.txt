@@ -14,6 +14,7 @@ fpdf
 h5py
 tabulate
 matplotlib==3.5.0
+matplotlib-inline==0.1.7
 scipy
 tifffile
 numba==0.56
