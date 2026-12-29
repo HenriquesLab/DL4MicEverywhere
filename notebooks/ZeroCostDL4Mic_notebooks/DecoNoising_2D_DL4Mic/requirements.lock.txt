@@ -2,15 +2,15 @@
 # Edit the requirements input instead; this file is a reproducible build artifact.
 # dl4me-lock-format: 1
 # dl4me-lock-source: notebooks/ZeroCostDL4Mic_notebooks/DecoNoising_2D_DL4Mic/requirements.txt
-# dl4me-lock-source-sha256: 2a1d941db22a93e5e20224db9d72f0930d6901401cbaca5ede93ebb5436ef7f3
+# dl4me-lock-source-sha256: 3f0cec48ef69b8c1858774fba049a4e4f33d350bb996ffee905ec0ffcc370311
 # dl4me-lock-python-version: 3.9
 # dl4me-lock-python-platform: x86_64-unknown-linux-gnu
 # dl4me-lock-runtime-profile: .tools/lock_profiles/python3.8plus.in
 # dl4me-lock-runtime-profile-sha256: 89cf3b451cdb602aa5f459f649fd1fcc3a4e9974fc202de7eff760895ded9239
 # dl4me-lock-resolver: uv==0.10.0
 # dl4me-lock-exclude-newer: 2026-10-29T08:10:07Z
-# dl4me-lock-combined-input-sha256: 8e1b35f0d893b764879c4c05ec797e9e0d0ce345049cea6b2a6a0d637c018df3
-# dl4me-lock-body-sha256: 3b2418d39767483ee395e8a756b686a503f550b66968a4f9b2b497b93f9f219b
+# dl4me-lock-combined-input-sha256: 5279f2ce58a3a688ec843d43dc454f15668a22836982ed2541161a1d30e1395d
+# dl4me-lock-body-sha256: 2c355ebac97131e9b54dae5218a0051bc765e0a0ff379b1cfae1ee40d34e77bd
 
 absl-py==2.3.1 \
     --hash=sha256:a97820526f7fbfd2ec1bce83f3f25e3a14840dac0d8e02a0b71cd75db3f77fc9 \
@@ -1091,9 +1091,9 @@ matplotlib==3.5.0 \
     --hash=sha256:ee3d9ff16d749a9aa521bd7d86f0dbf256b2d2ac8ce31b19e4d2c86d2f2ff0b6 \
     --hash=sha256:f23fbf70d2e80f4e03a83fc1206a8306d9bc50482fee4239f10676ce7e470c83 \
     --hash=sha256:ff5d9fe518ad2de14ce82ab906b6ab5c2b0c7f4f984400ff8a7a905daa580a0a
-matplotlib-inline==0.1.7 \
-    --hash=sha256:8423b23ec666be3d16e16b60bdd8ac4e86e840ebd1dd11a30b9f117f2fa0ab90 \
-    --hash=sha256:df192d39a4ff8f21b1895d72e6a13f5fcc5099f00fa84384e0ea28c2cc0653ca
+matplotlib-inline==0.2.2 \
+    --hash=sha256:3c821cf1c209f59fb2d2d64abbf5b23b67bcb2210d663f9918dd851c6da1fcf6 \
+    --hash=sha256:72f3fe8fce36b70d4a5b612f899090cd0401deddc4ea90e1572b9f4bfb058c79
 mistune==3.3.4 \
     --hash=sha256:58b5c96d6fcb61190dfe5fae498d2b2065f99cf61e9649418fd54cf1ada86dfe \
     --hash=sha256:ee015381e955e370962968befe1d729ab60fafb6a715ac6751763fbce38c8d4a

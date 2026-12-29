@@ -8,7 +8,6 @@ h5py==3.10.0
 imgaug==0.4.0
 ipython==8.4.0
 matplotlib==3.5.0
-matplotlib-inline==0.1.7
 numpy==1.22.4
 pandas==1.5.3
 Pillow==8.4.0
