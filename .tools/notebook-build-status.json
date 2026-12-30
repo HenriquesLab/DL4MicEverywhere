@@ -2599,7 +2599,7 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/Embedseg_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.2",
+      "latest_recorded_tag": "embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.5",
       "name": "EmbedSeg (2D) - ZeroCostDL4Mic",
       "notebook_version": "1.15.1",
       "releases": {
@@ -2710,6 +2710,44 @@
             "arm64"
           ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
+        },
+        "embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.5": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-30T06:51:15Z",
+              "image_tag": "embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.5-amd64-candidate",
+              "last_attempted_at": "2026-12-30T06:56:42Z",
+              "lock_sha256": "ef4e2f855200bc32d6b74dc296796ecd262c763f520cc29f8a4d0a49d0c22689",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-30T06:47:36Z",
+              "image_tag": "embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.5-arm64-candidate",
+              "last_attempted_at": "2026-12-30T06:56:42Z",
+              "lock_sha256": "c6d25f2ded11f9fdf35247d2e36756ad60540e7118d8953988977be1f87378e1",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-30T06:53:59Z",
+              "image_tag": "embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.5-gpu-candidate",
+              "last_attempted_at": "2026-12-30T06:56:42Z",
+              "lock_sha256": "ef4e2f855200bc32d6b74dc296796ecd262c763f520cc29f8a4d0a49d0c22689",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "f9108e3f648712ba63a23a2544fd9a42c544a827",
+          "docker_tag": "embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.5",
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-30T06:56:42Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/52696796426"
         }
       }
     },
