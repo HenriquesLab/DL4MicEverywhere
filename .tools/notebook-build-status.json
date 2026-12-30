@@ -2331,7 +2331,7 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/Detectron2_2D_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.2",
+      "latest_recorded_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.5",
       "name": "Detectron2 - ZeroCostDL4Mic",
       "notebook_version": "1.15.2",
       "releases": {
@@ -2439,6 +2439,44 @@
             "arm64"
           ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/50482828936"
+        },
+        "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.5": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-30T06:47:43Z",
+              "image_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.5-amd64-candidate",
+              "last_attempted_at": "2026-12-30T06:55:29Z",
+              "lock_sha256": "f9ea0928111badff8bcc95ed618c068f5f05c4ded1ca74706d44e4baa106188a",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-30T06:41:48Z",
+              "image_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.5-arm64-candidate",
+              "last_attempted_at": "2026-12-30T06:55:29Z",
+              "lock_sha256": "a957769e85001e45f80e0e5b0742c404214c53bdf0cbe6ac2cee47612d2e04ee",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-30T06:50:34Z",
+              "image_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.5-gpu-candidate",
+              "last_attempted_at": "2026-12-30T06:55:29Z",
+              "lock_sha256": "f9ea0928111badff8bcc95ed618c068f5f05c4ded1ca74706d44e4baa106188a",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "f9108e3f648712ba63a23a2544fd9a42c544a827",
+          "docker_tag": "detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.5",
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-30T06:55:29Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/52695864440"
         }
       }
     },
