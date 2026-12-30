@@ -3284,9 +3284,9 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/SplineDist_2D_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "splinedist_2d_zerocostdl4mic-z1.14.2-d2.3.2",
+      "latest_recorded_tag": "splinedist_2d_zerocostdl4mic-z1.14.3-d2.3.5",
       "name": "SplineDist (2D) - ZeroCostDL4Mic",
-      "notebook_version": "1.14.2",
+      "notebook_version": "1.14.3",
       "releases": {
         "splinedist_2d_zerocostdl4mic-z1.14.1-d2.3.0": {
           "architectures": {
@@ -3422,6 +3422,44 @@
             "arm64"
           ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
+        },
+        "splinedist_2d_zerocostdl4mic-z1.14.3-d2.3.5": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-30T07:17:46Z",
+              "image_tag": "splinedist_2d_zerocostdl4mic-z1.14.3-d2.3.5-amd64-candidate",
+              "last_attempted_at": "2026-12-30T07:22:35Z",
+              "lock_sha256": "14ecb37b44fbfbe5553461977b4141bf20d60ad2546b709e4c329fe7332d3f92",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-30T07:16:31Z",
+              "image_tag": "splinedist_2d_zerocostdl4mic-z1.14.3-d2.3.5-arm64-candidate",
+              "last_attempted_at": "2026-12-30T07:22:35Z",
+              "lock_sha256": "c74fb9a44c4a581618b81fefd29af0e909ec258a7a64cf85bdc0b5a3af14d070",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-30T07:19:57Z",
+              "image_tag": "splinedist_2d_zerocostdl4mic-z1.14.3-d2.3.5-gpu-candidate",
+              "last_attempted_at": "2026-12-30T07:22:35Z",
+              "lock_sha256": "14ecb37b44fbfbe5553461977b4141bf20d60ad2546b709e4c329fe7332d3f92",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "1161065e6a7375e47964104a7e9a9a28c17791e5",
+          "docker_tag": "splinedist_2d_zerocostdl4mic-z1.14.3-d2.3.5",
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-30T07:22:35Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/52700761233"
         }
       }
     },
