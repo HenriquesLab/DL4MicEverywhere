@@ -2021,9 +2021,9 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/DecoNoising_2D_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "deconoising_2d_zerocostdl4mic-z1.14.1-d2.3.2",
+      "latest_recorded_tag": "deconoising_2d_zerocostdl4mic-z1.14.2-d2.3.5",
       "name": "DecoNoising (2D) - ZeroCostDL4Mic",
-      "notebook_version": "1.14.1",
+      "notebook_version": "1.14.2",
       "releases": {
         "deconoising_2d_zerocostdl4mic-z1.14.1-d2.3.0": {
           "architectures": {
@@ -2132,6 +2132,44 @@
             "arm64"
           ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
+        },
+        "deconoising_2d_zerocostdl4mic-z1.14.2-d2.3.5": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-30T07:31:22Z",
+              "image_tag": "deconoising_2d_zerocostdl4mic-z1.14.2-d2.3.5-amd64-candidate",
+              "last_attempted_at": "2026-12-30T07:39:41Z",
+              "lock_sha256": "a0976d9de23dc194f4016920789093d17ab6aa09e9ebe4f10d9bc79fc4a99b24",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-30T07:24:27Z",
+              "image_tag": "deconoising_2d_zerocostdl4mic-z1.14.2-d2.3.5-arm64-candidate",
+              "last_attempted_at": "2026-12-30T07:39:41Z",
+              "lock_sha256": "fea616e38fee0a23b3bf7718f8ca6660132e1da7a92b28d51789d1f30472571f",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-30T07:34:21Z",
+              "image_tag": "deconoising_2d_zerocostdl4mic-z1.14.2-d2.3.5-gpu-candidate",
+              "last_attempted_at": "2026-12-30T07:39:41Z",
+              "lock_sha256": "a0976d9de23dc194f4016920789093d17ab6aa09e9ebe4f10d9bc79fc4a99b24",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "d8189ec0e98eb1880ef3cb55b43d401660c052c1",
+          "docker_tag": "deconoising_2d_zerocostdl4mic-z1.14.2-d2.3.5",
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-30T07:39:41Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/52702011292"
         }
       }
     },
