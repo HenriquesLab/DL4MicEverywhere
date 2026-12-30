@@ -689,7 +689,7 @@
     },
     "notebooks/Bespoke_notebooks/bioimageio-tensorflow/configuration.yaml": {
       "category": "Bespoke_notebooks",
-      "latest_recorded_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.2",
+      "latest_recorded_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.5",
       "name": "General BioImageIO notebook - TensorFlow",
       "notebook_version": "1.0.0",
       "releases": {
@@ -800,6 +800,44 @@
             "arm64"
           ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
+        },
+        "load_bioimageio_tensorflow-b1.0.0-d2.3.5": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-30T06:53:13Z",
+              "image_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.5-amd64-candidate",
+              "last_attempted_at": "2026-12-30T07:01:01Z",
+              "lock_sha256": "5347e720e8b8e13dff2579a0b97a0cbc039c5a32fc26baab9807a8d72e872bf0",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-30T06:52:17Z",
+              "image_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.5-arm64-candidate",
+              "last_attempted_at": "2026-12-30T07:01:01Z",
+              "lock_sha256": "025559e73d188af8ef7c4b86b8e09e58304899342ace25ffa5417b586050acf0",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-30T06:57:39Z",
+              "image_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.5-gpu-candidate",
+              "last_attempted_at": "2026-12-30T07:01:01Z",
+              "lock_sha256": "5347e720e8b8e13dff2579a0b97a0cbc039c5a32fc26baab9807a8d72e872bf0",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "f9108e3f648712ba63a23a2544fd9a42c544a827",
+          "docker_tag": "load_bioimageio_tensorflow-b1.0.0-d2.3.5",
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-30T07:01:01Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/52697623254"
         }
       }
     },
