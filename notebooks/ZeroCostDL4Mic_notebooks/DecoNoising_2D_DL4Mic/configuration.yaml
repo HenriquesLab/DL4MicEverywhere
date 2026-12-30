@@ -14,8 +14,8 @@ config:
     cuda_version: 11.8.0
     cudnn_version: 8.6.0.163
     description: DecoNoising_2D_DL4Mic is the conversion of the DecoNoising 2D notebook from ZeroCostDL4Mic.
-    dl4miceverywhere_version: 2.3.2
-    docker_hub_image: deconoising_2d_zerocostdl4mic-z1.14.1-d2.3.2
+    dl4miceverywhere_version: 2.3.5
+    docker_hub_image: deconoising_2d_zerocostdl4mic-z1.14.2-d2.3.5
     notebook_url: https://raw.githubusercontent.com/HenriquesLab/DL4MicEverywhere/85c5af0e612460a9cc36f25eb242f0f9287c25e0/notebooks/ZeroCostDL4Mic_notebooks/DecoNoising_2D_DL4Mic/DecoNoising_2D_ZeroCostDL4Mic.ipynb
     notebook_version: 1.14.2
     python_version: '3.9'
