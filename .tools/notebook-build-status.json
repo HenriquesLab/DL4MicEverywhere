@@ -2253,9 +2253,9 @@
     },
     "notebooks/ZeroCostDL4Mic_notebooks/DenoiSeg_DL4Mic/configuration.yaml": {
       "category": "ZeroCostDL4Mic_notebooks",
-      "latest_recorded_tag": "denoiseg_zerocostdl4mic-z1.14.1-d2.3.2",
+      "latest_recorded_tag": "denoiseg_zerocostdl4mic-z1.14.2-d2.3.5",
       "name": "DenoiSeg (2D) - ZeroCostDL4Mic",
-      "notebook_version": "1.14.1",
+      "notebook_version": "1.14.2",
       "releases": {
         "denoiseg_zerocostdl4mic-z1.14.1-d2.3.0": {
           "architectures": {
@@ -2364,6 +2364,44 @@
             "arm64"
           ],
           "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/49748530289"
+        },
+        "denoiseg_zerocostdl4mic-z1.14.2-d2.3.5": {
+          "architectures": {
+            "amd64": {
+              "build_status": "success",
+              "generated_at": "2026-12-30T07:11:23Z",
+              "image_tag": "denoiseg_zerocostdl4mic-z1.14.2-d2.3.5-amd64-candidate",
+              "last_attempted_at": "2026-12-30T07:18:57Z",
+              "lock_sha256": "0152e28ccfbdd8ed7ad04169e625861352359b9254e6f8e65d07b66c7bad5a97",
+              "smoke_status": "success"
+            },
+            "arm64": {
+              "build_status": "success",
+              "generated_at": "2026-12-30T07:09:22Z",
+              "image_tag": "denoiseg_zerocostdl4mic-z1.14.2-d2.3.5-arm64-candidate",
+              "last_attempted_at": "2026-12-30T07:18:57Z",
+              "lock_sha256": "7c691b1c803d55b5297a8aefc2cd6a4cda56f471563b553f1359fcf4cd2458ca",
+              "smoke_status": "success"
+            },
+            "gpu": {
+              "build_status": "success",
+              "generated_at": "2026-12-30T07:14:49Z",
+              "image_tag": "denoiseg_zerocostdl4mic-z1.14.2-d2.3.5-gpu-candidate",
+              "last_attempted_at": "2026-12-30T07:18:57Z",
+              "lock_sha256": "0152e28ccfbdd8ed7ad04169e625861352359b9254e6f8e65d07b66c7bad5a97",
+              "smoke_status": "success"
+            }
+          },
+          "commit_sha": "1161065e6a7375e47964104a7e9a9a28c17791e5",
+          "docker_tag": "denoiseg_zerocostdl4mic-z1.14.2-d2.3.5",
+          "gpu_manifest_status": "success",
+          "last_attempted_at": "2026-12-30T07:18:57Z",
+          "manifest_status": "success",
+          "published_architectures": [
+            "amd64",
+            "arm64"
+          ],
+          "run_url": "https://github.com/HenriquesLab/DL4MicEverywhere/actions/runs/52699849713"
         }
       }
     },
