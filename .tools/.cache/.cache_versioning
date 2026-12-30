@@ -31,8 +31,8 @@ bioimageio_pytorch:
 
 bioimageio_tensorflow:
 	version_list: '1.0.0(latest)'
-	tag_list: 'load_bioimageio_tensorflow-b1.0.0-d2.3.2'
-	1_0_0: load_bioimageio_tensorflow-b1.0.0-d2.3.2
+	tag_list: 'load_bioimageio_tensorflow-b1.0.0-d2.3.5'
+	1_0_0: load_bioimageio_tensorflow-b1.0.0-d2.3.5
 
 FRUNet_Exosomes:
 	version_list: '1.0.0(latest)'
@@ -46,8 +46,9 @@ SISR_Metric_Calculation:
 	0_0_1: sisr_metrics_calculation-e0.0.1-d2.3.0
 
 3D_RCAN_DL4Mic:
-	version_list: '1.14.2(latest)'
-	tag_list: '3d_rcan_zerocostdl4mic-z1.14.2-d2.3.2'
+	version_list: '1.14.3(latest) 1.14.2'
+	tag_list: '3d_rcan_zerocostdl4mic-z1.14.3-d2.3.5 3d_rcan_zerocostdl4mic-z1.14.2-d2.3.2'
+	1_14_3: 3d_rcan_zerocostdl4mic-z1.14.3-d2.3.5
 	1_14_2: 3d_rcan_zerocostdl4mic-z1.14.2-d2.3.2
 
 CARE_2D_DL4Mic:
@@ -72,17 +73,18 @@ CycleGAN_DL4Mic:
 
 DFCAN_DL4Mic:
 	version_list: '1.14.1(latest)'
-	tag_list: 'dfcan_zerocostdl4mic-z1.14.1-d2.3.2'
-	1_14_1: dfcan_zerocostdl4mic-z1.14.1-d2.3.2
+	tag_list: 'dfcan_zerocostdl4mic-z1.14.1-d2.3.5'
+	1_14_1: dfcan_zerocostdl4mic-z1.14.1-d2.3.5
 
 DRMIME_2D_DL4Mic:
 	version_list: '1.14.2(latest)'
-	tag_list: 'drmime_2d_zerocostdl4mic-z1.14.2-d2.3.2'
-	1_14_2: drmime_2d_zerocostdl4mic-z1.14.2-d2.3.2
+	tag_list: 'drmime_2d_zerocostdl4mic-z1.14.2-d2.3.5'
+	1_14_2: drmime_2d_zerocostdl4mic-z1.14.2-d2.3.5
 
 DecoNoising_2D_DL4Mic:
-	version_list: '1.14.1(latest)'
-	tag_list: 'deconoising_2d_zerocostdl4mic-z1.14.1-d2.3.2'
+	version_list: '1.14.2(latest) 1.14.1'
+	tag_list: 'deconoising_2d_zerocostdl4mic-z1.14.2-d2.3.5 deconoising_2d_zerocostdl4mic-z1.14.1-d2.3.2'
+	1_14_2: deconoising_2d_zerocostdl4mic-z1.14.2-d2.3.5
 	1_14_1: deconoising_2d_zerocostdl4mic-z1.14.1-d2.3.2
 
 Deep_STORM_2D_DL4Mic:
@@ -91,14 +93,15 @@ Deep_STORM_2D_DL4Mic:
 	1_14_2: deep-storm_2d_zerocostdl4mic-z1.14.2-d2.3.2
 
 DenoiSeg_DL4Mic:
-	version_list: '1.14.1(latest)'
-	tag_list: 'denoiseg_zerocostdl4mic-z1.14.1-d2.3.2'
+	version_list: '1.14.2(latest) 1.14.1'
+	tag_list: 'denoiseg_zerocostdl4mic-z1.14.2-d2.3.5 denoiseg_zerocostdl4mic-z1.14.1-d2.3.2'
+	1_14_2: denoiseg_zerocostdl4mic-z1.14.2-d2.3.5
 	1_14_1: denoiseg_zerocostdl4mic-z1.14.1-d2.3.2
 
 Detectron2_2D_DL4Mic:
 	version_list: '1.15.2(latest)'
-	tag_list: 'detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.2'
-	1_15_2: detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.2
+	tag_list: 'detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.5'
+	1_15_2: detectron2_2d_zerocostdl4mic-z1.15.2-d2.3.5
 
 Diffusion_SMLM_DL4Mic:
 	version_list: '1.12(latest)'
@@ -107,12 +110,13 @@ Diffusion_SMLM_DL4Mic:
 
 Embedseg_DL4Mic:
 	version_list: '1.15.1(latest)'
-	tag_list: 'embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.2'
-	1_15_1: embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.2
+	tag_list: 'embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.5'
+	1_15_1: embedseg_2d_zerocostdl4mic-z1.15.1-d2.3.5
 
 MaskRCNN_DL4Mic:
-	version_list: '1.14.2(latest)'
-	tag_list: 'maskrcnn_zerocostdl4mic-z1.14.2-d2.3.2'
+	version_list: '1.14.3(latest) 1.14.2'
+	tag_list: 'maskrcnn_zerocostdl4mic-z1.14.3-d2.3.5 maskrcnn_zerocostdl4mic-z1.14.2-d2.3.2'
+	1_14_3: maskrcnn_zerocostdl4mic-z1.14.3-d2.3.5
 	1_14_2: maskrcnn_zerocostdl4mic-z1.14.2-d2.3.2
 
 Noise2Void_2D_DL4Mic:
@@ -131,8 +135,9 @@ RetinaNet_DL4Mic:
 	1_14_1: retinanet_zerocostdl4mic-z1.14.1-d2.3.2
 
 SplineDist_2D_DL4Mic:
-	version_list: '1.14.2(latest) 1.14.1'
-	tag_list: 'splinedist_2d_zerocostdl4mic-z1.14.2-d2.3.2 splinedist_2d_zerocostdl4mic-z1.14.1-d2.3.0'
+	version_list: '1.14.3(latest) 1.14.2 1.14.1'
+	tag_list: 'splinedist_2d_zerocostdl4mic-z1.14.3-d2.3.5 splinedist_2d_zerocostdl4mic-z1.14.2-d2.3.2 splinedist_2d_zerocostdl4mic-z1.14.1-d2.3.0'
+	1_14_3: splinedist_2d_zerocostdl4mic-z1.14.3-d2.3.5
 	1_14_2: splinedist_2d_zerocostdl4mic-z1.14.2-d2.3.2
 	1_14_1: splinedist_2d_zerocostdl4mic-z1.14.1-d2.3.0
 
