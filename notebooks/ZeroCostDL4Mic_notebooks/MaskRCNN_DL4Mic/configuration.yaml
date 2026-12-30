@@ -16,7 +16,7 @@ config:
     description: MaskRCNN_DL4Mic is the conversion of the MaskRCNN notebook from ZeroCostDL4Mic.
     dl4miceverywhere_version: 2.3.2
     docker_hub_image: maskrcnn_zerocostdl4mic-z1.14.2-d2.3.2
-    notebook_url: https://raw.githubusercontent.com/HenriquesLab/DL4MicEverywhere/335211c4edc1d43fdce664267431109fec32f142/notebooks/ZeroCostDL4Mic_notebooks/MaskRCNN_DL4Mic/MaskRCNN_ZeroCostDL4Mic.ipynb
+    notebook_url: https://raw.githubusercontent.com/HenriquesLab/DL4MicEverywhere/85c5af0e612460a9cc36f25eb242f0f9287c25e0/notebooks/ZeroCostDL4Mic_notebooks/MaskRCNN_DL4Mic/MaskRCNN_ZeroCostDL4Mic.ipynb
     notebook_version: 1.14.3
     python_version: '3.9'
     requirements_url: https://raw.githubusercontent.com/HenriquesLab/DL4MicEverywhere/550ec6b8e209ce35179d7c82e59e4aad9f48e983/notebooks/ZeroCostDL4Mic_notebooks/MaskRCNN_DL4Mic/requirements.txt
